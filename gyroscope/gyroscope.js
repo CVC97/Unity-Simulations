@@ -1,7 +1,7 @@
 // Vorlesungskreisel – the page around the simulation: scenarios, controls, readouts, texts.
 // The simulation (Unity, build in sim/) takes commands of GyroscopeBridge (unity-simulations/Assets/Gyroscope/Scripts) and
 // reports its state ~10 times per second; see the contract in ../design_notes.md.
-import { loadSimulation, fullscreen, slider, segmented, switchButton, chip, button, iconButton, icon, section, el }
+import { loadSimulation, fullscreen, slider, segmented, switchButton, chip, button, iconButton, icon, section, el, scenarioText }
   from "../assets/sim.js";
 
 const sim = loadSimulation(document.getElementById("stage"), { buildUrl: "sim", name: "sim" });
@@ -136,7 +136,7 @@ function applyScenario(next) {
   sim.send("ApplyPreset", { ...values, timeScale: speed, paused, show: flags() });
   if (next.pushAfterPreset) sim.send("Push");               // applied after the restart (same physics step)
   [...tabs.children].forEach((tab) => tab.setAttribute("aria-selected", tab.dataset.id === next.id));
-  textBox.replaceChildren(el("div", { html: next.text }));
+  textBox.replaceChildren(scenarioText(next.text));
   renderPanel();
 }
 

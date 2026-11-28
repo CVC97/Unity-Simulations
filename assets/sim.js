@@ -139,6 +139,20 @@ export function el(tag, attributes = {}, ...children) {
   return node;
 }
 
+// a scenario's text below the simulation: the h2 across both columns, the explanation always in the left column,
+// the "Probieren Sie" notes (.note) always in the right one (empty if the scenario has none)
+export function scenarioText(html) {
+  const source = el("div", { html });
+  const heading = source.querySelector(":scope > h2");
+  const notes = [...source.querySelectorAll(":scope > .note")];
+  heading?.remove();
+  notes.forEach((note) => note.remove());
+  return el("div", { class: "split" },
+    heading,
+    el("div", { class: "split-left" }, ...source.childNodes),
+    el("div", { class: "split-right" }, ...notes));
+}
+
 // line icons, 24 × 24, drawn with the current text colour
 const ICONS = {
   play:     '<path d="M7 4.5v15L19.5 12z" fill="currentColor" stroke="none"/>',
@@ -148,6 +162,9 @@ const ICONS = {
   expand:   '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
   collapse: '<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>',
   back:     '<path d="M20 12H5"/><path d="M11 6l-6 6 6 6"/>',
+  sound:    '<path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+  mute:     '<path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/>',
+  scope:    '<path d="M3.5 5.5h17v13h-17z"/><path d="M6 14c1.5-5 3-5 4.5 0s3 5 4.5 0 2.5-3 3-1.5"/>',
   forward:  '<path d="M4 12h15"/><path d="M13 6l6 6-6 6"/>',
 };
 
@@ -224,6 +241,28 @@ export function iconButton({ icon: iconName, label, onClick }) {
     b.setAttribute("aria-label", newLabel);
     b.title = newLabel;
   };
+  return b;
+}
+
+// Sound on/off for the toolbar (the Stirling-Motor's first; the pattern for every simulation with sound): off by
+// default, the viewer's choice kept in localStorage, which may be unavailable (private windows, blocked storage), so
+// every access is guarded and the button works without it. Browsers start audio only after a user gesture: the click
+// on this button is one. onChange(on) after every click; button.on tells the current state (e.g. to send it at start).
+export function soundButton({ onChange, storageKey = "physikversuche.sound" }) {
+  let on = false;
+  try { on = localStorage.getItem(storageKey) === "on"; } catch { /* no storage: start silent */ }
+  const b = iconButton({ icon: "mute", label: "Ton an", onClick: () => {
+    on = !on;
+    try { localStorage.setItem(storageKey, on ? "on" : "off"); } catch { /* not kept, still works */ }
+    update();
+    onChange(on);
+  }});
+  const update = () => {
+    b.setIcon(on ? "sound" : "mute", on ? "Ton aus" : "Ton an");
+    b.setAttribute("aria-pressed", on);
+  };
+  update();
+  Object.defineProperty(b, "on", { get: () => on });
   return b;
 }
 

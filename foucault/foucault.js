@@ -1,7 +1,7 @@
 // Foucault-Pendel – the page around the simulation: places (scenarios), controls, readouts, texts.
 // The simulation (Unity, build in sim/) takes commands of FoucaultBridge (unity-simulations/Assets/Foucault/Scripts) and
 // reports its state ~10 times per second; see the contract in ../design_notes.md.
-import { loadSimulation, fullscreen, slider, segmented, switchButton, chip, iconButton, icon, section, el }
+import { loadSimulation, fullscreen, slider, segmented, switchButton, chip, iconButton, icon, section, el, scenarioText }
   from "../assets/sim.js";
 
 const sim = loadSimulation(document.getElementById("stage"), { buildUrl: "sim", name: "sim" });
@@ -122,7 +122,7 @@ function applyScenario(next) {
   values = { amplitude: 1.2, frame: "earth", ...next.preset };
   sim.send("ApplyPreset", { ...values, timeScale: FACTORS[factorIndex], paused, show: flags() });
   [...tabs.children].forEach((tab) => tab.setAttribute("aria-selected", tab.dataset.id === next.id));
-  textBox.replaceChildren(el("div", { html: next.text }));
+  textBox.replaceChildren(scenarioText(next.text));
   renderPanel();
 }
 

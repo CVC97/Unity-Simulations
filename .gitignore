@@ -23,4 +23,6 @@
 *.log
 .DS_Store
 *.pdf
-foucault_plan.md
+
+roadmap_plans/
+roadmap_plans/*

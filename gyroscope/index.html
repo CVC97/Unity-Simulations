@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Vorlesungskreisel – Vorlesungsversuche</title>
+  <title>Vorlesungskreisel – Physikversuche</title>
   <meta name="description" content="Interaktive Simulation des Vorlesungskreisels: hängend, ausbalanciert, kopflastig">
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
   <link rel="preload" href="../assets/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -12,7 +12,7 @@
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="../">Vorlesungsversuche</a>
+    <a class="brand" href="../">Physikversuche</a>
     <nav class="header-actions">
       <a class="nav-link" href="../">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M20 12H5"/><path d="M11 6l-6 6 6 6"/></svg>
@@ -52,22 +52,26 @@
       <aside class="sim-side" id="panel" aria-label="Einstellungen"></aside>
     </section>
 
-    <section class="prose columns" id="scenario-text" aria-live="polite"></section>
+    <section class="prose" id="scenario-text" aria-live="polite"></section>
 
-    <section class="prose columns section-rule">
-      <div>
+    <section class="prose section-rule">
+      <div class="split">
         <h2>Der Apparat</h2>
+        <div class="split-left">
         <p>
           Der schwere Ring hängt unter der Spitze, die leichte Scheibe steht weit darüber: Ohne Zusatzgewicht liegt der
           Schwerpunkt <em>unter</em> dem Auflagepunkt. Ein Gewicht auf der Nabe hebt ihn an – bis in die Spitze oder
           darüber. Die Simulation rechnet mit den Bewegungsgleichungen des schweren symmetrischen Kreisels; Massen und
           Maße sind geschätzt.
         </p>
+        </div>
+        <div class="split-right">
         <h3>Bedienung</h3>
         <p>
           Ziehen dreht die Ansicht, nach einem Klick in die Simulation zoomt das Mausrad; auf dem Touchscreen ein bzw.
           zwei Finger. Esc beendet das Vollbild. Bei hoher Drehzahl ist die gezeichnete Drehung der Scheibe verlangsamt.
         </p>
+        </div>
       </div>
     </section>
   </main>

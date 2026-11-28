@@ -5,9 +5,9 @@ using UnityEngine;
 
 
 // Web builds of the simulations, straight into the site (one folder per simulation, next to its page):
-//   Gyroscope → Build web version, Foucault → Build web version   (menu)
+//   Gyroscope → Build web version, Foucault → Build web version, Stirling → Build web version   (menu)
 //   Unity -batchmode -nographics -projectPath unity-simulations -executeMethod SimBuild.BuildGyroscopeFromCommandLine -logFile build.log
-//   (SimBuild.BuildFoucaultFromCommandLine likewise)
+//   (SimBuild.BuildFoucaultFromCommandLine, SimBuild.BuildStirlingFromCommandLine likewise)
 // Output ../<name>/sim/ (the folder name gives sim.loader.js, sim.data.unityweb, …, which the page loads). The
 // profile sets gzip with decompression fallback: GitHub Pages sends no Content-Encoding. Exits with 0 on success.
 public static class SimBuild {
@@ -15,6 +15,8 @@ public static class SimBuild {
     private const string GyroscopeOutput = "../gyroscope/sim";
     private const string FoucaultProfile = "Assets/Settings/Build Profiles/Web - Foucault - Release.asset";
     private const string FoucaultOutput = "../foucault/sim";
+    private const string StirlingProfile = "Assets/Settings/Build Profiles/Web - Stirling - Release.asset";
+    private const string StirlingOutput = "../stirling/sim";
 
 
     [MenuItem("Gyroscope/Build web version")]
@@ -29,6 +31,13 @@ public static class SimBuild {
 
     public static void BuildFoucaultFromCommandLine() {
         EditorApplication.Exit(Build(FoucaultProfile, FoucaultOutput) ? 0 : 1);
+    }
+
+    [MenuItem("Stirling/Build web version")]
+    public static void BuildStirlingFromMenu() => Build(StirlingProfile, StirlingOutput);
+
+    public static void BuildStirlingFromCommandLine() {
+        EditorApplication.Exit(Build(StirlingProfile, StirlingOutput) ? 0 : 1);
     }
 
 

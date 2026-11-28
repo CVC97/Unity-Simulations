@@ -43,6 +43,7 @@
 	--vec-force:   var(--red);                 /* forces like torques (Foucault: Coriolis) */
 	--cone-precession: #dcdfe6;
 	--cone-nutation:   #6e7076;
+	--heat:        #ff7a33;                    /* the Stirling-Motor's glowing coil: heat at the hot end */
 
 	--font-title: "Bebas Neue", "Oswald", "Arial Narrow", "Liberation Sans Narrow", "PT Sans Narrow", sans-serif;
 	--font-body:  "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -208,11 +209,12 @@ h3 { font-size: 1.3rem; margin: 1.5rem 0 0.4rem; }
 .prose b, .prose strong { color: var(--paper); font-weight: 600; }
 .prose a { color: var(--paper); border-bottom: 1px solid var(--red); }
 
-/* full-width text in two columns on wide screens; the heading spans both */
-.columns > div { columns: 2 22rem; column-gap: 3.5rem; }
-.columns h2 { column-span: all; }
-.columns h3 { margin-top: 1.5rem; break-after: avoid; }
-.columns p, .columns ul, .columns .note { break-inside: avoid; }     /* a list stays in one column */
+/* text below the simulation in two fixed columns (not flowed): the general things left, the practical
+   ones right ("Probieren Sie" in a scenario's text; Zeitraffer, Bedienung below it); the h2 across both */
+.split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 3.5rem; align-items: start; }
+.split > h2 { grid-column: 1 / -1; }
+.split-right:empty { display: none; }
+.split-left > h3:first-child, .split-right > h3:first-child { margin-top: 0; }
 .section-rule { border-top: 1px solid var(--line); padding-top: 2rem; }
 
 .note {
@@ -642,7 +644,7 @@ input[type="range"]:focus-visible::-moz-range-thumb { outline: 2px solid var(--r
 	.tabs { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); border-bottom: 0; }
 	.tab { padding: 0 0.5rem; border-bottom: 1px solid var(--line); }
 	.tab:nth-child(2n) { border-right: 0; }
-	.columns > div { columns: 1; }
+	.split { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (prefers-reduced-motion: reduce) {

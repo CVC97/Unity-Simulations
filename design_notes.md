@@ -1,4 +1,4 @@
-# Design notes — Vorlesungsversuche (engine simulations)
+# Design notes — Physikversuche (engine simulations)
 
 What was built and why: the decisions behind the site and its simulations, for anyone (or any Claude session) who
 extends it or adds the next simulation. **How to** set up, build and publish is in `README.md`.
@@ -17,9 +17,10 @@ untouched); its physics and view scripts were **copied**, not shared: a fix on o
 
 | | |
 |---|---|
+| Name | **Physikversuche** (until 2026-11-28 "Vorlesungsversuche": the roadmap goes beyond the lecture) |
 | Site | static, GitHub Pages, published on a `site-v*` tag (`.github/workflows/pages.yml`) |
 | Unity | one project `unity-simulations/` for all simulations, Unity 6000.6.4f1, URP, Web |
-| Simulations | `gyroscope/` (Vorlesungskreisel), `foucault/` (Foucault-Pendel, from 2026-11-24, section 11) |
+| Simulations | `gyroscope/` (Vorlesungskreisel), `foucault/` (Foucault-Pendel, from 2026-11-24, section 11), `stirling/` (Stirling-Motor, from 2026-11-28, section 12) |
 
 
 ## 2 Layout
@@ -42,6 +43,7 @@ unity-simulations/Assets/Shared/        the noir look and what every simulation 
                             into the site)
 unity-simulations/Assets/Gyroscope/     the Vorlesungskreisel: scene, apparatus, controller, helpers, bridge, physics, tests, setup
 unity-simulations/Assets/Foucault/      the Foucault-Pendel: the same parts (section 11)
+unity-simulations/Assets/Stirling/      the Stirling-Motor: the same parts, generated meshes and textures (section 12)
 unity-simulations/Assets/WebGLTemplates/Noir   loading screen of the full-window version (<sim>/sim/index.html)
 assets/                     the site: noir.css, sim.js, fonts/ (Bebas Neue, Inter; SIL OFL), thumbs/ (start page)
 <name>/                     one simulation's page (index.html + <name>.js) and its build (sim/)
@@ -164,6 +166,33 @@ The Coriolis arrow hides while the fan replaces the bob; labels and trace follow
 Kreisel); the fan, the degree ring and the pins are not helpers.
 
 
+### Stirling-Motor
+
+Same mechanics, `StirlingBridge` (with `SimulationTime`, `StirlingSound`, `StirlingViews` on `WebBridge`):
+
+| Command | Value | Effect |
+|---|---|---|
+| `ApplyPreset` | JSON, complete state `{mode: "engine" \| "driven", heaterW, brake, load, motorRpm, direction: "forward" \| "backward", warm, startRpm, phases, timeScale, paused, show}` (missing keys → defaults of `StirlingPreset`) | restart; `startRpm` > 0 settles 120 s out of sight first |
+| `SetHelpers` | JSON, partial `{gas, ideal, energy, strobe, labels}` | live |
+| `SetHeater` | number, W (0–300) | live |
+| `SetLoad` | number, N m, the brake's torque (0–1.2; only with `brake`) | live |
+| `SetMotorRpm` | number (0–900), driven tabs | live |
+| `SetTimeScale` | number, the Tempo (0.05 … 20) | live; *not* Unity's time scale |
+| `SetPaused`, `SetSound` | 0–1 | |
+| `SetView` | `"engine"` / `"scope"` | the camera glides to the oscilloscope's screen and back |
+| `Restart`, `Push` | — | `Push` = Anwerfen (engine tabs) |
+
+Simulation → page: `{source: "stirling", type: "ready" | "state", …}`; state ~10 Hz real time, also paused: `run, time, mode,
+rpm (signed: < 0 = against the engine sense), crankDeg, tHot, tCold, tCoil (°C: head, cold end, coil), pressure (bar),
+volume (cm³), turnValid, workPerTurn, qHot, qCold (J per turn, into the gas positive), power, brakePower, efficiency,
+carnot, motorPower, cop, carnotCop (−1: no temperature difference yet), phase, stalled, strobe (flashing), displaySlowed (the parts drawn slower than they run), timeScale,
+actualTimeScale, lagging, paused`. Per-turn values are of the last full turn; `turnValid` is false while the shaft stands
+or creeps. The loop itself stays in Unity (the oscilloscope); the page only shows numbers.
+
+The oscilloscope and the brake are instruments, not helpers (they stay with all switches off); the labels of the
+energy arrows follow the master switch only.
+
+
 ## 6 The site
 
 - **Plain static pages**, no framework and no build step: a few pages with sliders and text don't need one, and Carlo
@@ -195,6 +224,10 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
   leaves the stage (always in fullscreen). A hint says so. Done in the page (`sim.js`, a capture listener on window
   that keeps the event from Unity), no change in Unity.
 - **Text** spans the page width in two columns (h2 across both), instead of one narrow column beside empty space.
+  The columns are fixed, not flowed (Carlo, 2026-11-28; `.split` in `noir.css`): **general things left, practical
+  ones right**. In a scenario's text the explanation left, the "Probieren Sie" note right (`scenarioText()` in
+  `sim.js` splits the HTML by `.note`); in the section below it the apparatus left, Zeitraffer / Bedienung right
+  (`split-left` / `split-right` in the page's HTML). One column on narrow screens, left before right.
   All running text is justified (Blocksatz, Carlo) with the browser's German hyphenation (`lang="de"`). The lead
   under the title ends at the line between simulation and panel; on narrow screens it takes the full width.
 - Numbers in German notation (decimal comma). Vectors in the page text are bold italic, without arrows (Carlo: the CSS
@@ -212,11 +245,15 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
   the way to another experiment is the overview (header and footer).
 - Open: English as the main language with a header toggle was asked for and then put on hold (2026-11-20) – the
   simulation itself stays German (D for the torque) in any case.
+- **Sound** (the Stirling-Motor's, the first; roadmap §5): off by default, a speaker button at the end of the toolbar,
+  `soundButton()` in `sim.js` (keeps the viewer's choice in `localStorage`, every access in try/catch, works without
+  it). A later simulation with sound uses the same builder and a `SetSound` command.
 
 
 ## 7 Build and deploy
 
-- `SimBuild` builds a simulation's profile straight into its site folder (`../gyroscope/sim`, `../foucault/sim`); the folder name gives
+- `SimBuild` builds a simulation's profile straight into its site folder (`../gyroscope/sim`, `../foucault/sim`,
+  `../stirling/sim`); the folder name gives
   the file names the page loads (`sim.loader.js`, `sim.data.unityweb`, …). Profile *Web - Gyroscope - Release*:
   derived from the precession original's Pages profile (gzip **with decompression fallback**, because GitHub Pages
   sends no `Content-Encoding`), scene list = the gyroscope scene only, template Noir.
@@ -276,6 +313,21 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
   rebuild and screenshots; also a look at the Kreisel (*Gyroscope → Set up everything* is not needed: its scene
   refers to the moved materials by GUID). To tune: the shaft's intensity (`ShaftMaterial(0.025f)`), the spot's (380), the snow's rates (100 + 50 /s), glow (0.12) and `flakeScale` (1.6). **Done** (Carlo, 2026-11-25: approved, "as the thumbnail"). **Dropped: a light that follows the swing plane** (a band of light along the plane, turning with it; following the bob was ruled out first: it strobes from 20× on and lights what moves, not the reference that turns). Why: it shows the plane a second time (trace, plane helper); it is a helper that can't be switched off, against "all switches off = the bare experiment" (section 5), and gating it would change the light when helpers are toggled; and it breaks the composition of concentric circles under one vertical beam. Worth reconsidering only for a lecture mode where helpers are part of the show.
 - The precession repo's design notes still describe the lab/module side; keep any physics fix in mind for both copies.
+- **Stirling-Motor** (section 12): written 2026-11-28 from `roadmap_plans/stirling_plan.md`, not yet run in the
+  editor. Carlo: open `Assets/Stirling/StirlingScene.unity` (new, a file copy of the Kreisel's scene), *Stirling → Set
+  up everything*, play (WebBridge → ⋮ on `StirlingBridge` → *Apply test preset*: running, Vier Takte, 0.1×, gas, ideal
+  cycle and energy arrows; ⋮ on `StirlingController` → *Anwerfen*), run the tests, then *Stirling → Build web version*
+  (raise the version in *Web - Stirling - Release* first) and look at the page. The plan wanted the look first
+  (milestone 1, screenshots before the physics): everything visual is a first guess, expect rounds as with Foucault.
+  To look at first: the glass (`StirlingGlass`: alpha 0.05, smoothness 0.95; plastic-looking or invisible are the two
+  failure modes), the coil's glow and light (`CoilGlow`: emission 2, max 2.5, reference 1100 K, light 0.06), the motes'
+  brightness and tint (`GasMotes`: 0.1), the key light (7.5, 30°), the oscilloscope's phosphor (trace 0.9, spot 3) and its
+  readability in the start view, the flywheel blur, the frost. Not checked: `AudioClip.Create` on Web, the
+  settle hitch on a running start in the browser (120 s simulated at 1 ms ≈ 120 k steps), the page in a browser (only
+  `node --check`). **Round 2** (Carlo's first screenshots, 2026-11-28): coil glow and its light far down, motes faint,
+  energy arrows smaller and all on the right, the pressure line down beside the frame instead of an arc in front of
+  the cylinder, the heater leads lower; Tempo as an Inspector slider. Needs *Stirling → Set up everything* again (the
+  values are on the scene's components) and new screenshots.
 
 
 ## 11 The Foucault-Pendel: apparatus, physics, display (2026-11-24)
@@ -319,3 +371,58 @@ The page (`foucault/`): tabs Göttingen, Pol, Äquator, Südhalbkugel (presets o
 (Breitengrad, Auslenkung, Bezugssystem [Erde | Sterne], Sterne disabled away from the poles) and *Anzeige* (chips Ω,
 F_C, Schwingungsebene, Himmelsrichtungen); toolbar pause, "Neu loslassen", Zeitraffer slider in 1-2-5 steps; HUD
 Breitengrad, Drehung (°/h with sense), Volle Drehung, Zeit, Gedreht, Stifte.
+
+
+## 12 The Stirling-Motor: apparatus, physics, display (2026-11-28)
+
+Built from `roadmap_plans/stirling_plan.md` (local note, final after Carlo's answers of 2026-11-28): **the lecture's
+glass hot-air engine**, a beta engine with displacer and working piston in one vertical glass cylinder, built for the
+camera ("the most impressive / best experience"); the pV loop on an **oscilloscope in the scene**, not on the page;
+**Kältemaschine and Wärmepumpe as two tabs**; gas motes **coloured by temperature**; dimensions **estimated** (the page
+says so); thumbnail **greyscale**.
+
+Apparatus (`StirlingGeometry`, all heights from it, so the scene and the physics agree): bore 60 mm, displacer stroke
+40 mm, piston stroke 30 mm (85 cm³ swept), 90° phase, slider cranks (rods 60 and 110 mm), 1.5 mm closest gap between
+displacer and piston, a 12 mm coil space above the displacer; dead volumes 34 cm³ hot, 15 cm³ gap, 10 cm³ cold, total
+volume 146–231 cm³, overlap G = 25.9 mm (a gamma engine would need 35). The engine is 45 cm tall; the crankshaft runs
+along z, the flywheel (Ø 25 cm, 6 spokes) behind it, the Prony brake in front, the motor behind on the right, the
+oscilloscope on the left, turned to the start view.
+
+| Decision | Why |
+|---|---|
+| **Schmidt's isothermal model** with three spaces (hot = head temperature, cold = cooling jacket, the gap at the log mean), uniform pressure, plus losses: regenerator ε = 0.8 ((1 − ε) c_v m ΔT per turn), heat leak 0.04 W/K, friction 0.012 N m + 0.006 N m s · ω (`StirlingModel`) | Closed form, an exact first law, the real engine's rounded loop; without losses it gives Carnot (tested), so the losses make it real. Adiabatic spaces (Urieli) were not needed: η ≈ 18 % against Carnot ≈ 35 % at 200 W. |
+| **Thermal states**: coil (0.4 J/K), head (60 J/K, 0.45 W/K to the hall), cold end (400 J/K, 6 W/K to the water) | The engine warms up, slows when loaded, the head cools below 0 °C as a refrigerator; the coil's glow follows its temperature (`CoilGlow`: blackbody colour, Planck at 580 nm compressed by ^0.4): it dims when the engine draws heat. At rest at 200 W the head is ≈ 420 °C and the coil ≈ 990 °C; running ≈ 190 °C and ≈ 760 °C. |
+| One state vector with the **energy integrals inside**, RK4, 0.25 ms; turns closed at every 2π, interpolated within the step | W = Q_H + Q_C holds per turn to round-off; the per-turn values (HUD, energy arrows) are exact for the turn. ≈ 0.5 µs per step in .NET. |
+| **Driven tabs: the motor sets the speed** (first order, 0.6 s), its torque is what it takes | Stiff controller without a stiff equation. Forward (the engine sense) the head cools: −9 °C at 300 rpm, 0 °C after ≈ 90 s; backward it warms to ≈ 54 °C. Which is which came out of the model and matches the lecture. |
+| **Tempo 0.05 … 20×**, the controller's own factor (as Foucault's Zeitraffer), Unity's time scale stays 1 | Slow motion to see which piston leads, faster for the thermal tabs (the head's time constant is minutes, as in the hall): those start at 10×. In the editor the same Tempo is a slider on `StirlingController` (log10: −1.3 … 1.3, so slow motion gets half of it; Carlo, 2026-11-28). |
+| Presets start **warm** (the head's still temperature) and, where the engine should run at once (Vier Takte, Mit Last), **settled**: 120 s simulated at 1 ms before the first frame | No minute of waiting; the Motor tab starts at rest for the flick (Anwerfen adds 30 rad/s). |
+| **Gas motes** (`GasMotes`, 900 of 1.8 mm at brightness 0.1, a particle system that only draws; first 1400 at 0.55 read as a solid white fill): in each space as many as its share of the mass (∝ V/T), spread evenly, carried with the space; the gap is a plug flow, so motes come out at the end where the gas leaves; jitter ∝ √T; tint from grey-white to the coil's hue with T | Density and temperature at a glance, honest as a picture (the page says: not molecules). |
+| **Oscilloscope** (`Oscilloscope`): XY, V fixed between the engine's extremes, p auto-ranged slowly; a phosphor trace sampled every 1° from the integration, fading over 1.3 turns and 3 s real time; white-grey, the spot blooms; the ideal cycle dashed; the phase named in Vier Takte | Plots in the scene (roadmap §5). Fading by turns keeps the loop closed in slow motion. The ideal cycle (two isotherms, two isochores, same gas, same V_min/V_max) widens the range: the real loop then sits small inside it, which is the point. |
+| **Flywheel**: a blurred disc (radial alpha = the spokes' cover) takes over from 0.12 to 0.45 of the spoke spacing per frame, spokes hidden at half; **Stroboskop** helper flashing 0.15 rev/s slower than the shaft (from 90 rpm), the parts and the motes show the last flash | Both from the plan's open question: blur for the bare view, the strobe as lecture practice. The oscilloscope stays live. |
+| **The parts turn at most 36° per frame** (`StirlingController.maxDegreesPerFrame`, at the smoothed frame rate): faster, the shown crank angle advances by that only, always in the true sense; slower, it shows the true pose again and catches the lost phase up gradually. The flywheel's blur follows the true motion; the page adds "Bild verlangsamt" to the rpm (Carlo, 2026-11-28) | At idle (570 rpm) and 60 fps the crank turned 57° per frame, at 30 fps 115°, and at 10× Tempo 300° per frame, which looks like 60° backwards: pistons and conrods jumped or seemed to run in reverse. A concession of the picture like the Foucault fan; physics, oscilloscope, sound and readouts stay true. The motes follow the parts. |
+| **Energy arrows** (`EnergyFlow`): Q_H at the head (the coil's warm hue), Q_C at the jacket (light grey), W towards the flywheel (white), flat, additive, widths 0.15 mm/W, all on the right (away from the scope and the pressure line), into the gas = the tip at the apparatus; first 0.35 mm/W with larger labels, which competed with the engine | The first law as a Sankey picture; W is visibly the thin one. |
+| **Frost** (`Frost`): an alpha-clipped noise shell round the hot end and a disc on the cap, growing below 0 °C (∝ how far below), melting above | The Kältemaschine's picture. |
+| **Glass**: URP Lit, transparent, premultiplied (specular and reflections at full strength), base alpha 0.05; the water dark, alpha 0.6 | No refraction; a thin glass that only shows its highlights and Fresnel rim. The highest risk of the scene. |
+| **Sound** (`StirlingSound`), off by default: clips synthesised at the start with `AudioClip.Create` (knock at the piston's bottom dead centre, hiss ∝ speed, heater hum, motor whine) | Unity Web has no `OnAudioFilterRead`. Everything follows the motion as seen (slow motion: slow knocks). |
+| Light: the Kreisel's soft side spot from the front right (7.5, 30°/12°, ≈ 0.6 × its illuminance), rim light 1.6, ambient 0.06, the coil's point light (0.06, range 0.12 m, no shadows); the coil's emission 2 at 1100 K, at most 2.5 (first 3.5 / 8 / 0.35: the whole head and the jacket glowed orange) | A compact vertical apparatus like the Kreisel; dimmer, the coil is the star. |
+
+Physics notes (tests in `Assets/Stirling/Tests/EditMode`, also with `dotnet test` as in section 11):
+- Pressure and work per turn match Schmidt's closed form to 10⁻⁹ (sinusoidal motion: rods 0); without losses W/Q_e is
+  Carnot's to 10⁻⁹.
+- Per turn W = Q_H + Q_C to round-off; the shaft's balance W = friction + brake + Δ(½Iω²) and the energy of head and
+  cold end (electric = Q_H + losses + stored) hold to the step's accuracy.
+- At 200 W: idle ≈ 570 rpm, 2.3 J per turn, 22 W indicated. Brake power peaks at ≈ 0.3–0.45 N m (≈ 11 W), above ≈ 0.7
+  N m it stalls (the page says so; the controller calls it stalled after 1.5 s below 15 rpm with the brake loaded).
+- Warm, at the piston's dead point, without a push: it stays (it may rock into the nearest equilibrium).
+
+Scene: `StirlingScene.unity` started as a file copy of the Kreisel's scene (own GUID), the build profile *Web -
+Stirling - Release* as a text copy of the Foucault's (scene list, product name "Stirling-Motor", new productGUID,
+version 1.0.0). Everything else comes from the menu steps (*Stirling → 1 Build engine* removes the Kreisel's objects).
+Own materials only for glass, water, coil, screen, graticule, phosphor, motes, energy arrows, blur, frost, label.
+
+The page (`stirling/`): tabs Motor, Vier Takte, Mit Last, Kältemaschine, Wärmepumpe; panel *Versuch* (Heizleistung,
+Last, Motordrehzahl, as the tab needs) and *Anzeige* (chips Gas, Idealer Prozess, Energiefluss, Stroboskop); toolbar
+pause, Neustart, Anwerfen (engine tabs), Tempo slider in 1-2-5 steps, sound; a stage button (and a double-click) for
+the oscilloscope's close view; HUD Drehzahl, Kopf, Kühlung, Arbeit pro Umlauf, Leistung (and at the brake), Wirkungsgrad
+with Carnot's; driven: Motorleistung, Kälte-/Heizleistung, Leistungszahl with Carnot's.
+
