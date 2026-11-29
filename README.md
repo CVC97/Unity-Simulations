@@ -12,8 +12,9 @@ assets/               noir.css (the site's look), sim.js (load a build, send com
 gyroscope/            Vorlesungskreisel: index.html + gyroscope.js (page), sim/ (web build, committed)
 foucault/             Foucault-Pendel: index.html + foucault.js (page), sim/ (web build, committed)
 stirling/             Stirling-Motor: index.html + stirling.js (page), sim/ (web build, committed)
+combustion/           Verbrennungsmotor: index.html + combustion.js (page), sim/ (web build, committed once built)
 unity-simulations/    the Unity project (Unity 6000.6.4f1, URP): Assets/Shared (noir), Assets/Gyroscope, Assets/Foucault,
-                      Assets/Stirling
+                      Assets/Stirling, Assets/Combustion
 .github/workflows/    pages.yml: publishes the site on a site-v* tag
 ```
 
@@ -41,6 +42,7 @@ The page loads the committed build from `gyroscope/sim/`; after a new build, rel
 # Unity: menu Gyroscope → Build web version   (→ gyroscope/sim/, raise the version in the build profile first)
 #        menu Foucault → Build web version    (→ foucault/sim/)
 #        menu Stirling → Build web version    (→ stirling/sim/)
+#        menu Combustion → Build web version  (→ combustion/sim/; it must exist before the next tag)
 #   or, with the editor closed:
 #   ~/Unity/Hub/Editor/6000.6.4f1/Editor/Unity -batchmode -nographics -projectPath unity-simulations \
 #       -executeMethod SimBuild.BuildGyroscopeFromCommandLine -logFile build.log
@@ -54,7 +56,7 @@ Repository settings → Pages → Source: *GitHub Actions* (once).
 
 ## Rules
 
-- Scene changes go through the menus *Gyroscope → …*, *Foucault → …* and *Stirling → …* (`Assets/<Name>/Editor/<Name>SceneSetup.cs`),
+- Scene changes go through the menus *Gyroscope → …*, *Foucault → …*, *Stirling → …* and *Combustion → …* (`Assets/<Name>/Editor/<Name>SceneSetup.cs`),
   not by hand; the steps are rerunnable and overwrite manual tweaks to what they touch.
 - Shared things (look, view scripts, editor helpers, the bridge plugin) live in `unity-simulations/Assets/Shared/`; a new
   simulation gets its own `Assets/<Name>/` and its own site folder `<name>/` (see design_notes.md, section 8).

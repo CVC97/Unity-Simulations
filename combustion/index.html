@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verbrennungsmotor – Physikversuche</title>
+  <meta name="description" content="Interaktive Simulation eines Einzylinder-Viertaktmotors mit Glaszylinder: Otto und Diesel, pV-Diagramm am Oszilloskop, Verdichtung, Klopfen, Teillast">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="preload" href="../assets/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/noir.css">
+  <script type="module" src="combustion.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../">Physikversuche</a>
+    <nav class="header-actions">
+      <a class="nav-link" href="../">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M20 12H5"/><path d="M11 6l-6 6 6 6"/></svg>
+        Alle Versuche
+      </a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Verbrennungsmotor</h1>
+    <p class="lead">
+      Ein Einzylinder-Viertaktmotor mit gläsernem Zylinder: Ventile, Flamme und Kreisprozess in Zeitlupe – als Benziner
+      und als Diesel, im Leerlauf und auf dem Prüfstand.
+    </p>
+
+    <!-- the simulation block: scenario tabs, stage, toolbar | side panel; fullscreen as a whole (combustion.js) -->
+    <section class="sim" id="sim" aria-label="Simulation">
+      <div class="sim-main">
+        <div class="tabs" id="scenarios" role="tablist" aria-label="Versuch"></div>
+        <div class="stage" id="stage">
+          <canvas id="unity-canvas" tabindex="-1" aria-label="Simulation des Verbrennungsmotors"></canvas>
+          <dl class="hud" id="hud" aria-label="Messwerte"></dl>
+          <div class="stage-tools">
+            <button type="button" class="icon-button" id="scope-view" aria-pressed="false" aria-label="Bildschirm heranholen" title="Bildschirm heranholen (Doppelklick)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M3.5 5.5h17v13h-17z"/><path d="M6 14c1.5-5 3-5 4.5 0s3 5 4.5 0 2.5-3 3-1.5"/></svg>
+            </button>
+            <button type="button" class="icon-button" id="fullscreen" aria-label="Vollbild" title="Vollbild">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+            </button>
+          </div>
+          <p class="stage-notice" id="notice" role="status" hidden></p>
+          <div class="stage-loading" role="status" aria-live="polite">
+            <div class="bar" aria-hidden="true"><div class="fill"></div></div>
+            <span class="label-caps">Simulation lädt … <span class="percent">0 %</span></span>
+            <p class="error" hidden></p>
+          </div>
+        </div>
+        <div class="toolbar" id="toolbar" role="toolbar" aria-label="Ablauf"></div>
+      </div>
+      <aside class="sim-side" id="panel" aria-label="Einstellungen"></aside>
+    </section>
+
+    <section class="prose" id="scenario-text" aria-live="polite"></section>
+
+    <section class="prose section-rule">
+      <div class="split">
+        <h2>Der Versuchsmotor</h2>
+        <div class="split-left">
+        <p>
+          Ein Einzylinder-Viertaktmotor mit gläsernem Zylinder, wie ihn die Motorenforschung baut, um in den Brennraum zu
+          sehen; gewöhnliche Motoren haben Zylinder aus Stahl oder Guss. Der Kopf trägt eine Zündkerze und eine
+          Einspritzdüse, so dass derselbe Motor als Benziner und als Diesel läuft, und lässt sich heben und senken, um
+          die Verdichtung einzustellen. Eine elektrische Pendelmaschine hinter dem Schwungrad hält auf dem Prüfstand die
+          Drehzahl: Sie bremst den Motor und misst dabei seine Leistung; ohne Kraftstoff treibt sie ihn an, und sie dient
+          auch als Anlasser. Ein Drucksensor im Kopf und ein Winkelgeber an der Kurbelwelle speisen das Oszilloskop, zwei
+          Thermoelemente messen Abgas und Zylinderkopf.
+        </p>
+        <p>
+          Die Simulation rechnet mit einem einzonigen Modell, wie es auch die Motorenentwicklung verwendet: das Gas im
+          Zylinder als ein Gemisch idealer Gase, dessen Wärmekapazität mit der Temperatur steigt, der Ladungswechsel als
+          Strömung durch die Ventile, die Verbrennung als Wärmefreisetzung nach Wiebe, die Wärmeverluste an die Wände
+          nach Hohenberg. Klopfen und Zündverzug folgen aus den Zündverzugszeiten der Kraftstoffe. Maße und Verluste sind
+          geschätzt. Das Klingeln des Drucksignals beim Klopfen wird gezeigt, nicht berechnet.
+        </p>
+        </div>
+        <div class="split-right">
+        <h3>Zeitlupe und Tempo</h3>
+        <p>
+          Bei 2000 Umdrehungen pro Minute dauert ein Arbeitsspiel 60 Millisekunden, die Verbrennung wenige
+          Millisekunden. Erst in tiefer Zeitlupe sieht man die Ventile arbeiten und die Flamme laufen. Dreht sich die
+          Welle schneller, als der Bildschirm Bilder zeigt, verwischt das Schwungrad, und die Teile werden langsamer
+          gezeigt, als sie laufen („Bild verlangsamt“ neben der Drehzahl) – Oszilloskop und Messwerte bleiben echt. Das
+          Stroboskop friert das Arbeitsspiel ein.
+        </p>
+        <h3>Bedienung</h3>
+        <p>
+          Ziehen dreht die Ansicht, nach einem Klick in die Simulation zoomt das Mausrad; auf dem Touchscreen ein bzw.
+          zwei Finger. Ein Doppelklick oder die Taste oben rechts holt den Bildschirm des Oszilloskops heran. Der Ton ist
+          zunächst aus. Esc beendet das Vollbild.
+        </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Physik und ihre Didaktik · Universität Göttingen</span>
+    <a class="nav-link" href="../">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M20 12H5"/><path d="M11 6l-6 6 6 6"/></svg>
+      Alle Versuche
+    </a>
+  </footer>
+</body>
+</html>

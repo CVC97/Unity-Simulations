@@ -34,14 +34,14 @@ Sorted by suggested priority (visual weighted first). Numbers refer to section 3
 
 | Prio | # | Experiment | Lecture | Visual | Teaching | Effort | Status |
 |---|---|---|---|---|---|---|---|
-| 1 | 3.10 | Torsionswellenmaschine | VL 20–21, Blatt 11 | ★★★ | ★★★ | S–M | idea |
-| 2 | 3.12 | Chladni-Platten | VL 21 | ★★★ | ★★ | M | idea |
-| 3 | 3.14 | Gasmodell (Kugelmodell) | VL 22–25, Blatt 7 | ★★★ | ★★★ | M | idea |
-| 4 | 3.11 | Wellenwanne | VL 20–21, Blatt 11 | ★★★ | ★★★ | L | idea |
-| 5 | 3.6 | Freie Achsen (Tennisschläger) | VL 12–13 | ★★★ | ★★★ | M | idea |
-| 6 | 3.8 | Sandpendel (Lissajous) | VL 18 | ★★★ | ★★ | S | idea |
-| 7 | 3.4 | Fliehkraftregler | VL 7–8 | ★★★ | ★★ | S–M | idea |
-| 8 | 3.15 | Stirling-Motor | VL 24–25 | ★★★ | ★★★ | M | **written** (03; 2026-11-28, `design_notes.md` §12; not yet run in Unity) |
+| 1 | 3.15b | Verbrennungsmotor (Otto / Diesel) | VL 24–25 | ★★★ | ★★★ | M–L | **written** (04; 2026-11-29, `design_notes.md` §13; not yet run in Unity) |
+| 2 | 3.10 | Torsionswellenmaschine | VL 20–21, Blatt 11 | ★★★ | ★★★ | S–M | idea |
+| 3 | 3.12 | Chladni-Platten | VL 21 | ★★★ | ★★ | M | idea |
+| 4 | 3.14 | Gasmodell (Kugelmodell) | VL 22–25, Blatt 7 | ★★★ | ★★★ | M | idea |
+| 5 | 3.11 | Wellenwanne | VL 20–21, Blatt 11 | ★★★ | ★★★ | L | idea |
+| 6 | 3.6 | Freie Achsen (Tennisschläger) | VL 12–13 | ★★★ | ★★★ | M | idea |
+| 7 | 3.8 | Sandpendel (Lissajous) | VL 18 | ★★★ | ★★ | S | idea |
+| 8 | 3.4 | Fliehkraftregler | VL 7–8 | ★★★ | ★★ | S–M | idea |
 | 9 | 3.9 | Pohl'sches Rad | VL 19 | ★★ | ★★★ | S–M | idea |
 | 10 | 3.3 | Drehscheibe | VL 7–8 | ★★ | ★★★ | S–M | idea |
 | 11 | 3.1 | Galton-Brett | VL 2 | ★★★ | ★★ | S–M | idea |
@@ -60,6 +60,7 @@ Sorted by suggested priority (visual weighted first). Numbers refer to section 3
 | 24 | 3.17 | Kartesischer Taucher | VL 14, Blatt 7 | ★ | ★★ | S | idea |
 | – | – | Foucault-Pendel | VL 7–9 | | | | **built** (01) |
 | – | – | Vorlesungskreisel | VL 11–13 | | | | **built** (02) |
+| – | – | Stirling-Motor | VL 24–25 | | | | **built** (03; 2026-11-29, `design_notes.md` §12) |
 
 Not recommended, with reasons: section 4.
 
@@ -277,6 +278,24 @@ One apparatus kit of steel rails; the tabs swap the track (one WebGL load).
 - **Risks**: glass cylinder (edges only, or a thin dark glass that only shows its rim highlights). The hot end may
   glow (section 5: a selective accent); the cold end stays grey.
 
+#### 3.15b Verbrennungsmotor (Otto / Diesel) — `combustion/`
+Carlo, 2026-11-29: one entry with a Benzin / Diesel switch, the neighbour of the Stirling-Motor (external heat, closed
+gas ↔ internal combustion, gas exchanged every cycle). Plan: `roadmap_plans/combustion_plan.md`; written 2026-11-29,
+`design_notes.md` §13 (which supersedes the plan).
+- **Shot**: a single-cylinder four-stroke engine with a glass cylinder (an optical research engine, made for the
+  camera; the page says so): in slow motion the valves open, the charge is drawn in and compressed, a flame spreads
+  from the spark plug (Otto) or burns from the injector's spray (Diesel), while the oscilloscope draws the loop.
+- **Adds**: the four strokes over two turns in slow motion; Otto ↔ Diesel on one engine and one oscilloscope (the
+  loop's peak against a plateau); compression ratio and efficiency, the knock limit (Otto) and the ignition limit
+  (Diesel); Otto's throttle and its pumping loop against Diesel's quantity control.
+- **Tabs**: Viertakt; Otto und Diesel; Verdichtung; Teillast.
+- **Physics**: a one-zone, crank-angle-resolved model: real gas exchange through the valves, Wiebe heat release
+  (Otto fast, Diesel premixed + diffusion), wall heat loss; knock by a Livengood–Wu integral, Diesel ignition delay
+  from a correlation. Not a combustion simulation, but true enough for the loop and the efficiencies.
+- **Reuse**: oscilloscope, instruments, crank and flywheel, the 36° picture limit, sound, the Stirling's glass.
+- **Colour**: Diesel flame yellow-orange (soot); the Otto flame faint blue-violet as it is — an exception to "no blue"
+  (Carlo, 2026-11-29).
+
 
 ## 4 Not recommended
 
@@ -300,6 +319,8 @@ One apparatus kit of steel rails; the tabs swap the track (one WebGL load).
   grey world (a glowing heater, a flame), not a coloured scene.
 - **Combining**: allowed where it serves; decided per simulation. Candidates: 3.2 + 3.6b (tracks, Maxwell wheel),
   3.5 + 3.5b (collisions), 3.9 + 3.9c (resonance), 3.10 + 3.10b (waves on rods and string).
+- **Otto flame blue** (Carlo, 2026-11-29): an exception to "no blue" for the Verbrennungsmotor, because a premixed
+  petrol flame is blue-violet; everything else keeps the rule.
 - **Plots: in the scene, as an instrument** (Carlo, 2026-11-28, with the Stirling-Motor): an oscilloscope with a
   phosphor trace beside the apparatus, not an SVG on the page: more real and more impressive. The pattern for Pohl,
   the gas model and any later plot (`roadmap_plans/stirling_plan.md` §4.7).

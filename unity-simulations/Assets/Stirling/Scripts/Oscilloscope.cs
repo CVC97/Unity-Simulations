@@ -28,6 +28,13 @@ public class Oscilloscope : MonoBehaviour {
     [SerializeField] private float dash = 0.004f;                               // m on the screen
     [SerializeField] private Color phosphor = new Color(0.85f, 0.88f, 0.9f);
     [SerializeField] private TextMeshPro phaseLabel;                            // top left of the screen
+    // the ideal cycle's isotherms named with their temperatures (Carlo, 2026-11-28: the reservoirs' temperatures came
+    // too short): T_H on the upper, hotter one, T_C on the lower; in the Kältemaschine the head is the cold reservoir
+    [SerializeField] private TextMeshPro hotIsothermLabel, coldIsothermLabel;
+    // where along the volume: T_H to the right (the upper isotherm is lowest there, room above it), T_C to the left
+    // (the lower one is highest there, room below; at 0.72 it fell off the screen: Carlo, 2026-11-29)
+    [SerializeField] private float hotLabelAt = 0.72f, coldLabelAt = 0.3f;
+    [SerializeField] private float isothermLabelGap = 0.006f;                   // m above / below the line
     [SerializeField] private MeshFilter graticule;                              // a child, built here once
 
     public bool ShowIdeal { get; set; }
@@ -130,6 +137,7 @@ public class Oscilloscope : MonoBehaviour {
             loop.Add(loop[0]);                                                  // the isochore at V_min
             Dashed(loop, phosphor * idealBrightness);
         }
+        PlaceIsothermLabels(ToScreen, vMin, vMax, tHot, tCold, m);
 
         mesh.Clear();
         mesh.SetVertices(vertices);
@@ -142,6 +150,30 @@ public class Oscilloscope : MonoBehaviour {
             phaseLabel.enabled = show;
             if (show) phaseLabel.text = PhaseText(m.PhaseAt(m.Angle));
         }
+    }
+
+    private void PlaceIsothermLabels(System.Func<double, double, Vector2> toScreen, double vMin, double vMax,
+                                     double tHead, double tColdEnd, StirlingModel m) {
+        if (hotIsothermLabel == null || coldIsothermLabel == null) return;
+        hotIsothermLabel.enabled = coldIsothermLabel.enabled = ShowIdeal;
+        if (!ShowIdeal) return;
+        double upper = System.Math.Max(tHead, tColdEnd), lower = System.Math.Min(tHead, tColdEnd);
+        double vh = vMin + hotLabelAt * (vMax - vMin), vc = vMin + coldLabelAt * (vMax - vMin);
+        Vector2 a = toScreen(vh, m.IdealPressure(vh, upper)), b = toScreen(vc, m.IdealPressure(vc, lower));
+        float limit = height / 2 - 0.004f;                                      // keep the text on the screen
+        hotIsothermLabel.transform.localPosition = new Vector3(a.x, Mathf.Clamp(a.y + isothermLabelGap, -limit, limit), -0.001f);
+        coldIsothermLabel.transform.localPosition = new Vector3(b.x, Mathf.Clamp(b.y - isothermLabelGap, -limit, limit), -0.001f);
+        SetIfChanged(hotIsothermLabel, IsothermText("H", upper));
+        SetIfChanged(coldIsothermLabel, IsothermText("C", lower));
+    }
+
+    private static string IsothermText(string index, double kelvin) {
+        int c = Mathf.RoundToInt((float)(kelvin - 273.15));
+        return $"<i>T</i><sub>{index}</sub> = {(c < 0 ? "−" + (-c) : c.ToString())} °C";
+    }
+
+    private static void SetIfChanged(TextMeshPro t, string text) {
+        if (t.text != text) t.text = text;
     }
 
     public static string PhaseText(StirlingModel.Phase phase) => phase switch {

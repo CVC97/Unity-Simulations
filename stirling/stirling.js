@@ -44,14 +44,16 @@ const SCENARIOS = [
     show: { gas: true },
     text: `
       <h2>Ein Motor, der mit Wärme läuft</h2>
-      <p>Oben heizt eine glühende Wendel den Kopf des Glaszylinders, unten kühlt Wasser. Der dunkle Verdränger schiebt
-      die Luft zwischen heißer und kalter Seite hin und her, der Arbeitskolben darunter läuft eine Viertelumdrehung
-      hinterher. Heiße Luft drückt stärker als kalte: Beim Ausdehnen gewinnt der Kolben mehr Arbeit, als das
-      Verdichten kostet, und das Schwungrad dreht sich.</p>
+      <p>Zwei Wärmespeicher mit verschiedenen Temperaturen: oben der Kopf des Glaszylinders, von einer glühenden
+      Wendel geheizt, unten der wassergekühlte Mantel. Die beiden Thermometer rechts zeigen ihre Temperaturen. Der
+      dunkle Verdränger schiebt die Luft nur zwischen heißer und kalter Seite hin und her – er selbst verrichtet keine
+      Arbeit. Das tut der Arbeitskolben darunter, der eine Viertelumdrehung hinterherläuft: Heiße Luft drückt stärker
+      als kalte, beim Ausdehnen gewinnt er mehr Arbeit, als das Verdichten kostet.</p>
       <p>Das Oszilloskop daneben zeichnet den Druck über dem Volumen. Die Fläche der Schleife ist die Arbeit, die die
       Luft bei jeder Umdrehung abgibt.</p>
-      <p class="note"><span class="label-caps">Probieren Sie</span>Anwerfen, dann die Heizleistung verringern: Die
-      Wendel glüht dunkler, die Schleife wird schmaler, der Motor langsamer – bis er stehen bleibt.</p>`,
+      <p class="note"><span class="label-caps">Probieren Sie</span>Anwerfen und das Kopfthermometer beobachten: Der
+      laufende Motor entzieht dem Kopf Wärme, er kühlt ab. Dann die Heizleistung verringern: Der Temperaturunterschied
+      schrumpft, mit ihm die Schleife – bis der Motor stehen bleibt.</p>`,
   },
   {
     id: "cycle",
@@ -65,10 +67,13 @@ const SCENARIOS = [
       <h2>Vier Takte in Zeitlupe</h2>
       <p>Der ideale Stirling-Prozess hat vier Schritte: Verdichten bei kalter Luft, Erwärmen bei festem Volumen,
       Ausdehnen bei heißer Luft, Abkühlen bei festem Volumen. Das Oszilloskop nennt den Schritt, der gerade überwiegt,
-      und zeigt gestrichelt den idealen Prozess zwischen denselben Temperaturen.</p>
+      und zeigt gestrichelt den idealen Prozess: oben die Isotherme bei <i>T</i><sub>H</sub>, der Temperatur des
+      Kopfes, unten die bei <i>T</i><sub>C</sub>, der des Kühlmantels.</p>
       <p>Im echten Motor laufen die Kolben gleichmäßig um, die Takte gehen ineinander über: Aus dem eckigen Kreisprozess
       wird eine runde Schleife mit viel kleinerer Fläche. Die Punkte im Zylinder zeigen, wo die Luft gerade ist und wie
-      warm – ein Bild für Dichte und Temperatur, keine Moleküle.</p>
+      warm – ein Bild für Dichte und Temperatur, keine Moleküle. Wie im idealen Prozess hat die Luft dabei stets die
+      Temperatur des Raums, in dem sie ist: Sie wird warm, weil sie zum Kopf geschoben wird, nicht weil sie verdichtet
+      wird.</p>
       <p class="note"><span class="label-caps">Probieren Sie</span>Auf den Verdränger achten: Er steht fast still,
       während der Kolben verdichtet, und schiebt die Luft dann rasch nach oben in die Hitze.</p>`,
   },
@@ -87,8 +92,8 @@ const SCENARIOS = [
       viel Last fehlt die Drehzahl.</p>
       <p>Nur ein Teil der Wärme ${sub("Q", "H")} wird zu Arbeit <i>W</i>, der Rest ${sub("Q", "C")} geht ins
       Kühlwasser. Selbst der ideale Prozess erreicht höchstens den Carnot-Wirkungsgrad
-      <span class="formula">1 − <i>T</i><sub>C</sub>/<i>T</i><sub>H</sub></span>; der echte Motor bleibt weit
-      darunter.</p>
+      <span class="formula">1 − <i>T</i><sub>C</sub>/<i>T</i><sub>H</sub></span> – die beiden Temperaturen stehen an
+      den Isothermen auf dem Oszilloskop („Idealer Prozess“). Der echte Motor bleibt weit darunter.</p>
       <p class="note"><span class="label-caps">Probieren Sie</span>Die Last schrittweise erhöhen und die Leistung an der
       Bremse ablesen. Bei zu viel Last bleibt der Motor stehen.</p>`,
   },
@@ -104,7 +109,8 @@ const SCENARIOS = [
       <h2>Angetrieben: eine Kältemaschine</h2>
       <p>Jetzt heizt niemand. Ein Elektromotor treibt die Maschine im selben Drehsinn wie zuvor. Oben dehnt sich die
       Luft aus und nimmt dabei Wärme auf, unten wird sie verdichtet und gibt Wärme an das Kühlwasser ab: Der Kopf wird
-      kalt, unter 0 °C setzt sich Reif an.</p>
+      kalt, unter 0 °C setzt sich Reif an. Jetzt ist der Kopf der kalte Wärmespeicher: Auf dem Oszilloskop gehört
+      ihm die untere Isotherme, <i>T</i><sub>C</sub>.</p>
       <p>Auf dem Oszilloskop läuft die Schleife jetzt andersherum – die Arbeit kommt vom Motor. Das Tempo ist
       zehnfach, damit das Abkühlen nicht Minuten dauert.</p>
       <p class="note"><span class="label-caps">Probieren Sie</span>Die Drehzahl ändern: Schneller kühlt stärker, kostet

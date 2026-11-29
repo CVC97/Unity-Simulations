@@ -59,7 +59,11 @@ public static class StirlingSceneSetup {
     private static readonly Vector3 ScreenCentre = new Vector3(-0.04f, ScopeFeet + 0.085f, -ScopeDepth / 2 - 0.0055f);
     // the start view: engine and oscilloscope together
     private const float CameraYaw = 18f, CameraPitch = 14f;
-    private static readonly Vector3 ViewTarget = new Vector3(-0.14f, 0.19f, 0.02f);
+    // (a little to the right since the thermometers: engine, oscilloscope and thermometers together)
+    private static readonly Vector3 ViewTarget = new Vector3(-0.09f, 0.19f, 0.02f);
+    // the twin dial thermometer (head, cooling jacket) at the front right, turned to the camera like the oscilloscope
+    private static readonly Vector3 ThermometerPosition = new Vector3(0.27f, 0f, -0.12f);
+    private const float GaugeWidth = 0.15f, GaugeHeight = 0.085f, GaugeDepth = 0.06f, DialRadius = 0.026f;
 
     private static readonly Color32 White = new Color32(255, 255, 255, 255);
     private static readonly Color32 LightGrey = new Color32(220, 223, 230, 255);
@@ -118,7 +122,7 @@ public static class StirlingSceneSetup {
 
     private static bool BuildEngine(Scene scene) {
         foreach (string name in new[] { "Gyroscope", "LecturePedestal", "Helpers", "WebBridge", "Floor", "Engine", "Scope",
-                                        "ViewTarget", "VectorLabels", "Cables" }) {
+                                        "ViewTarget", "VectorLabels", "Cables", "Thermometers" }) {
             Transform old = FindInScene(scene, name);
             if (old != null) Object.DestroyImmediate(old.gameObject);
         }
@@ -336,7 +340,8 @@ public static class StirlingSceneSetup {
                               new Vector3(-0.1f, lineY, 0.02f), new Vector3(-0.1f, lineY - 0.04f, 0.02f), 16);
         linePath.AddRange(Bezier(new Vector3(-0.1f, 0.08f, 0.02f), new Vector3(-0.1f, 0.04f, 0.02f),
                                  new Vector3(-0.17f, 0.065f, -0.03f), sensor + new Vector3(0f, 0.016f, 0f), 24));
-        AddMesh(Empty("PressureLine", cables, Vector3.zero), StoreMesh(TubeAlong(linePath, 0.0018f, 8), "PressureLine"), steel);
+        // dark steel: as light steel its bend near the sensor caught the spot as a white streak (Carlo, 2026-11-29)
+        AddMesh(Empty("PressureLine", cables, Vector3.zero), StoreMesh(TubeAlong(linePath, 0.0018f, 8), "PressureLine"), dark);
         Vector3 pickup = new Vector3(-0.083f, 0.2f, 0f);
         Box("PickUp", cables, pickup, new Vector3(0.018f, 0.03f, 0.024f), dark);
         Vector3 input1 = scope.TransformPoint(new Vector3(0.07f, ScopeFeet + 0.028f, -ScopeDepth / 2 - 0.012f));
@@ -346,6 +351,9 @@ public static class StirlingSceneSetup {
             sensor + new Vector3(-0.08f, -0.015f, -0.02f), input1 + outward * 0.08f + Vector3.down * 0.03f, input1, 48), 0.0025f, 8), "CablePressure"), black);
         AddMesh(Empty("CablePickUp", cables, Vector3.zero), StoreMesh(TubeAlong(Bezier(pickup + new Vector3(-0.009f, -0.01f, 0f),
             pickup + new Vector3(-0.05f, -0.12f, -0.03f), input2 + outward * 0.1f + Vector3.down * 0.03f, input2, 48), 0.0025f, 8), "CablePickUp"), black);
+
+        // ---- the twin thermometer with its thermocouple leads from the head and the jacket
+        BuildThermometers(scene, controller, shared, cylinder, cables, glassTop);
 
         // ---- light, camera, snow
         Transform target = NewRoot(scene, "ViewTarget").transform;
@@ -412,18 +420,13 @@ public static class StirlingSceneSetup {
     private static Transform BuildScope(Scene scene, StirlingController controller, Dictionary<string, Material> shared, Mesh cylinder) {
         Transform scope = NewRoot(scene, "Scope").transform;
         scope.position = ScopePosition;
-        // face the camera: its position in the start view, seen from the scope
-        Quaternion view = Quaternion.Euler(CameraPitch, CameraYaw, 0f);
-        Vector3 camera = ViewTarget + view * new Vector3(0f, 0f, -CameraDistance);
-        Vector3 toCamera = camera - ScopePosition;
-        toCamera.y = 0f;
-        scope.rotation = Quaternion.LookRotation(-toCamera.normalized, Vector3.up);   // the front (−z) to the camera
+        scope.rotation = FacingCamera(ScopePosition);
 
         Material black = shared["LectureBlack"], dark = shared["LectureDarkSteel"], chrome = shared["LectureChrome"];
         Box("Case", scope, new Vector3(0f, ScopeFeet + ScopeHeight / 2, 0f), new Vector3(ScopeWidth, ScopeHeight, ScopeDepth), black);
         Box("Front", scope, new Vector3(0f, ScopeFeet + ScopeHeight / 2, -ScopeDepth / 2 - 0.002f),
             new Vector3(ScopeWidth - 0.006f, ScopeHeight - 0.006f, 0.004f), dark);
-        Box("Handle", scope, new Vector3(0f, ScopeFeet + ScopeHeight + 0.006f, 0f), new Vector3(ScopeWidth * 0.6f, 0.006f, 0.02f), dark);
+        Box("Handle", scope, new Vector3(0f, ScopeFeet + ScopeHeight + 0.006f, 0f), new Vector3(ScopeWidth * 0.6f, 0.006f, 0.02f), black);
         foreach (float x in new[] { -1f, 1f }) foreach (float z in new[] { -1f, 1f }) {
             Cylinder("Foot", scope, 0.016f, 0f, ScopeFeet, black, cylinder).localPosition += new Vector3(x * (ScopeWidth / 2 - 0.02f), 0f, z * (ScopeDepth / 2 - 0.02f));
         }
@@ -449,7 +452,16 @@ public static class StirlingSceneSetup {
         phase.characterSpacing = 8f;
         phase.rectTransform.sizeDelta = new Vector2(ScreenWidth, 0.012f);
         var oscilloscope = screen.gameObject.AddComponent<Oscilloscope>();
-        Set(oscilloscope, ("controller", controller), ("phaseLabel", phase), ("graticule", grid.GetComponent<MeshFilter>()));
+        // the ideal cycle's isotherms named with their temperatures (Oscilloscope places them on the lines)
+        TextMeshPro IsothermLabel(string name) {
+            TextMeshPro t = NoirEditor.Label(screen, name, "<i>T</i>", new Color(0.72f, 0.74f, 0.76f), TMP_Settings.defaultFontAsset.material);
+            t.fontSize = 0.045f;
+            t.rectTransform.sizeDelta = new Vector2(0.05f, 0.01f);
+            t.enabled = false;
+            return t;
+        }
+        Set(oscilloscope, ("controller", controller), ("phaseLabel", phase), ("graticule", grid.GetComponent<MeshFilter>()),
+            ("hotIsothermLabel", IsothermLabel("IsothermHot")), ("coldIsothermLabel", IsothermLabel("IsothermCold")));
         var o = new SerializedObject(oscilloscope);
         o.FindProperty("width").floatValue = ScreenWidth;
         o.FindProperty("height").floatValue = ScreenHeight;
@@ -469,14 +481,137 @@ public static class StirlingSceneSetup {
             for (int col = 0; col < 3; col++) {
                 var at = new Vector2(0.055f + 0.025f * col, ScopeFeet + 0.125f - 0.037f * row);
                 Transform knob = Empty($"Knob{row}{col}", scope, new Vector3(at.x, at.y, 0f));
-                CylinderZ("Cap", knob, 0.014f, -ScopeDepth / 2 - 0.014f, -ScopeDepth / 2 - 0.004f, Vector2.zero, chrome, cylinder);
+                CylinderZ("Cap", knob, 0.014f, -ScopeDepth / 2 - 0.014f, -ScopeDepth / 2 - 0.004f, Vector2.zero, dark, cylinder);   // chrome bloomed (2026-11-29)
                 CylinderZ("Skirt", knob, 0.018f, -ScopeDepth / 2 - 0.006f, -ScopeDepth / 2 - 0.004f, Vector2.zero, dark, cylinder);
             }
         }
         foreach (float x in new[] { 0.07f, 0.095f }) {
-            CylinderZ("Input", scope, 0.01f, -ScopeDepth / 2 - 0.012f, -ScopeDepth / 2 - 0.004f, new Vector2(x, ScopeFeet + 0.028f), chrome, cylinder);
+            CylinderZ("Input", scope, 0.01f, -ScopeDepth / 2 - 0.012f, -ScopeDepth / 2 - 0.004f, new Vector2(x, ScopeFeet + 0.028f), dark, cylinder);
         }
         return scope;
+    }
+
+
+    // the twin dial thermometer (Carlo, 2026-11-28: the two reservoirs' temperatures came too short in the picture):
+    // a black case with two dials, Kopf (−50 … 500 °C) and Kühlung (0 … 100 °C), needles and the exact value in each
+    // dial's gap; thermocouple leads from a clip on the cap and one on the jacket to two posts on top. An instrument.
+    private static void BuildThermometers(Scene scene, StirlingController controller, Dictionary<string, Material> shared,
+                                          Mesh cylinder, Transform cables, float glassTop) {
+        Transform root = NewRoot(scene, "Thermometers").transform;
+        root.position = ThermometerPosition;
+        root.rotation = FacingCamera(ThermometerPosition);
+        root.localScale = Vector3.one * 1.35f;                                   // the dials were small from the start view
+        Material black = shared["LectureBlack"], dark = shared["LectureDarkSteel"], chrome = shared["LectureChrome"];
+        Material faceMaterial = Unlit("StirlingScreen", new Color(0.012f, 0.012f, 0.013f), false);
+        Material tickMaterial = Unlit("StirlingDialTicks", new Color(0.55f, 0.56f, 0.58f), true);
+        Material needleMaterial = Unlit("StirlingNeedle", new Color(0.92f, 0.92f, 0.92f), true);   // just under the bloom
+        Material text = TMP_Settings.defaultFontAsset.material;
+        float centreY = ScopeFeet + GaugeHeight / 2;
+        Box("Case", root, new Vector3(0f, centreY, 0f), new Vector3(GaugeWidth, GaugeHeight, GaugeDepth), black);
+        Box("Front", root, new Vector3(0f, centreY, -GaugeDepth / 2 - 0.001f), new Vector3(GaugeWidth - 0.006f, GaugeHeight - 0.006f, 0.002f), dark);
+        foreach (float x in new[] { -1f, 1f }) foreach (float z in new[] { -1f, 1f }) {
+            Cylinder("Foot", root, 0.012f, 0f, ScopeFeet, black, cylinder).localPosition += new Vector3(x * (GaugeWidth / 2 - 0.015f), 0f, z * (GaugeDepth / 2 - 0.012f));
+        }
+        Mesh bezelMesh = StoreMesh(Tube(DialRadius, DialRadius + 0.003f, -0.004f, 0.0005f, 96, true), "DialBezel");
+
+        var dials = new[] {
+            ("Head", "KOPF", Thermometer.Point.Head, -50f, 500f, 100f, 25f, -0.036f),
+            ("Cold", "KÜHLUNG", Thermometer.Point.ColdEnd, 0f, 100f, 20f, 5f, 0.036f),
+        };
+        var sockets = new List<Vector3>();
+        foreach ((string name, string title, Thermometer.Point point, float min, float max, float major, float minor, float x) in dials) {
+            Transform dial = Empty("Dial" + name, root, new Vector3(x, centreY - 0.005f, -GaugeDepth / 2 - 0.0025f));
+            CylinderZ("Face", dial, 2 * DialRadius, 0f, 0.0005f, Vector2.zero, faceMaterial, cylinder);
+            Transform bezel = Empty("Bezel", dial, Vector3.zero);
+            bezel.localRotation = Quaternion.Euler(90f, 0f, 0f);                // the tube's y along the dial's z
+            AddMesh(bezel, bezelMesh, chrome);
+            Transform ticks = Empty("Ticks", dial, new Vector3(0f, 0f, -0.0003f));
+            AddMesh(ticks, StoreMesh(DialTicks(min, max, major, minor, 270f), "DialTicks" + name), tickMaterial);
+            ticks.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+            for (float v = Mathf.Ceil(min / major) * major; v <= max + 1e-3f; v += major) {
+                float a = Thermometer.NeedleAngle(v, min, max, 270f) * Mathf.Deg2Rad;
+                Transform holder = Empty($"Number{v:0}", dial, new Vector3(-Mathf.Sin(a), Mathf.Cos(a), 0f) * (0.62f * DialRadius) + new Vector3(0f, 0f, -0.0005f));
+                TextMeshPro number = NoirEditor.Label(holder, "Number", $"{v:0}", new Color(0.6f, 0.62f, 0.64f), text);
+                number.fontSize = 0.028f;
+            }
+            Transform readoutHolder = Empty("ReadoutHolder", dial, new Vector3(0f, -0.62f * DialRadius, -0.0005f));
+            TextMeshPro readout = NoirEditor.Label(readoutHolder, "Readout", "20 °C", new Color(0.85f, 0.86f, 0.88f), text);
+            readout.fontSize = 0.045f;
+            Transform titleHolder = Empty("TitleHolder", dial, new Vector3(0f, DialRadius + 0.0075f, -0.0005f));
+            TextMeshPro caption = NoirEditor.Label(titleHolder, "Title", title, new Color(0.6f, 0.62f, 0.64f), text);
+            caption.fontSize = 0.035f;
+            caption.characterSpacing = 8f;
+            Transform needle = Empty("Needle", dial, new Vector3(0f, 0f, -0.0012f));
+            Box("Pointer", needle, new Vector3(0f, 0.35f * DialRadius, 0f), new Vector3(0.0012f, 1.0f * DialRadius, 0.0004f), needleMaterial)
+                .GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+            CylinderZ("Hub", needle, 0.004f, -0.0018f, 0f, Vector2.zero, chrome, cylinder);
+
+            var gauge = dial.gameObject.AddComponent<Thermometer>();
+            Set(gauge, ("controller", controller), ("needle", needle), ("readout", readout));
+            var so = new SerializedObject(gauge);
+            so.FindProperty("point").enumValueIndex = (int)point;
+            so.FindProperty("minCelsius").floatValue = min;
+            so.FindProperty("maxCelsius").floatValue = max;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            // a socket on the back, low, for the lead (posts on top made the leads hang through the air)
+            CylinderZ("Socket" + name, root, 0.007f, GaugeDepth / 2, GaugeDepth / 2 + 0.006f, new Vector2(x, ScopeFeet + 0.015f), dark, cylinder);
+            sockets.Add(root.TransformPoint(new Vector3(x, ScopeFeet + 0.015f, GaugeDepth / 2 + 0.006f)));
+        }
+
+        // thermocouple clips on the back right of the cap and the jacket; the leads drop straight down behind the cylinder
+        // (out of the energy arrows' way), lie on the base plate and run over the floor to the instrument's back
+        // (Carlo's screenshots, 2026-11-29: hung from posts on top, they swung through the air across Q_C)
+        Vector3 back = new Vector3(1f, 0f, 1f).normalized, side = new Vector3(-back.z, 0f, back.x);
+        float plateTop = 0.021f;
+        List<Vector3> Lead(Vector3 clip, float offset, Vector3 socket) {
+            Vector3 drop = back * 0.075f + side * offset;                       // the vertical run, beside the column
+            Vector3 top = drop + Vector3.up * (clip.y - 0.015f), low = drop + Vector3.up * (plateTop + 0.012f);
+            Vector3 edge = new Vector3(0.165f, plateTop + 0.001f, drop.z - 0.01f);
+            return Join(Bezier(clip, clip + back * 0.02f, top + Vector3.up * 0.012f, top, 12),
+                        Bezier(top, top + Vector3.down * 0.05f, low + Vector3.up * 0.05f, low, 8),
+                        Bezier(low, drop + Vector3.up * plateTop, edge - new Vector3(0.05f, 0f, 0f), edge, 16),
+                        Bezier(edge, edge + new Vector3(0.03f, -0.015f, 0f), socket + (socket - root.position).normalized * 0.06f + Vector3.down * 0.01f, socket, 24));
+        }
+        Vector3 headClip = back * 0.039f + Vector3.up * (glassTop + 0.006f);
+        Vector3 jacketClip = back * (JacketInner + JacketWall + 0.004f) + Vector3.up * (JacketTop - 0.008f);
+        Box("ThermocoupleHead", cables, headClip, new Vector3(0.008f, 0.006f, 0.008f), dark).localRotation = Quaternion.LookRotation(back);
+        Box("ThermocoupleJacket", cables, jacketClip, new Vector3(0.008f, 0.008f, 0.006f), dark).localRotation = Quaternion.LookRotation(back);
+        AddMesh(Empty("LeadHead", cables, Vector3.zero), StoreMesh(TubeAlong(Lead(headClip + back * 0.004f, -0.004f, sockets[0]), 0.0015f, 6), "ThermocoupleLeadHead"), black);
+        AddMesh(Empty("LeadJacket", cables, Vector3.zero), StoreMesh(TubeAlong(Lead(jacketClip + back * 0.004f, 0.004f, sockets[1]), 0.0015f, 6), "ThermocoupleLeadJacket"), black);
+    }
+
+    // the dial's scale: a tick every `minor`, longer every `major`, longest at 0 °C (the frost line), flat quads at the
+    // needle's angles (Thermometer.NeedleAngle); both faces are drawn by the material
+    private static Mesh DialTicks(float min, float max, float major, float minor, float sweep) {
+        var v = new List<Vector3>();
+        var tri = new List<int>();
+        for (float t = min; t <= max + 1e-3f; t += minor) {
+            bool zero = Mathf.Abs(t) < 1e-3f;
+            bool isMajor = zero || Mathf.Abs(Mathf.Repeat(t, major)) < 1e-3f;
+            float a = Thermometer.NeedleAngle(t, min, max, sweep) * Mathf.Deg2Rad;
+            var dir = new Vector3(-Mathf.Sin(a), Mathf.Cos(a), 0f);
+            var across = new Vector3(dir.y, -dir.x, 0f) * ((isMajor ? 0.0009f : 0.0005f) / 2);
+            float outer = 0.92f * DialRadius, inner = outer - (zero ? 0.008f : isMajor ? 0.006f : 0.0035f);
+            int i = v.Count;
+            v.AddRange(new[] { dir * inner - across, dir * outer - across, dir * outer + across, dir * inner + across });
+            tri.AddRange(new[] { i, i + 1, i + 2, i, i + 2, i + 3 });
+        }
+        var mesh = new Mesh { name = "DialTicks" };
+        mesh.SetVertices(v);
+        mesh.SetTriangles(tri, 0);
+        mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
+        return mesh;
+    }
+
+    // the rotation that turns an instrument's front (−z) to the start view's camera
+    private static Quaternion FacingCamera(Vector3 position) {
+        Quaternion view = Quaternion.Euler(CameraPitch, CameraYaw, 0f);
+        Vector3 camera = ViewTarget + view * new Vector3(0f, 0f, -CameraDistance);
+        Vector3 toCamera = camera - position;
+        toCamera.y = 0f;
+        return Quaternion.LookRotation(-toCamera.normalized, Vector3.up);
     }
 
 
@@ -841,6 +976,17 @@ public static class StirlingSceneSetup {
         }
         path.Add(new Vector3(0.015f, bottom + 0.002f, 0f));
         path.Add(new Vector3(0.015f, yHead + 0.003f, 0f));
+        return path;
+    }
+
+    // pieces of a path joined, without the repeated point where one ends and the next begins
+    private static List<Vector3> Join(params List<Vector3>[] parts) {
+        var path = new List<Vector3>();
+        foreach (List<Vector3> part in parts) {
+            foreach (Vector3 p in part) {
+                if (path.Count == 0 || (p - path[path.Count - 1]).sqrMagnitude > 1e-10f) path.Add(p);
+            }
+        }
         return path;
     }
 

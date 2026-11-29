@@ -20,7 +20,7 @@ untouched); its physics and view scripts were **copied**, not shared: a fix on o
 | Name | **Physikversuche** (until 2026-11-28 "Vorlesungsversuche": the roadmap goes beyond the lecture) |
 | Site | static, GitHub Pages, published on a `site-v*` tag (`.github/workflows/pages.yml`) |
 | Unity | one project `unity-simulations/` for all simulations, Unity 6000.6.4f1, URP, Web |
-| Simulations | `gyroscope/` (Vorlesungskreisel), `foucault/` (Foucault-Pendel, from 2026-11-24, section 11), `stirling/` (Stirling-Motor, from 2026-11-28, section 12) |
+| Simulations | `gyroscope/` (Vorlesungskreisel), `foucault/` (Foucault-Pendel, from 2026-11-24, section 11), `stirling/` (Stirling-Motor, from 2026-11-28, section 12), `combustion/` (Verbrennungsmotor, from 2026-11-29, section 13) |
 
 
 ## 2 Layout
@@ -40,10 +40,12 @@ unity-simulations/Assets/Shared/        the noir look and what every simulation 
                             assemblies reference it (moved from Gyroscope/Physics on 2026-11-24, GUID kept)
   Plugins/SimBridge.jslib   C# → page: window.onSimMessage(message)
   Editor/                   NoirEditor (shared materials, FindInScene, labels, smooth cylinder), SimBuild (web builds
-                            into the site)
+                            into the site), NoirBuild (parts, generated meshes and materials for a setup script; taken
+                            from the Stirling's setup for the Verbrennungsmotor, 2026-11-29)
 unity-simulations/Assets/Gyroscope/     the Vorlesungskreisel: scene, apparatus, controller, helpers, bridge, physics, tests, setup
 unity-simulations/Assets/Foucault/      the Foucault-Pendel: the same parts (section 11)
 unity-simulations/Assets/Stirling/      the Stirling-Motor: the same parts, generated meshes and textures (section 12)
+unity-simulations/Assets/Combustion/    the Verbrennungsmotor: the same parts (section 13)
 unity-simulations/Assets/WebGLTemplates/Noir   loading screen of the full-window version (<sim>/sim/index.html)
 assets/                     the site: noir.css, sim.js, fonts/ (Bebas Neue, Inter; SIL OFL), thumbs/ (start page)
 <name>/                     one simulation's page (index.html + <name>.js) and its build (sim/)
@@ -193,6 +195,39 @@ The oscilloscope and the brake are instruments, not helpers (they stay with all 
 energy arrows follow the master switch only.
 
 
+### Verbrennungsmotor
+
+Same mechanics, `CombustionBridge` (with `SimulationTime`, `CombustionSound`, `CombustionViews` on `WebBridge`):
+
+| Command | Value | Effect |
+|---|---|---|
+| `ApplyPreset` | JSON, complete state `{fuel: "petrol" \| "diesel", compression (0 = the fuel's usual 10 / 18), load, spark, mode: "free" \| "bench", benchRpm, firing, startRpm, phases, scale: "linear" \| "log", timeScale, paused, show}` (missing keys → defaults of `CombustionPreset`) | restart; settles 20 cycles out of sight first (free with `startRpm` 0: standing) |
+| `SetHelpers` | JSON, partial `{charge, ideal, energy, strobe, labels}` | live |
+| `SetFuel` | `"petrol"` / `"diesel"` | restart with the fuel's usual ε (the page sends the tab's preset instead) |
+| `SetCompression` | number, ε (6–22) | at the next gas-exchange TDC; the head glides there |
+| `SetLoad` | number, 0–1: petrol the throttle, diesel the fuel quantity | live (diesel: from the next injection) |
+| `SetSpark` | number, ° before the firing TDC (0–45) | live |
+| `SetBenchRpm` | number (600–3000) | live (not on the page yet) |
+| `SetScale` | `"linear"` / `"log"` | the oscilloscope's scale |
+| `SetTimeScale` | number, the Tempo (0.005 … 1) | live; *not* Unity's time scale |
+| `SetPaused`, `SetSound`, `SetFiring` | 0–1 | |
+| `SetView` | `"engine"` / `"scope"` | the camera glides to the oscilloscope's screen and back |
+| `StartEngine`, `StopEngine`, `Restart` | — | Starten (fuel and ignition on; a standing free engine is cranked), Abstellen (off; on the bench the machine drives it). Not `Start`: Unity would call that itself |
+
+Simulation → page: `{source: "combustion", type: "ready" | "state", …}`; state ~10 Hz real time, also paused: `run, time,
+fuel, mode, rpm, crankDeg (0–720, 0 = TDC at the start of intake), stroke ("intake" | "compression" | "power" |
+"exhaust"), pressure (bar), volume (cm³), tGas, tWall, tExhaust (°C; the exhaust thermocouple lags 2 s), compression,
+intakePressure (bar), load (the governor's in free mode), throttleDeg, spark, firing, cranking, stopped, noStart,
+cycleValid, workPerCycle, imep (bar), pumpingWork (J), fuelMg, fuelPower, power (indicated), brakePower (< 0: the machine
+drives), wallPower, exhaustPower (W), efficiency (indicated), brakeEfficiency, idealEfficiency, peakPressure (bar),
+peakAngle (° after TDC), lambda (0 = none), knocking, misfire (in the last cycle), strobe, displaySlowed, timeScale,
+actualTimeScale, lagging, paused`. Per-cycle values are of the last full cycle; `cycleValid` is false while the engine
+stands. The loop stays in Unity (the oscilloscope).
+
+The oscilloscope, the thermometers, the dynamometer and the flame are not helpers (they stay with all switches off);
+the oscilloscope's scale is an instrument setting (a segmented control in *Anzeige*, outside the master switch).
+
+
 ## 6 The site
 
 - **Plain static pages**, no framework and no build step: a few pages with sliders and text don't need one, and Carlo
@@ -253,7 +288,7 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
 ## 7 Build and deploy
 
 - `SimBuild` builds a simulation's profile straight into its site folder (`../gyroscope/sim`, `../foucault/sim`,
-  `../stirling/sim`); the folder name gives
+  `../stirling/sim`, `../combustion/sim`); the folder name gives
   the file names the page loads (`sim.loader.js`, `sim.data.unityweb`, …). Profile *Web - Gyroscope - Release*:
   derived from the precession original's Pages profile (gzip **with decompression fallback**, because GitHub Pages
   sends no `Content-Encoding`), scene list = the gyroscope scene only, template Noir.
@@ -313,8 +348,9 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
   rebuild and screenshots; also a look at the Kreisel (*Gyroscope → Set up everything* is not needed: its scene
   refers to the moved materials by GUID). To tune: the shaft's intensity (`ShaftMaterial(0.025f)`), the spot's (380), the snow's rates (100 + 50 /s), glow (0.12) and `flakeScale` (1.6). **Done** (Carlo, 2026-11-25: approved, "as the thumbnail"). **Dropped: a light that follows the swing plane** (a band of light along the plane, turning with it; following the bob was ruled out first: it strobes from 20× on and lights what moves, not the reference that turns). Why: it shows the plane a second time (trace, plane helper); it is a helper that can't be switched off, against "all switches off = the bare experiment" (section 5), and gating it would change the light when helpers are toggled; and it breaks the composition of concentric circles under one vertical beam. Worth reconsidering only for a lecture mode where helpers are part of the show.
 - The precession repo's design notes still describe the lab/module side; keep any physics fix in mind for both copies.
-- **Stirling-Motor** (section 12): written 2026-11-28 from `roadmap_plans/stirling_plan.md`, not yet run in the
-  editor. Carlo: open `Assets/Stirling/StirlingScene.unity` (new, a file copy of the Kreisel's scene), *Stirling → Set
+- **Stirling-Motor** (section 12): written 2026-11-28 from `roadmap_plans/stirling_plan.md`; run, tuned in three rounds
+  of screenshots and built by Carlo on 2026-11-29 (still open: sound and the settle hitch checked in a browser). The
+  original instructions, kept for a rebuild: Carlo: open `Assets/Stirling/StirlingScene.unity` (new, a file copy of the Kreisel's scene), *Stirling → Set
   up everything*, play (WebBridge → ⋮ on `StirlingBridge` → *Apply test preset*: running, Vier Takte, 0.1×, gas, ideal
   cycle and energy arrows; ⋮ on `StirlingController` → *Anwerfen*), run the tests, then *Stirling → Build web version*
   (raise the version in *Web - Stirling - Release* first) and look at the page. The plan wanted the look first
@@ -329,6 +365,28 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
   the cylinder, the heater leads lower; Tempo as an Inspector slider. Needs *Stirling → Set up everything* again (the
   values are on the scene's components) and new screenshots.
 
+
+- **Verbrennungsmotor** (section 13): written 2026-11-29 from `roadmap_plans/combustion_plan.md`, not yet run in the
+  editor. The physics is tested (`dotnet test`, 26 tests); the Unity scripts and the setup compile against the
+  editor's assemblies (checked outside the project), but nothing has been seen yet. Carlo: open
+  `Assets/Combustion/CombustionScene.unity` (new, a file copy of the Stirling's scene), *Combustion → Set up
+  everything*, play (WebBridge → ⋮ on `CombustionBridge` → *Apply test preset*: petrol, idling, Viertakt, 0.02×, the
+  charge), run the tests, then *Combustion → Build web version* and look at the page. **Before the next `site-v*` tag**
+  the build must be committed: the workflow refuses a simulation folder without `sim/Build/sim.loader.js`, and the
+  start page already lists row 04. Everything visual is a first guess, expect rounds as with the Stirling. To look at
+  first: the flame (`CombustionFlame`: front alpha 0.22, the material × 3; the soot 0.16; the light 0.05 petrol /
+  0.35 diesel), whether the blue front reads at all through the glass, the spray, the valve train's proportions and
+  the gear mesh (`NoirBuild.Prism`, never rendered yet: check the faces' winding), the motes (0.1), the key light
+  (9, 28°) against the taller engine, the flywheel (Ø 36 cm) behind the glass, the oscilloscope's ranges in both
+  scales, the start view (1.3 m), the cables' routes. Not checked: sound, the frame rate on the Web at 1× (≈ 48 k
+  steps per simulated second at 2000 rpm, 1.1 µs each in .NET), the page in a browser (only `node --check`).
+  **Round 1** (Carlo's first screenshots from the editor, 2026-11-29: it builds and runs; valve train, gears, strokes on
+  the scope, dials and the blue flame are there): the scope showed only its spot (the trace faded over 3 s of real time,
+  an idling cycle at 0.02× takes 7 s: the fade now stretches to 2.5 cycles' real duration); the flame a clump of
+  saturated blue dots (now 2600 particles of 1.8 mm at alpha 0.07, a paler blue); fuel line and ignition lead arced
+  through the air (now down the head, over the deck, down a column, along the floor); the deck plate read as a light
+  grey table (black now), the pipes' bends, the flywheel's rim face and the load cell bloomed (cast iron, black).
+  Needs *Combustion → Set up everything* again and new screenshots.
 
 ## 11 The Foucault-Pendel: apparatus, physics, display (2026-11-24)
 
@@ -400,6 +458,7 @@ oscilloscope on the left, turned to the start view.
 | **Oscilloscope** (`Oscilloscope`): XY, V fixed between the engine's extremes, p auto-ranged slowly; a phosphor trace sampled every 1° from the integration, fading over 1.3 turns and 3 s real time; white-grey, the spot blooms; the ideal cycle dashed; the phase named in Vier Takte | Plots in the scene (roadmap §5). Fading by turns keeps the loop closed in slow motion. The ideal cycle (two isotherms, two isochores, same gas, same V_min/V_max) widens the range: the real loop then sits small inside it, which is the point. |
 | **Flywheel**: a blurred disc (radial alpha = the spokes' cover) takes over from 0.12 to 0.45 of the spoke spacing per frame, spokes hidden at half; **Stroboskop** helper flashing 0.15 rev/s slower than the shaft (from 90 rpm), the parts and the motes show the last flash | Both from the plan's open question: blur for the bare view, the strobe as lecture practice. The oscilloscope stays live. |
 | **The parts turn at most 36° per frame** (`StirlingController.maxDegreesPerFrame`, at the smoothed frame rate): faster, the shown crank angle advances by that only, always in the true sense; slower, it shows the true pose again and catches the lost phase up gradually. The flywheel's blur follows the true motion; the page adds "Bild verlangsamt" to the rpm (Carlo, 2026-11-28) | At idle (570 rpm) and 60 fps the crank turned 57° per frame, at 30 fps 115°, and at 10× Tempo 300° per frame, which looks like 60° backwards: pistons and conrods jumped or seemed to run in reverse. A concession of the picture like the Foucault fan; physics, oscilloscope, sound and readouts stay true. The motes follow the parts. |
+| **Temperature as instruments** (Carlo, 2026-11-28: the two reservoirs' temperatures came too short): a twin dial thermometer at the front right (`Thermometer`; Kopf −50 … 500 °C with a long tick at 0 °C, Kühlung 0 … 100 °C, damped needles, the exact value in each dial's gap), thermocouple leads from clips at the back right of cap and jacket, straight down behind the cylinder and over the base plate to sockets on the instrument's back (2026-11-29: from posts on top they swung through the air across Q_C), the instrument 1.35 × its first size; the oscilloscope's isotherms named "T_H = … °C" (upper, hotter) and "T_C = … °C" (lower) with the ideal cycle | Instruments like the oscilloscope: visible with all helpers off, no new colour. No chrome on small parts facing the camera (knobs, sockets, posts bloomed into white dots in close views; the scope's knobs and inputs and the pressure line are dark steel since 2026-11-29). Named by role on the scope, so in the Kältemaschine the head is T_C, as it should be for a refrigerator; by place on the thermometers. The texts now say the displacer does no work and that the gas, as in the ideal cycle, has its space's temperature (warm because it is moved to the head, not because it is compressed). Considered next, after screenshots: a "Temperatur" chip tinting head, jacket and gas (warm hue above room temperature, white towards frost, no blue), and the regenerator gap as a band warm at the top. |
 | **Energy arrows** (`EnergyFlow`): Q_H at the head (the coil's warm hue), Q_C at the jacket (light grey), W towards the flywheel (white), flat, additive, widths 0.15 mm/W, all on the right (away from the scope and the pressure line), into the gas = the tip at the apparatus; first 0.35 mm/W with larger labels, which competed with the engine | The first law as a Sankey picture; W is visibly the thin one. |
 | **Frost** (`Frost`): an alpha-clipped noise shell round the hot end and a disc on the cap, growing below 0 °C (∝ how far below), melting above | The Kältemaschine's picture. |
 | **Glass**: URP Lit, transparent, premultiplied (specular and reflections at full strength), base alpha 0.05; the water dark, alpha 0.6 | No refraction; a thin glass that only shows its highlights and Fresnel rim. The highest risk of the scene. |
@@ -426,3 +485,63 @@ pause, Neustart, Anwerfen (engine tabs), Tempo slider in 1-2-5 steps, sound; a s
 the oscilloscope's close view; HUD Drehzahl, Kopf, Kühlung, Arbeit pro Umlauf, Leistung (and at the brake), Wirkungsgrad
 with Carnot's; driven: Motorleistung, Kälte-/Heizleistung, Leistungszahl with Carnot's.
 
+
+## 13 The Verbrennungsmotor: apparatus, physics, display (2026-11-29)
+
+Built from `roadmap_plans/combustion_plan.md` (local note) after Carlo's decisions of 2026-11-29: **one entry with a
+Benzin / Diesel switch** on one engine; a **glass cylinder** (an optical research engine; the page says so:
+"educational purposes, so we have this freedom"); the physics Claude's choice, **a one-zone, crank-angle-resolved
+model**; the **Otto flame faint blue-violet as it really is** (the one exception to "no blue"). Dimensions estimated.
+
+Apparatus (`CombustionGeometry`, all heights from it): bore 80 mm, stroke 88 mm (442 cm³), rod 145 mm, crankshaft
+0.20 m above the floor; the head with the glass (and the valve train on it) is raised or lowered with ε (6–22, built
+at 10; 13 mm between the extremes), as on the variable-compression test engines. Two valves on the z axis (intake Ø 32
+behind, exhaust Ø 28 in front; 8.5 / 8 mm lift; IVO 12° before TDC, IVC 48° after BDC, EVO 50° before BDC, EVC 15° after
+TDC), opened by rockers (ratio 1.15) and push rods from a camshaft at half speed on the left, timing gears 20/40 in
+front; spark plug on the left, injector in the middle; intake (with the throttle, its lever and a quadrant) and
+exhaust to the right; flywheel Ø 36 cm behind (0.3 kg m²); the dynamometer behind on the right by a belt; the
+oscilloscope on the left, the twin thermometer (Abgas 0–1000 °C, Kopf 0–250 °C) in front on the right.
+
+| Decision | Why |
+|---|---|
+| **One zone, crank-angle-resolved** (`CombustionModel`): the gas in the cylinder one mixture (air with the petrol vapour counted as air, and stoichiometric products), mass, internal energy, unburnt fuel and products as states; c_p linear in T for each (`CombustionGas`, no dissociation); first law with the valve flows | The standard "0D" engine model: true enough for the loops, the efficiencies, the pumping loop and the limits without being a combustion simulation. κ falls with temperature, which is what keeps the real loop below the air-standard one. |
+| **Gas exchange**: compressible orifice flow through the valves (C_d 0.65, curtain area up to the port), linear near equal pressures (the √ there made RK4 chatter); a 0.6 L plenum behind a throttle; **port buffers**: what the cylinder pushes into a port flows back first | So the pumping loop, the throttling and the residual gas come out of it. The plenum was 1.5 L first: the idle governor surged with its lag. |
+| **Throttle characteristic** (load → open area, log-linear between knots, an electronic throttle) | The flow through a butterfly saturates from ≈ 20° on; with a physical flap angle most of the slider did nothing. Now the IMEP grows about linearly with the load at 2000 rpm (1.1 … 11.7 bar). The drawn flap shows the true angle, acos(1 − area share). |
+| **Petrol**: spark at 25° before TDC (MBT for the 60° Wiebe burn, a = 5, m = 2, longer with residual gas); **knock** when the Livengood–Wu integral of Douaud–Eyzat's delay (RON 95, × 4 calibration) over the unburnt end gas (isentropic from the spark) reaches 1 before 95 % is burnt; then the rest burns in 4° | Knock is marked, not computed chemistry (the plan): the HUD, the flash in the end gas, the ping. The calibration puts the full-load limit at 2000 rpm between ε = 10 and 10.25, so the usual ε = 10 sits just below it; retarding the spark lifts it (ε = 13 runs clean at 15°, at the cost of efficiency). |
+| **Knock on the pressure trace**: the measured pressure gets the chamber's ringing added, f = 1.84 c/(πB) ≈ 6–7 kHz, amplitude 0.5 × the unburnt share × p, decaying in 0.8 ms; the scope samples every step while it rings | The end gas ignites late in the burn, so the one-zone pressure rises by only ≈ 2 %; real knock shows as this ringing. An estimate, said on the page ("gezeigt, nicht berechnet"). |
+| **Diesel**: injection from 8° before TDC at 12 g/s (sin² rate), up to 24 mg (λ ≈ 1.35); **ignition delay by a Livengood–Wu integral of Wolfer's correlation** τ = 0.44 ms · p^−1.19 · exp(4650 K/T); no ignition by 90° after TDC = misfire; then a double Wiebe: 60 % of the fuel injected by then burns premixed in ≈ 0.4 ms, the rest diffusion-controlled until 40° after the end of injection | The plan named Hardenberg–Hase, but its delay hardly depends on temperature (an apparent activation of ≈ 1000 K): the diesel ignited at any ε. Wolfer's Arrhenius term gives the ignition limit: at 2000 rpm, full load, between ε = 14 and 14.5. With the premixed share 0.6 the peak sits ≈ 9° after TDC, the top broad: the "plateau" against Otto's peak. |
+| **Wall heat by Hohenberg** against one wall temperature (head, piston, liner), which warms with a capacity of 2250 J/K and loses 25 W/K to the hall (fins) | ≈ 18–19 % of the fuel's energy at full load, ≈ 25 % at part load; the head ≈ 175 °C at full load (Kopf dial). Presets settle with the wall's warm-up hurried × 100. |
+| **The shaft**: flywheel 0.3 kg m², friction as an FMEP (0.25 bar + 0.5 % of the peak pressure + piston-speed terms, Chen–Flynn-like); **an electric dynamometer (Pendelmaschine)** for the load: on the bench it holds the speed (first order, 0.3 s; it brakes, and drives the engine without fuel), free it is the starter (120 N m at the crank, 350 rpm, an overrunning clutch) | The plan left brake vs. starter open: one machine does all three, as on real test benches, and gives the **motored loop** for free (Abstellen on the bench). The 60 N m starter of the first try could not crank the diesel through its compression (≈ 240 J to TDC at ε = 18). |
+| **Free running: an idle governor** (850 rpm) sets the throttle or the fuel from the mean speed (two first-order filters of 0.15 s, PI with derivative action 0.3 s) | With the instantaneous speed the diesel fuelled every other cycle (its ripple of ±5 % hits the sampling at the start of injection); without the derivative the petrol engine surged with the plenum's lag. Starts in ≈ 0.6 s, settles in ≈ 5 s. |
+| **RK4 in time, the step ≤ 0.1 ms and ≤ 0.25° crank angle** (`NextStep`); events (spark, start of injection, ignition, knock, valve closing) between steps; cycles closed at every 720° (interpolated), with the energy integrals in the state | Halving the step changes the efficiency by < 0.002 (tested). The energy balance per cycle holds to round-off. ≈ 48 k steps per simulated second at 2000 rpm, 1.1 µs each in .NET; the teaching tabs run at 0.005–0.1×. |
+| **Air-standard cycles** (`CombustionIdealCycle`): κ = 1.4, the same ε, mass at BDC and heat per cycle; Otto (heat at constant volume) or Diesel (at constant pressure) by the fuel | The helper "Idealer Prozess" and the HUD's "ideal" efficiency. The heat makes the ideal loops' peaks much higher than the real ones (Otto ≈ 125 bar against 58): the real loop sits small inside, which is the point. |
+| **Oscilloscope** (`CombustionScope`, the Stirling's): XY over 720°, fading over 1.3 cycles; **two scales, linear and log p – log V** (the plan's "at most one extra mode"); a dim dashed 1 bar line; the stroke named in Viertakt; the ideal cycle's name and η at the top right | Log, not p(θ): only on the log scale does the pumping loop at ≈ 1 bar open up, which the Teillast tab is about; compression and expansion become nearly straight lines. |
+| **Flame from a record of the cycle per degree** (`CombustionController.Moment`): the pictures read the angle they show, not the physics' present | Slowed (36° per frame, the Stirling's limit) or strobed, the parts show an angle the physics passed; the flame and the charge must match the piston there. |
+| **The Otto front** (`CombustionFlame`): particles on a wrinkled sphere about the plug, cut by liner, piston and head, its radius holding the burnt *volume* share (two-zone rendering: the burnt gas hotter at the same pressure); faint blue-violet, a faint fill behind; the spark 1.5 ms; the knock a white flash in the far end gas | The radius from the k-th nearest of 2000 points spread through the chamber, so the sphere's cut volume needs no formula. Particles, not a shader: no new shader to get wrong on the Web. |
+| **The diesel flame**: six spray plumes (75° from the axis) by Hiroyasu's penetration (800 bar, 0.2 mm holes), parcels evaporating in 0.7 ms; the soot flame along them, its luminosity from the fuel burnt (decaying in 1.5 ms), its colour the black body at the burnt gas temperature; the light ∝ the soot | Yellow-orange, the warm accent of roadmap §5; it dies out during expansion as soot burns out. |
+| **The charge** (`CombustionCharge`, the Stirling's motes): count ∝ the mass in the cylinder (900 at 0.55 g), entering at the intake valve and streaming into place over 50° crank angle, leaving through the open valve nearest first, colour by temperature (behind the petrol front the burnt gas's) | The throttled engine visibly draws fewer; the residual gas stays. |
+| **Instruments planned from the start** (the Stirling's lesson): twin dial `CombustionDial` (the exhaust thermocouple lagging 2 s), the pressure transducer in the head and the crank angle encoder cabled to the scope; cables along the apparatus and the floor | |
+| Shared editor code: `NoirBuild` (Assets/Shared/Editor) with the Stirling setup's parts, meshes and materials, plus extruded outlines (gears, cams, crank webs) and helices (valve springs) | The plan suggested moving shared parts to `Assets/Shared` when needed twice. The runtime scripts (scope, dial, blur, views, sound) are adapted copies (`Combustion…`): they read a different controller; the Stirling's setup and scripts were left as they were (uncommitted work there). |
+
+Physics notes (tests in `Assets/Combustion/Tests/EditMode`, also with `dotnet test` as in section 11):
+- 2000 rpm, full load: petrol ε = 10: IMEP 11.7 bar, η 40 % (air-standard Otto 60 %), 58 bar at 13° after TDC, 7.7 kW
+  at the brake, exhaust ≈ 965 °C; diesel ε = 18: IMEP 10.5 bar, η 45 % (Diesel 59 %), 71 bar at 9°, 6.8 kW, ≈ 670 °C.
+- Part load 0.3: petrol η 33 % (plenum 0.55 bar, pumping −27 J against −12 J), diesel 44 % (λ ≈ 4.8). Motored at
+  ε = 10: −0.6 bar IMEP, 23 bar peak at TDC, the machine drives with 1.2 kW.
+- With an air-standard gas, closed valves, no wall heat and the burn within ±2° of TDC, the model gives
+  1 − ε^(1−κ) to 2 × 10⁻³ (tested); the ideal cycles' loop integrals equal η Q.
+- Idle (free, governed): 850 ± 10 rpm, ±5 % speed ripple within a cycle (diesel), the petrol plenum ≈ 0.25 bar.
+
+Scene: `CombustionScene.unity` started as a file copy of the Stirling's scene (own GUID), the build profile *Web -
+Combustion - Release* as a text copy of the Stirling's (scene list, product name "Verbrennungsmotor", new productGUID,
+version 1.0.0). Everything else comes from the menu steps (*Combustion → 1 Build engine* removes the Stirling's
+objects). Own materials only for glass, screen, graticule, phosphor, flame, motes, energy arrows, blur, dial, label.
+
+The page (`combustion/`): tabs Viertakt (free, idling, 0.02×, the stroke named), Otto und Diesel (bench 2000 rpm, full
+load, 0.05×, the ideal cycle), Verdichtung (ε, and the spark for petrol), Teillast (the load, the log scale, the energy
+arrows); *Versuch*: Kraftstoff [Benzin | Diesel] on every tab (it keeps the tab and restarts, ε back to the fuel's
+usual), the tab's sliders; *Anzeige*: chips Ladung, Idealer Prozess, Energiefluss, Stroboskop and the oscilloscope's
+scale [p – V | log p – log V]; toolbar pause, Neustart, Starten / Abstellen (red primary), Tempo 0.005 … 1, sound; the
+stage button for the oscilloscope's close view; HUD per tab (free: Drehzahl, Takt, Druck, Gas, Leistung; bench:
+Drehzahl, Verdichtung, Leistung with the brake's, Wirkungsgrad with the ideal's, Spitzendruck; Teillast: Saugrohr with
+the flap's angle, Kraftstoff with λ); notices for knock, misfire, no start, standing, lagging.
