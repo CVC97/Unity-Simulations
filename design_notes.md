@@ -20,7 +20,7 @@ untouched); its physics and view scripts were **copied**, not shared: a fix on o
 | Name | **Physikversuche** (until 2026-11-28 "Vorlesungsversuche": the roadmap goes beyond the lecture) |
 | Site | static, GitHub Pages, published on a `site-v*` tag (`.github/workflows/pages.yml`) |
 | Unity | one project `unity-simulations/` for all simulations, Unity 6000.6.4f1, URP, Web |
-| Simulations | `gyroscope/` (Vorlesungskreisel), `foucault/` (Foucault-Pendel, from 2026-11-24, section 11), `stirling/` (Stirling-Motor, from 2026-11-28, section 12), `combustion/` (Verbrennungsmotor, from 2026-11-29, section 13) |
+| Simulations | `gyroscope/` (Vorlesungskreisel), `foucault/` (Foucault-Pendel, from 2026-11-24, section 11), `stirling/` (Stirling-Motor, from 2026-11-28, section 12), `combustion/` (Verbrennungsmotor, from 2026-11-29, section 13), `bucket/` (Newtons Eimer, from 2026-12-04, section 14), `motor/` (Elektromotor und Generator, from 2026-12-05, section 15), `galton/` (Galton-Brett, from 2026-12-05, section 16) |
 
 
 ## 2 Layout
@@ -35,7 +35,8 @@ unity-simulations/Assets/Shared/        the noir look and what every simulation 
   Meshes/                   SmoothCylinder (96 sides)
   Scripts/                  SimulationTime, OrbitCamera, VectorArrow(3D), ArrowBase, VectorLabel, ConeMesh, HelperCone,
                             PhysicsToUnity
-  Shaders/                  LightShaft (a visible beam: soft at its silhouette, additive)
+  Shaders/                  LightShaft (a visible beam: soft at its silhouette, additive), Line (unlit lines and
+                            marks, additive or opaque, optionally drawn on top; Newtons Eimer, 2026-12-04)
   Physics/                  Vec3d in the plain assembly SharedPhysics (no engine references); both physics
                             assemblies reference it (moved from Gyroscope/Physics on 2026-11-24, GUID kept)
   Plugins/SimBridge.jslib   C# → page: window.onSimMessage(message)
@@ -46,8 +47,12 @@ unity-simulations/Assets/Gyroscope/     the Vorlesungskreisel: scene, apparatus,
 unity-simulations/Assets/Foucault/      the Foucault-Pendel: the same parts (section 11)
 unity-simulations/Assets/Stirling/      the Stirling-Motor: the same parts, generated meshes and textures (section 12)
 unity-simulations/Assets/Combustion/    the Verbrennungsmotor: the same parts (section 13)
+unity-simulations/Assets/Bucket/        Newtons Eimer: the same parts (section 14)
+unity-simulations/Assets/Motor/         Elektromotor und Generator: the same parts (section 15)
+unity-simulations/Assets/Galton/        Galton-Brett: the same parts; balls drawn instanced, no GameObject per ball (section 16)
 unity-simulations/Assets/WebGLTemplates/Noir   loading screen of the full-window version (<sim>/sim/index.html)
-assets/                     the site: noir.css, sim.js, fonts/ (Bebas Neue, Inter; SIL OFL), thumbs/ (start page)
+assets/                     the site: noir.css (its colours include `--current`, the copper of the Strom dots and
+                            the scope's current trace, since 2026-12-05), sim.js, fonts/ (Bebas Neue, Inter; SIL OFL), thumbs/ (start page)
 <name>/                     one simulation's page (index.html + <name>.js) and its build (sim/)
 ```
 
@@ -227,6 +232,102 @@ stands. The loop stays in Unity (the oscilloscope).
 The oscilloscope, the thermometers, the dynamometer and the flame are not helpers (they stay with all switches off);
 the oscilloscope's scale is an instrument setting (a segmented control in *Anzeige*, outside the master switch).
 
+### Newtons Eimer
+
+Same mechanics, `BucketBridge` (with `SimulationTime`, `BucketViews` on `WebBridge`):
+
+| Command | Value | Effect |
+|---|---|---|
+| `ApplyPreset` | JSON, complete state `{rpm, running, settled, frame: "lab" \| "bucket", mirror, screenCm, timeScale, paused, show}` (missing keys → defaults of `BucketPreset`) | restart; `settled`: the liquid already turning rigidly at `rpm` (with `running`), else at rest |
+| `SetHelpers` | JSON, partial `{flow, ideal, forces, profile, rays, labels}` | live |
+| `SetRpm` | number, U/min (0–180) | the motor's set point; the turntable ramps there (3 rad/s²) |
+| `SetRunning` | 0–1 | Anlaufen (the motor drives) / Anhalten (it brakes to a stop) |
+| `SetFrame` | `"lab"` / `"bucket"` | the room turns about the standing bucket, or stands; back to the lab freezes the room where it is |
+| `SetScreenHeight` | number, cm above the liquid's bottom (4–38) | the mirror's screen; kept 4 mm above the surface |
+| `SetTimeScale` | number, the Tempo (0.25 … 20) | live; *not* Unity's time scale |
+| `SetPaused` | 0–1 | |
+| `SetView` | `"start"` / `"top"` | the camera glides to the view from above and back |
+| `Restart` | — | the tab's start state again |
+
+Simulation → page: `{source: "bucket", type: "ready" | "state", …}`; state ~10 Hz real time, also paused: `run, time,
+running, rpm (the set point), bucketRpm, waterRpmCentre (the float's), waterRpmRim (at 0.9 R), heightDiffMm (rim −
+centre), idealDiffMm (the paraboloid's at the bucket's rate, ω²R²/2g), centreDepthMm, focalLengthMm (g/2ω₀² at the
+vertex; −1 while the liquid there stands), screenCm, spotMm (the light's rms radius on the screen; −1: none on it),
+spotShare, frame, stage ("rest" | "spinup" | "rigid" | "spindown"), displaySlowed, timeScale, actualTimeScale, lagging,
+paused`. Rates in U/min, counter-clockwise from above positive.
+
+The tachometer, the float, the rings on the glass and, in the mirror tab, the lamp, the screen and the light on it are
+not helpers (they stay with all switches off).
+
+### Elektromotor und Generator
+
+Same mechanics, `MotorBridge` (with `SimulationTime`, `MotorViews`, `MotorSound` on `WebBridge`):
+
+| Command | Value | Effect |
+|---|---|---|
+| `ApplyPreset` | JSON, complete state `{apparatus: "swing" \| "machine", circuit: "supply" \| "open" \| "short" \| "lamp", rings: "commutator" \| "slip", field: "radial" \| "uniform", switchOn, voltage, current, reversed, flipped, brake, load, drive, driveOn, driveRpm, settle, timeScale, paused, show}` (missing keys → defaults of `MotorPreset`) | restart; `settle`: the machine starts running, settled out of sight (3 s simulated); the camera goes to the start view when the apparatus changes |
+| `SetHelpers` | JSON, partial `{current, forces, field, strobe, labels}` | live |
+| `SetSwitch` | 0–1 | the supply's output (Einschalten / Ausschalten) |
+| `SetVoltage` | number, V (0–12) | the supply for the machine |
+| `SetCurrent` | number, A (0–5) | the supply for the swing (a current source) |
+| `SetReversed`, `SetFlipped` | 0–1 | the swing: the supply poled the other way; the magnet turned over (south pole above) |
+| `SetCircuit` | `"supply"` / `"open"` / `"short"` / `"lamp"` | what the terminals are connected to (open: only the voltmeter; short: the copper bridge, the swing) |
+| `SetRings` | `"commutator"` / `"slip"` | the parts swapped on the shaft and the brushes with them |
+| `SetField` | `"radial"` / `"uniform"` | curved pole shoes with the iron armature / flat poles with the coil on a board |
+| `SetLoad` | number, N m (0–0.3) | the brake's torque on the flywheel |
+| `SetDrive`, `SetDriveRpm` | 0–1; number, U/min at the armature (0–1200) | the belt on (the drive running) / off; its set speed |
+| `Push` | — | Anstoßen: the swing gets 0.15 m/s |
+| `SetTimeScale` | number, the Tempo (0.01 … 1) | live; *not* Unity's time scale |
+| `SetPaused`, `SetSound` | 0–1 | |
+| `SetView` | `"start"` / `"scope"` | the camera glides to the oscilloscope's screen and back |
+| `SetCamera` | JSON `{yaw, pitch, distance, x, y, z}` | a test hook for screenshots (any pose); the page doesn't use it |
+| `Restart` | — | the tab's start state again |
+
+Simulation → page: `{source: "motor", type: "ready" | "state", …}`; state ~10 Hz real time, also paused: `run, time,
+apparatus, circuit, switchOn, driveOn, voltage, current (now: what the meters get), voltageMean, voltageRms,
+currentMean, currentRms (over the last turn, or half a second standing or slow), emf, emfRms (the coil's, at the
+terminals), rpm (mean over the last turn), rpmNow, torque (electromagnetic, mean), electricalPower (U I at the
+terminals, into the machine > 0), mechanicalPower (converted: motor > 0), sourcePower (out of the supply; < 0 it takes
+energy), lampPower, drivePower, lampKelvin, sparkMj (the last spark), swingAngleDeg (into the magnet > 0),
+swingForceMn, swingEmfMv, swingFieldMt, strobe, displaySlowed, timeScale, actualTimeScale, lagging, paused`. The
+current is positive into terminal A (motor sense), the voltage is A − B.
+
+The meters, the oscilloscope, the supply's display, the lamp and the sparks are not helpers (they stay with all
+switches off).
+
+### Galton-Brett
+
+Same mechanics, `GaltonBridge` (with `GaltonViews`, `GaltonSound` on `WebBridge`; `SimulationTime` on an object of its
+own, see section 16):
+
+| Command | Value | Effect |
+|---|---|---|
+| `ApplyPreset` | JSON, complete state `{rows, p, balls, rate, samples, sampleSize, model: "bernoulli" \| "collisions", tilt, gate, timeScale, paused, show}` (missing keys → defaults of `GaltonPreset`) | a fresh run, no turn-over; the start view re-frames for the rows |
+| `SetHelpers` | JSON, partial `{curve, pascal, path, stats, errors, counts}` | live |
+| `SetRows` | number (4–32) | a new run: the board turns over (at once if nothing was released) |
+| `SetBias` | number, p (0.05–0.95; the page 0.1–0.9) | likewise |
+| `SetBalls` | number (capped by the bins: `maxBalls`) | likewise |
+| `SetSampleSize` | number (the page 5–100) | likewise |
+| `SetTilt` | number, ° (±3; the page ±2), collisions only, + = right side up | likewise |
+| `SetRate` | number, balls per second (the page 5–100) | live |
+| `SetGate` | 0–1 | Loslassen / Anhalten; in the sample tab: samples one after the other, closing lets the running one finish |
+| `DropOne` | — | Eine Kugel (red with "Ein Weg"); in the sample tab: eine Stichprobe |
+| `SetTimeScale` | number, the Tempo (0.05 … 10) | live; *not* Unity's time scale |
+| `SetPaused`, `SetSound` | 0–1 | |
+| `SetView` | `"start"` / `"close"` | the camera glides to the top rows of pins and back |
+| `SetCamera` | JSON `{yaw, pitch, distance, x, y, z}` | a test hook for screenshots (any pose); the page doesn't use it |
+| `Restart` | — | Neustart: the board turns over, the balls run back into the hopper |
+
+Simulation → page: `{source: "galton", type: "ready" | "state", …}`; state ~10 Hz real time, also paused: `run, time,
+model, rows, p, total (balls at the start; in the sample tab one sample), maxBalls, released, landed, inFlight, remaining,
+counts[] (per bin; the running sample's), mean, sd, stdError (measured, of k), expectedMean, expectedSd, expectedStdError,
+samples, sampleSize, sampleLanded, lastSampleMean, samplesMean, samplesSd, expectedSamplesSd (σ/√N), pathText (the red
+ball's decisions so far, "RLRR…"), pathBin, gate, flipping, railFull, tilt, timeScale, actualTimeScale, lagging, paused`.
+JSON has no NaN: undefined values (a mean of no balls) come as −1.
+
+The scales on the glass (bin numbers, counts), the gate, the slide and the beads are not helpers (they stay with all
+switches off).
+
 
 ## 6 The site
 
@@ -272,8 +373,16 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
 - **Start page** (Carlo, 2026-11-25): the experiments as one bordered, numbered list, a thin row each (number,
   thumbnail, tag + title, description, arrow), not cards side by side: more experiments will follow. Numbered in the
   order of the lecture (Vorlesungsplan Experimentalphysik 1: Bewegte Bezugssysteme before Starre Körper, so Foucault
-  01, Kreisel 02), not by topic; topic subheadings once there are more than ~6–8. Hover as on the navigation: a red
-  bar grows in on the left, the number turns red.
+  01, Kreisel 02), not by topic. Hover as on the navigation: a red bar grows in on the left, the number turns red.
+- **Topic headings** (Carlo, 2026-12-05, at six rows): the rows grouped by field under headings *Mechanik*,
+  *Thermodynamik*, *Elektrodynamik*, since 2026-12-05 *Statistische Physik* (h2 `.topic-heading`, Bebas, with a short red bar as on a hovered row; one
+  bordered list per field, each in a `<section class="topic">`; the row titles are h3). The tag above a title names
+  only the chapter ("Bewegte Bezugssysteme", "Kreisprozesse", "Lorentzkraft und Induktion", "Messen und Statistik"),
+  the field is the heading. The Galton-Brett (VL 2) went to its own field at the end as 07 (Carlo, 2026-12-05), not to
+  Mechanik as 01 as its plan proposed: no renumbering.
+  **The numbers run on through all fields** (01–06), in the lecture's order (Experimentalphysik 1, then 2); a new row
+  goes to its place in its field and the rows after it are renumbered (section 8). A new field (Optik, …) gets its
+  own heading. Careful: `.field` is taken by the control panel's rows (`sim.js`), hence `.topic`.
 - **Thumbnails** `assets/thumbs/<name>.svg`, 4:3: greyscale line drawings of the apparatus in its spot pool (written
   by hand/script, no build step). They may be replaced by a greyscale still from the simulation later; keep 4:3.
 - **No cross-links between simulation pages** (Carlo, 2026-11-25): the forced "Weitere Versuche" links don't scale;
@@ -283,12 +392,15 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
 - **Sound** (the Stirling-Motor's, the first; roadmap §5): off by default, a speaker button at the end of the toolbar,
   `soundButton()` in `sim.js` (keeps the viewer's choice in `localStorage`, every access in try/catch, works without
   it). A later simulation with sound uses the same builder and a `SetSound` command.
+- **Hidden buttons**: `.button` and `.icon-button` set `display`, which beat the `hidden` attribute, so a button hidden
+  by a page stayed visible (the Stirling's Anwerfen in the wrong tab). Since 2026-12-05 `noir.css` has
+  `.button[hidden], .icon-button[hidden] { display: none; }`.
 
 
 ## 7 Build and deploy
 
 - `SimBuild` builds a simulation's profile straight into its site folder (`../gyroscope/sim`, `../foucault/sim`,
-  `../stirling/sim`, `../combustion/sim`); the folder name gives
+  `../stirling/sim`, `../combustion/sim`, `../bucket/sim`, `../motor/sim`, `../galton/sim`); the folder name gives
   the file names the page loads (`sim.loader.js`, `sim.data.unityweb`, …). Profile *Web - Gyroscope - Release*:
   derived from the precession original's Pages profile (gzip **with decompression fallback**, because GitHub Pages
   sends no `Content-Encoding`), scene list = the gyroscope scene only, template Noir.
@@ -387,6 +499,55 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
   through the air (now down the head, over the deck, down a column, along the floor); the deck plate read as a light
   grey table (black now), the pipes' bends, the flywheel's rim face and the load cell bloomed (cast iron, black).
   Needs *Combustion → Set up everything* again and new screenshots.
+- **Newtons Eimer** (section 14): written 2026-12-04/05 from `roadmap_plans/bucket_plan.md`. Set up (*Bucket → Set up
+  everything*) and built (*Bucket → Build web version*) in batch mode with the editor closed; the tests pass in Unity
+  and with `dotnet` (12). Seen only in a headless Firefox (software WebGL, a low frame rate, so "Bild verlangsamt"
+  shows early there): screenshots of every tab, the view from above, the HUD and the state messages. Not yet seen in
+  the editor, on a phone or by Carlo. **Before the next `site-v*` tag** commit the build (`bucket/sim/`): the start
+  page already lists row 02. Fixed on the way: the dashed lines (`BucketLines.Polyline`) could loop forever on a
+  rounding remainder and froze the page in the Parabel tab. Everything visual is a first guess; to look at first: the
+  key light's highlight on the curved ink (a bloom blob in Parabel and from above), the glass from above (its inner
+  wall milky at grazing angles, `BucketGlass` is the Stirling's), the flakes (1.6 mm, base 0.12, glint 1, material
+  × 1.5) and whether the spin-up front reads as a ring, the dye spiral, the tachometer's size, the rays (1.2) and the
+  spot on the screen (gain 0.012, × 3), the forces' labels (0.16), the start view (0.68 m, 20°).
+  **Round 1** (Carlo's screenshots of the page, 2026-12-05): the key light's highlight on the ink bloomed into a white
+  blob over the forces (smoothness 0.95 → 0.85); the turntable's top and the motor's pulley and cap glowed white in the
+  spot (black now, the pulley's key dark steel); the flakes read as square confetti close up (7000 of 1.1 mm at base
+  0.1 instead of 4000 of 1.6 mm at 0.12); the rings still a cage (0.2 → 0.11). Needs *Bucket → Set up everything* and
+  *Bucket → Build web version* again (the editor was open, so not run in batch mode), then new screenshots.
+- **Elektromotor und Generator** (section 15): written 2026-12-05 from `roadmap_plans/motor_plan.md`. Set up (*Motor →
+  Set up everything*) and built (*Motor → Build web version*) in batch mode with the editor closed; the tests pass in
+  Unity and with `dotnet` (24). Seen only in a headless Firefox (software WebGL, a low frame rate): screenshots of every
+  tab, the scope view, the helpers and the HUDs. Not yet seen in the editor, on a phone or by Carlo; the sound not
+  heard. **Before the next `site-v*` tag** commit the build (`motor/sim/`): the start page already lists row 06.
+  Everything visual is a first guess; to look at first: the copper (`MotorCopper`: 140/85/60, metallic 0.8, smoothness
+  0.45; too orange or too brown are the failure modes), the red north leg against the grey south one in the spot, the
+  sparks (count 2–9, 0.7–1.4 mm, `MotorSpark` × 1.6; a white blob in close views was the first failure), the current
+  dots (spacing 7 mm, 2.6 mm, × 1.6), the field lines' brightness, the force arrows' scale (1.5 cm per N on the coil,
+  0.15 m per N m for the torque, 1.2 m per N on the rod), the meters' readability in the start view (0.68 m, yaw 14°,
+  pitch 17°), the swing's view (yaw 40°, into the magnet's opening), the cables' routes.
+- **Galton-Brett** (section 16): written 2026-12-05 from `roadmap_plans/galton_plan.md`. Set up (*Galton → Set up
+  everything*) and built (*Galton → Build web version*) in batch mode with the editor closed; the tests pass in Unity
+  and with `dotnet` (13). Seen only in a headless Firefox (software WebGL, ≈ 0.9 × real time at 1×): every tab, the close
+  view, the turn-over, the helpers. Not yet seen in the editor, on a phone or by Carlo; the sound not heard. **Before the
+  next `site-v*` tag** commit the build (`galton/sim/`): the start page already lists row 07. Fixed on the way: the
+  spot's mirror image in the glass bloomed in the picture's top left and the cubemap in the glass veiled the board in
+  grey (now a raking spot from the left, the glass without environment reflections); steel dividers, funnel and gate
+  read as white lines and a star at the neck (dark steel now). To look at first: the glints of the pour (balls
+  `GaltonBall` 200/202/207, metallic 0.85, smoothness 0.62; the key light 22 at 12° to the board), the pile's deep
+  balls (`GaltonBallDeep`, 3 layers under the top), the frame rate on a phone with 3000 instanced balls, the curve's
+  brightness (`GaltonGuide` × 1.3), the size of the numbers on the glass, the beads (2.6 mm) in the start view of the
+  sample tab, the turn-over's timing (0.8 s + 1.1 s + 0.8 s).
+- **The Tempo of the other simulations is squared** (found 2026-12-05 while checking the Galton-Brett): the page's
+  `SendMessage("WebBridge", "SetTimeScale", v)` calls the method on *every* component of WebBridge, so besides the
+  bridge (the controller's own Tempo) `SimulationTime.SetTimeScale` also sets Unity's time scale to v. Tempo 5 on
+  Newtons Eimer ran at 25 ×, 0.1 on the Stirling at 0.01 ×; the Foucault's Zeitraffer 2000 sets `Time.timeScale` to
+  2000 (Unity takes at most 100). `SetPaused` also reaches `SimulationTime.SetPaused(bool)` with a float (an error in
+  the log, no effect). Affected: Foucault, Stirling, Verbrennungsmotor, Eimer, Motor (the Kreisel's bridge forwards to
+  `SimulationTime` on purpose). The Galton-Brett avoids it with `SimulationTime` on its own object. The fix for the
+  others, either way followed by a rebuild of each: move `SimulationTime` off WebBridge in each setup's step 3 (as the
+  Galton's), or rename `SimulationTime.SetTimeScale`. Tempi and settle times tuned under the bug (the Stirling's
+  thermal tabs at 10 ×, which ran at 100 ×) may need new values then. Not changed yet: Carlo decides.
 
 ## 11 The Foucault-Pendel: apparatus, physics, display (2026-11-24)
 
@@ -545,3 +706,196 @@ scale [p – V | log p – log V]; toolbar pause, Neustart, Starten / Abstellen 
 stage button for the oscilloscope's close view; HUD per tab (free: Drehzahl, Takt, Druck, Gas, Leistung; bench:
 Drehzahl, Verdichtung, Leistung with the brake's, Wirkungsgrad with the ideal's, Spitzendruck; Teillast: Saugrohr with
 the flap's angle, Kraftstoff with λ); notices for knock, misfire, no start, standing, lagging.
+
+
+## 14 Newtons Eimer: apparatus, physics, display (2026-12-04)
+
+Built from `roadmap_plans/bucket_plan.md` (local note) after Carlo's decisions of 2026-12-04: **dark ink with a
+rheoscopic helper** (silvery flakes showing the shear); the **liquid-mirror tab** and the **frame switch Labor ↔ Eimer**;
+no second liquid (glycerol); Newton vs. Mach in **one short paragraph** without a verdict; **no sound**. Dimensions
+estimated.
+
+Apparatus (`BucketSceneSetup`; y up, the bucket's axis the world's y axis): a glass cylinder, inner Ø 20 cm, wall
+4 mm, 28 cm tall on an 8 mm glass floor, filled 12 cm deep (the liquid's bottom at y = 0.158 m); etched rings every
+centimetre from the liquid's bottom (all round: the glass turns) and a red ring at the rest level; three clamps on a
+cast-iron turntable (Ø 30 cm, six bolts 60° apart) on a bearing column on a black base plate; a vertical motor behind on
+the right, its pulley Ø 5 cm level with the turntable's Ø 11 cm (ratio 2.2), a flat belt; the tachometer (0–200 U/min,
+`BucketDial`) in front on the right, cabled over the floor; a float Ø 3 cm at the centre with a black pointer and a red
+tip. For the mirror tab (`MirrorKit`, switched by the controller): a collimator lamp Ø 23 cm 1.2 m above the axis (a
+spot straight down, its beam a faint `Noir/LightShaft` cylinder), a stand behind on the left with the lamp's arm and the
+screen's arm at 0.56 m, the frosted screen Ø 24 mm on a rod whose length the controller sets.
+
+| Decision | Why |
+|---|---|
+| **Axisymmetric: the state is ω(r, t)** on 160 intervals (`BucketModel`), plus the bucket's angle and rate (the motor first order, τ 0.4 s, ramp ≤ 3 rad/s², 0–180 rpm) | The flow the eye can't see is the angular velocity profile; everything shown (surface, flakes, dye, float, forces, mirror) follows from it. |
+| **Spin-up by the boundary layer on the bottom (Wedemeyer 1964)**: the interior's radial inflow u = k √(ν/Ω_ref) r (ω − Ω_b) / h(r), which feeds the bottom layer, advects the angular momentum Γ = r²ω inwards (semi-Lagrangian, centred cubic slopes clipped to the interval); k interpolated between von Kármán (0.443, the liquid faster than the bottom), Ekman (0.5) and Bödewadt (0.675, slower); h(r) the local depth; a little radial viscous diffusion r⁻³ ∂_r(r³ ∂_r ω) | Viscous diffusion from the wall would take R²/ν ≈ 3 h; the bottom layer does it in minutes (τ_E = H/√(νΩ) ≈ 39 s at 90 rpm). A front moves in from the wall, as in the experiments. Fritsch–Carlson (monotone) slopes made the front lag in the transport; centred slopes clipped to the interval keep it sharp and free of overshoot. |
+| **The surface from the pressure balance**: dh/ds = ω²/2g with s = r², the level fixed by the volume | Waves cross the glass in 0.1 s, the profile changes over tens of seconds: the surface is in equilibrium with the momentary ω(r). In s the solid body's paraboloid comes out exactly (tested to round-off). |
+| **Spin-down with the same model** (the bucket braked to rest) | Less exact (the layer under a liquid turning faster than the bottom is unstable in reality): the page says the times there are "ungefähr". |
+| **The liquid mirror** (`BucketOptics`): a vertical ray reflected at the computed slope; the light on the screen binned into rings by power per area; the screen shadows its own radius | So the spot is the image a real screen would show: a point at the focus g/(2ω²) above the vertex of a steady paraboloid, a disc or ring out of focus, a blur during spin-up. |
+| **The Tempo is the controller's own** (0.25–20 ×), fixed steps of 20 ms; the display slowed above 24° per frame (the bolts are 60° apart), all shown angles (turntable, float, flakes, dye, room) by the same slowed time | The Stirling's rules: the spin-up takes minutes, as in the hall; the turntable at 180 rpm would alias. The readouts stay true, the HUD says "Bild verlangsamt". |
+| **The frame switch** (the Foucault's pattern): everything but the camera and the helpers under the `Room` object, which the controller turns by −Ω_b t in the bucket's frame; the key light under the Room too | The bucket stands and the lab turns about it, lit as before; switching back freezes the room where it is (still a correct lab view, from another side). |
+| **Helpers in the plane facing the camera, drawn by `BucketLines` into meshes with `Noir/Line`** (a new shared shader: unlit, vertex colours or a plain colour, additive or opaque, depth test Always or LessEqual): the ideal paraboloid and rest level (dashed, on top), the actual profile, the velocity arrows along a radius (in the bucket's frame relative to it), the mirror's rays; the forces as `VectorArrow3D` on top with `VectorLabel`s | The forces point into the opaque ink and the parabola is seen through it from the side: drawn on top, like the lecture's chalk drawing. URP Unlit has no depth-test switch; one small shader covers all of them. |
+| **The forces** at a parcel 6 cm from the axis on the surface, per unit mass (0.6 cm per m/s²): G⃗ grey, F⃗_D (the pressure, ⊥ the surface) white; lab: F⃗_zp red (= their sum); bucket: F⃗_zf red, and F⃗_C red while the liquid moves relative to the bucket (shown above 2 % of g) | Lab and bucket frame tell the same balance in two ways; the Coriolis force appears whenever the rate is changed in the bucket's frame. |
+| **The flow (Carlo's choice: rheoscopic)** (`BucketFlow`): 4000 flakes at the surface turning with ω(r), each glinting with its own tumbling phase at twice the shear rate, the glint growing as tanh(shear / 0.3 s⁻¹); a dye line of 160 drops laid towards the camera at each Anlaufen / Anhalten, carried with ω and the interior's u | The spin-up front, where the liquid shears, becomes a bright ring moving in from the wall; rigid rotation an even, still sheen. The dye winds into a spiral. |
+| **The ink**: URP Lit, black (0.01), smoothness 0.95; the side wall a tube scaled to the rim's height | The shot is the surface: the spot and the studio cubemap mirror in it and open up as it curves. |
+| No snow | The flakes are this scene's particles; snow over the black liquid read as a second flow. |
+
+Physics notes (tests in `Assets/Bucket/Tests/EditMode`, 12, also with `dotnet test` as in section 11):
+- 90 rpm from rest: the front reaches the float after ≈ 100 s, all turns rigidly after ≈ 230 s; the centre sinks
+  22.6 mm (ω²R²/4g). Stopped: the liquid at half its rate after ≈ 23 s, at a tenth after ≈ 125 s.
+- A small change relaxes with the Greenspan–Howard time H/√(νΩ) (within 1.5 %; tested to 3 %). With the radial
+  viscosity off, spin-up from rest follows Wedemeyer's closed solution (to 0.02 outside ± 6 mm round the front, the
+  front's position to 1 mm).
+- 180 rpm: rim − centre 181 mm, the centre still ≈ 3 cm deep (dry at ≈ 207 rpm). Volume conserved to round-off.
+- Converged in grid and step; 5.4 µs per step in .NET.
+
+Scene: `BucketScene.unity` started as a file copy of the Stirling's scene (own GUID), the build profile *Web - Bucket -
+Release* as a text copy of the Verbrennungsmotor's (scene list, product name "Newtons Eimer", new productGUID, version
+1.0.0). Everything else comes from the menu steps (*Bucket → 1 Build apparatus* keeps only camera, key light, volume
+and snow, and rebuilds the Room). Own materials only for ink, glass, rings, screen, lamp lens and beam, dial, lines,
+arrows, flakes, label.
+
+The page (`bucket/`): tabs Newtons Eimer (90 rpm, standing, 5×, the flow), Parabel (rigid at 120 rpm, 5×, the ideal
+paraboloid), Mitrotierend (rigid at 90 rpm, the bucket's frame, 1×, the forces), Anlaufen (90 rpm from rest, 2×, flow
+and velocity), Flüssigkeitsspiegel (rigid at 60 rpm, the lamp and screen, 1×, the rays); *Versuch*: Drehzahl, the
+screen's height (mirror), Bezugssystem [Labor | Eimer]; *Anzeige*: chips Strömung, Ideale Parabel, Kräfte,
+Geschwindigkeit, Strahlen (mirror); toolbar pause, Neustart, Anlaufen / Anhalten (red primary, kept in step with the
+state), Tempo 0.25 … 20; the stage button "Von oben" (also a double-click); HUD Eimer (with "Bild verlangsamt"), Wasser
+Mitte, Wasser Rand, Höhe Rand – Mitte (with the paraboloid's), Zeit (with the stage); in the mirror tab Eimer, Wasser
+Mitte, Brennweite (with the focus's height), Schirm, Lichtfleck (Ø and share of the light).
+
+
+## 15 Elektromotor und Generator: apparatus, physics, display (2026-12-05)
+
+Built from `roadmap_plans/motor_plan.md` (local note) after Carlo's decisions of 2026-12-05: **no Barlow-Rad** (four
+tabs); **radial field by default**, flat poles as a switch; a **permanent magnet**; **dark copper** as the one accent
+beside the grey metals (dull, never brass-like); the Leiterschaukel as the first tab, the field faint yellow, the forces
+red, the sound off at the start. Dimensions estimated.
+
+Apparatus (`MotorSceneSetup`; y up, the machine's shaft along z at 14 cm, its commutator towards the camera): a horseshoe
+magnet lying open upwards, the north leg painted red, the south leg grey (`MotorPaintRed`, `MotorPaintGrey`, both dull),
+with curved pole shoes round a double-T armature of soft iron (Ø 9 cm, 9 cm long) carrying one coil of 80 turns, or flat
+poles with the same coil on a board; on the shaft a two-segment commutator (gaps ± 5°) or two slip rings, each with
+its pair of carbon brushes on posts, a flywheel (Ø 16 cm, five spokes) with a band brake (lever and hanging weight) and a
+pulley for a flat belt from a drive motor behind on the right (ratio 1.5). The Leiterschaukel: a copper rod on two
+flexible leads from a crossbar on two posts, hanging between the plates of a large horseshoe magnet lying on its side
+(the field vertical, north above), fed from two terminal blocks. Around them: a twin meter box (ammeter and voltmeter,
+centre zero, sockets for the lamp, the apparatus and the source, outputs to the scope; a copper bridge for the short
+circuit), a power supply with its readout and a red lamp, a lamp 12 V / 6 W with a switch lever, and the bench
+oscilloscope (the Verbrennungsmotor's housing). Cables run over the floor, never through the air (the swing's leads are
+the one exception: they are the apparatus).
+
+| Decision | Why |
+|---|---|
+| **The machine as one RK4 state** (`MachineModel`): the armature's angle and rate, the coil current with its inductance (10 mH on iron, 2 mH in air), the lamp's filament temperature, plus energy integrals; step 0.1 ms | The commutator's switching, the current's rise against L and the sparks need the electrical time constant (4 ms); the energies let the tests check conservation. |
+| **EMF and torque from one function k(φ) = N B A f(φ)**: e = k ω, T = k i; f = sin φ between flat poles, a trapezoid (± 1 under the shoes, linear across the ± 20° between them) for the radial field | k_t = k_e by construction, so the energy balances; the trapezoid gives the flat-topped voltage of a real radial-field machine, the sine the textbook's. |
+| **The commutator as a sign s(φ) and open gaps**: s flips at every half turn, across ± 5° about 0 and π the circuit is open, and ½ L i² goes into a spark | Without the gaps there would be no spark and an unphysical step in the coil current; the spark's energy (11–39 mJ under load) sets the drawn spark's size and the sound's crackle. |
+| **The outer circuit as a Thevenin source**: the supply (U₀, 0.3 Ω), the lamp (its hot resistance ∝ T^1.2, radiating ∝ T⁴, τ 80 ms) with 0.2 Ω of leads, or open | One form for every tab; the lamp's cold resistance makes the start current visible, its temperature its glow. |
+| **The drive as a stiff DC motor**: T = c (ω_set − ω), c = 0.03 N m s, capped at 0.8 N m | It holds roughly its speed, but sags under the lamp's load, as a belt drive does; the drive power on the HUD then shows what the lamp costs. |
+| **The swing** (`SwingModel`): a pendulum of 12 cm with a 14 g rod, 5 cm of it in 0.2 T, the field fading over 6 mm at the plates' edges; the supply a current source; open (only the voltmeter) or shorted by the copper bridge (17 mΩ); air damping 0.1 /s; a stop at 42° | At 3 A the force is 30 mN, the rod settles at ≈ 12° (tan α = F/mg). Pushed, it induces a few mV; shorted, the induced current brakes it within a few swings (Lenz), open it swings on. |
+| **Tab 4 departs from the plan**: the plan had the machine driven by the belt with the lamp switched on (the drive works harder) and free as a motor. Built instead: the machine on the supply, then the belt on and the drive's speed raised past the no-load speed (≈ 600 rpm): the current reverses, the supply takes energy | The lamp on the belt is already the Generator tab; what only one machine on the supply can show is the change of sign: motor below the no-load speed, generator above, regenerative braking. |
+| **The Tempo is the controller's own** (0.01 … 1), as on the Stirling; the armature drawn at most 36° per frame, everything on it (dots in the coil, forces, sparks) from a record of the last turn per degree; the stroboscope flashes once a turn minus 0.15 rev/s (from 90 rpm), so the armature crawls | The machine runs at 600 rpm, faster than the frames; the readouts stay true and the HUD says "Bild verlangsamt". |
+| **Instruments, not helpers**: the meters (moving coil, centre zero, damped 0.2 s, auto-ranging 1-3-10 from 1 mA / 1 mV), the oscilloscope (y–t: U white, I in copper; triggered per turn, or the swing's passage through the middle; time base ≈ 2.5 turns, 1-2-5 scales up at once, down after a while; phosphor fade), the lamp's glow (Planck at 580 nm into the bloom), the sparks | They are what the lecture shows; all switches off leaves the bare experiment, as on every page. |
+| **Helpers**: Strom (`MotorCurrentDots`: dots along every conductor in the technical direction, their density the ammeter's needle; the coil's own current in the coil, reversing at the commutator), Kräfte (F⃗ on each side, D⃗ along the axis by the right-hand rule, F⃗ on the rod; red, on top), Magnetfeld (`MotorFieldLines`: closed loops through the magnet, faint yellow, radial across the gap or straight with flat poles, plus B⃗), Stroboskop | The plan's four; the dots in the colour `--current` (a copper hue) so they read as the scope's current trace. The page says they are not the electrons. |
+| **The copper**: `MotorCopper` (140, 85, 60), metallic 0.8, smoothness 0.45, for the coil, the commutator, the slip rings, the rod and the bridge | Carlo's dark copper: the one warm metal, dull enough not to read as brass. |
+| **The sparks** (`MotorSpark`): a burst of 2–9 additive dots (0.7–1.4 mm) thrown along the commutator's surface at both brushes, and a short light | The first version, more and larger, made a white blob in close views. |
+
+Physics notes (tests in `Assets/Motor/Tests/EditMode`, 24, also with `dotnet test` as in section 11):
+- Motor at 12 V, radial: no load 596 rpm at 0.12 A; the start peak 3.9 A; 90 % of the speed after 2.7 s. Under
+  0.05 / 0.1 / 0.2 / 0.3 N m: 555 / 509 / 419 / 330 rpm at 0.36 / 0.63 / 1.16 / 1.70 A.
+- Generator, radial, the drive set to 600 rpm with the lamp: 572 rpm, 9.1 V mean / 9.5 V rms, the lamp 4.2 W at
+  ≈ 2460 K, the drive 5.3 W. Flat poles give about 30 % less. At 1000 rpm the lamp would take 9.6 W at 3000 K, so the
+  Generator tab's drive slider stops at 800 rpm.
+- Motor und Generator: 0 → 601 rpm on the supply; the belt on at 500 rpm brakes the machine; at 700 rpm the current is
+  −0.33 A; at 900 rpm the machine runs at 826 rpm, −1.15 A, the supply takes 13.9 W, the drive puts in 20 W.
+- Tested besides: the energy balances (electrical and mechanical, both field shapes, the lamp; the swing in every
+  circuit) to 10⁻⁶; e and T from one k(φ); the no-load speed U/k̄; with slip rings a DC motor only rocks; the slip-ring
+  generator's sine of amplitude N B A ω; the commutator rectifies; the swing's force balance, its reversal, B ℓ v, and
+  the closed circuit's braking.
+
+Scene: `MotorScene.unity` started as a file copy of the Stirling's scene (own GUID), the build profile *Web - Motor -
+Release* as a text copy of the Bucket's (scene list, product name "Elektromotor und Generator", new productGUID,
+version 1.0.0). Everything else comes from the menu steps (*Motor → 1 Build apparatus* keeps only camera, key light,
+volume and snow). Own materials for copper, paints, dials, needle, scope screen and phosphor, lamp, sparks, dots, field
+lines, arrows, label. `MotorBridge.SetCamera` exists only for screenshot tests (any camera pose from the page's
+console).
+
+The page (`motor/`): tabs Leiterschaukel (3 A, off, 1×, the forces), Gleichstrommotor (12 V, the brake fitted, 0.1×,
+the forces), Generator (the lamp, slip rings, the drive at 600 rpm, off, 1×), Motor und Generator (12 V, running and
+settled, the drive fitted at 900 rpm, the belt off, 1×); *Versuch*: Im Stromkreis [Netzgerät | Messgerät | Kurzschluss],
+Stromstärke, Umpolen, Magnet umdrehen (swing); Spannung, Last (motor); Antrieb (0–800), Abnahme [Schleifringe |
+Kommutator], Feld [Polschuhe | Flache Pole], Lampe (generator); Spannung, Riemen [Ab | Aufgelegt], Antrieb (0–1200)
+(both); *Anzeige*: chips Strom, Kräfte, Magnetfeld, Stroboskop (not on the swing); toolbar pause, Neustart,
+Einschalten / Ausschalten or Antrieb ein / aus (red primary, kept in step with the state), Anstoßen (swing only), Tempo
+0.01 … 1, sound; the stage button "Bildschirm heranholen" (also a double-click); HUD per tab (Strom, Kraft, Auslenkung,
+Induziert; Spannung, Strom, Drehzahl, Gegenspannung, Leistung; Drehzahl, Spannung effektiv or Mittelwert, Strom, Lampe,
+Antrieb; Drehzahl, Strom (Motor / Generator), Netzgerät gibt ab / nimmt auf, Antrieb, Gegenspannung); a notice when the
+motor stalls under load.
+
+
+## 16 Galton-Brett: apparatus, physics, display (2026-12-05)
+
+Built from `roadmap_plans/galton_plan.md` (local note) after Carlo's answers of 2026-12-05: **Bernoulli per pin with
+drawn hops** for the lecture's tabs **plus a fifth tab "Echte Stöße"** with real collisions; **sound, off by default**;
+on the start page **its own field "Statistische Physik" at the end, as 07** (not Mechanik 01). The plan's other
+recommendations taken: p shown honestly as the model's parameter (no tilted board in the Bernoulli tabs), Neustart as the
+turn-over, one red ball for "Ein Weg". Dimensions estimated.
+
+Apparatus (`GaltonGeometry`; the board's coordinates in metres, x to the right, y up, the origin on the axle; the
+Board object's local x-y plane, balls in z = 0): a board 0.52 × 1.00 m inside a cast-iron frame, standing on a column
+behind it with its axle 0.64 m above the floor; black back panel, a glass front 4.4 mm in front of it. Pins Ø 2 mm in a
+triangular lattice, 13 mm apart in a row, rows 11.26 mm apart, 4–32 rows; balls Ø 3 mm; n + 1 bins 13 mm wide (inside
+4.1 balls), 30 cm tall, dark-steel dividers 0.6 mm thick standing right under the last row's pins; guide walls from the
+hopper's neck to the outermost dividers, one spacing outside the outermost pins. The hopper: a funnel 13 cm tall,
+40 cm wide at the top, its neck 6.2 mm, a slide under it (the gate). Under the bins a floor slide (it opens in the sample
+tab), under that the bead rail (sample tab only). Scales on the glass: the bin numbers k under the bins, a count scale
+(every 50 balls, from the packing) left of them. The pin field, the hopper and the walls depend on the rows: the bins
+stay at the bottom, the field ends above them and the hopper sits above the field, so fewer rows leave the top of the
+board empty (`GaltonBoardView` rebuilds them for every run).
+
+| Decision | Why |
+|---|---|
+| **The lecture's model: a Bernoulli trial at every pin** (`GaltonPaths.Plan`), the decisions drawn first from a seeded PCG32 (`GaltonRandom`), then the motion drawn to match: the ball meets each pin on the side it comes from (35° ± 6° from the top), bounces off that side or rolls over the top (0.25 m/s) to leave at 40° on the other, and flies a parabola to the next pin's contact point; after the last row into its bin's mouth, then a drop onto its place in the pile and one small bounce | The statistics are exactly the binomial (tested by χ² with 2 × 10⁵ balls at n = 4, 16, 32 and p = ½, 0.3); the motion is a picture of them, as the page says. Cheap: 1800 balls in 0.2 s of CPU. The plan's "time per row √(2h/g)" holds within the rolls (tested). |
+| **Balls wait rather than meet at a pin**: each pin is taken until 4 ms after the ball ahead left it; a ball arriving earlier waits at its previous pin, the first one in the neck | The plan's remedy for overlaps in a fast stream. The rate through the gate saturates near 75 balls/s at 16 rows. |
+| **The pile is packed hexagonally** (layers of 4 and 3 balls, √3/2 d apart); a ball takes a free place in the lowest layer not yet full, chosen when it reaches the bin's mouth (in the order of arrival) | A layer is full before the next starts, so every ball rests on two (tested: no overlaps, inside the bin, the height after m balls as the smoothed layer formula). 403 balls per bin. |
+| **The number of balls is capped by the bins** (`GaltonBoard.MaxBalls`): the fullest bin's expectation plus 2.5 of its standard deviations must fit; in hundreds, 100–3000 (16 rows, p = ½: 1800; 32 rows: 2500; skewed p: fewer) | The plan's 2000 at 16 rows didn't fit. The page's slider follows the cap the simulation reports. |
+| **Real collisions** ("Echte Stöße", `GaltonMachine.StepFree`): 2D discs on round pins and the guide walls, restitution 0.6, Coulomb friction 0.3 **with the ball's spin** (a solid sphere: friction acts on the contact point's slip), a fixed step of 0.2 ms; no ball–ball collisions in flight; in the bin the same drop and packing | Without the spin, friction held balls balanced on the pins' tops (tan α < μ(1 + e)), where a real ball rolls off. A step moves a ball < ¼ of the contact radius at the largest speed (tested). Cheap: 1500 balls in 0.3 s CPU per 35 s simulated. |
+| **What the collisions give**: a bell, **2.2–2.5 × as wide as the binomial** (32 rows: σ ≈ 6.9 against 2.83); the restitution barely matters (e 0.4 → 0.7: the same width); a tilt of 1° shifts the mean by ≈ 1.6 bins. With 16 rows or fewer the bell runs into the guide walls (balls rolling down them pile up in the outer bins), so the tab starts with 32 rows | Explored before the tab was written (pins 2–8 mm, e 0.2–0.8, μ 0.1–0.4): thicker pins and inelastic, rolling balls make it worse (balls run down diagonal channels). The plan expected "near-Gaussian, width depending on e": the width doesn't depend on e here, so the tab has a tilt slider and no restitution slider. The page says why it is wider: a real ball keeps its momentum, skips pins and rolls on in one direction. |
+| **The turn-over** (Neustart, and any change of rows, p, balls, sample size, tilt while balls are on the board): the board turns half a turn about its axle (0.8 s), the balls run back into the new run's hopper (1.1 s, an animation in order of the bins, no physics), the other half (0.8 s); the new run's board (rows) is built while it stands upside down. A board with nothing released changes at once | How a real board is reset; it hides the reset honestly, and slider drags don't restart dozens of times (changes during a turn-over are taken at its middle or by one more turn). Real seconds, not the Tempo; the pause halts it. |
+| **The sample tab** (`SampleMode`): samples of N balls (5–100) through the gate; when all have landed their mean becomes a bead (Ø 2.6 mm) dropped onto a column of the rail under its mean, then the floor slide opens and the sample falls into the drawer behind it (0.45 s); the hopper is refilled from there (it shows 1200 balls). The gate open = samples one after the other; "Eine Stichprobe" = one. The rail takes 43 beads per column; a full column stops the sampling (the page says so). **The rail is a magnifier**: its scale is stretched 4 × about n p, with its own numbers (`RailX`), so a column is 0.05 bins, the step of a mean of 20 | At the bins' scale a column was 0.2 bins and the means' bell (σ/√20 ≈ 0.45 bins, 6 mm) a tiny cluster in the start view (headless screenshots, 2026-12-05). The plan's tab: the pile far from the curve, the beads piling into a curve of width σ/√N (in the browser: 0.465 against 0.447 after 34 samples). The mean of N binomials is a binomial of nN / N, so the beads' distribution is known exactly; the curve over them is its normal approximation for the samples so far. |
+| **Thousands of balls, instanced** (`GaltonBalls`): one icosphere of 80 triangles, `Graphics.RenderMeshInstanced` in chunks of 1023, no GameObject per ball; two materials, lit steel and a darker one for balls more than 3 layers under a pile's top and the hopper's heap but its top rows (they shade each other); the red ball by `Graphics.RenderMesh` with the shared `Marker`; no shadows from the balls | The plan's §4.2. URP's Forward+ (the PC renderer) lights instanced draws per pixel, so the spot reaches them without anything else. |
+| **Steel, not chrome** (`GaltonBall`: 200/202/207, metallic 0.85, smoothness 0.62) | The plan's main risk: thousands of chrome glints bloom into a white mush. |
+| **Light: one spot raking from the upper left, ≈ 12° to the board's plane** (2.3 m, 44°/22°, intensity 22), ambient 0.05, the rim light 1.2; the glass without environment reflections (only the light's highlights); frame cast iron, pins, dividers, funnel and gate dark steel | First from the front left: its mirror image in the glass bloomed in the picture's top left, the studio cubemap in the glass veiled the black panel in grey, the steel dividers and the funnel's neck read as white lines and a star. Raking, the balls catch highlights on their flanks and the mirror image falls far outside the picture. |
+| **Helpers on the glass** (`GaltonGuides`, `GaltonPathView`, `GaltonNumbers`; `GaltonLines` lays ribbons flat in the board's plane, `Noir/Line` additive): Verteilung (the binomial as a tick in each bin at the height its count will reach for all the hopper's balls, the normal approximation dashed; over the beads the means' curve), Streuung (± √(N p_k q_k) bars), Mittelwert und σ (red: measured mean ± σ under the bins; grey: n p ± √(n p q); on the rail the means'), Ein Weg (a red ball now and then, or the one dropped by "Eine Kugel": its trace, the pins it touched as rings, its decisions written beside the field's top as it makes them, then k), Wege (C(r, j) above the pins of rows 0–12, the last three fading), Zählung (the count above each pile) | The plan's §4.3–4.5. Children of the board, so they turn with it; hidden during a turn-over. With collisions the curve is the binomial for p = ½, to compare, and the red ball's path has no decisions to write. |
+| **The Tempo is the controller's own** (0.05 … 10), every frame `Time.deltaTime × factor` (at most 0.25 s simulated per frame, "lagging" beyond); **`SimulationTime` on an object of its own** | SendMessage calls a method on every component of its object: on WebBridge, `SimulationTime.SetTimeScale` also set Unity's time scale to the page's Tempo, which came out squared (0.1 ran at 0.01). The other simulations have this bug (section 10). |
+| **Sound** (`GaltonSound`, off by default): a click per pin contact (three tunings, at most 3 per frame), a duller tock per landing, a softer one per bead, and a looped rain of clicks that takes over above ≈ 60 contacts per second | The plan's §4.8; clips synthesised at the start (no `OnAudioFilterRead` on the Web). Not heard yet. |
+
+Physics notes (tests in `Assets/Galton/Tests/EditMode`, 13, also with `dotnet test` as in section 11; 63 s in Unity,
+30 s in .NET):
+- Bernoulli: χ² against the binomial, mean and variance within their standard errors; the bin is the number of rights;
+  Pascal's numbers sum to 2^row; the drawn paths touch each pin on its contact radius, never come closer to one, never
+  jump, stay inside the guide walls and enter their bin between the dividers; no two balls at a pin within 4 ms.
+- The pile: no overlaps, inside the bins, the heights; the cap keeps the fullest bin within its capacity for 4–32 rows
+  and p 0.1–0.5; the hopper holds every capped number (3169 places).
+- Samples: means of 20 scatter with σ/√20 (10⁴ samples, within 3 %); the sample mode records a mean per sample, its
+  beads lie under their means, the bins hold only the running sample; the same seed gives the same run.
+- Collisions: the energy (with the spin) never grows; no ball inside a pin; 32 rows: symmetric, wider than √(n p q) by
+  more than 1.5, more than 45 % in the middle third; a tilt of 1° (right side up) moves the mean left by more than half
+  a bin.
+
+Scene: `GaltonScene.unity` started as a file copy of the Stirling's scene (own GUID), the build profile *Web - Galton -
+Release* as a text copy of the Bucket's (scene list, template scene, product name "Galton-Brett", new productGUID,
+version 1.0.0). Everything else comes from the menu steps (*Galton → 1 Build apparatus* keeps only camera, key light,
+volume and snow). Own materials only for glass, scale, balls (steel, deep, bead), the guide and path lines. Meshes:
+`Ball` (the icosphere) and `CountScale`; pins, dividers, walls and funnel are built at run time.
+
+The page (`galton/`): tabs Galton-Brett (16 rows, 1800 balls, 1×, Verteilung and Ein Weg), Reihen (8 rows, 500 balls,
+Wege and Verteilung), Schief (p = 0.3, 1500 balls, 2×, Verteilung, Mittelwert und σ), Stichprobe (samples of 20 at 60
+balls/s, 2×, Verteilung, Mittelwert und σ), Echte Stöße (32 rows, 1500 balls, 2×, Verteilung); *Versuch*: Kugeln (up to
+the cap), Zufluss, Reihen, Wahrscheinlichkeit rechts, Kugeln je Stichprobe, Neigung des Bretts, as the tab needs;
+*Anzeige*: chips Verteilung, Ein Weg, Wege, Mittelwert und σ, Streuung, Zählung (each tab those that can show
+something); toolbar pause, Neustart (the turn-over), Loslassen / Anhalten (red primary, kept in step with the gate),
+Eine Kugel / Eine Stichprobe, Tempo 0.05 … 10, sound; the stage button "Nahansicht" (also a double-click); HUD Kugeln,
+Mittelwert, Standardabweichung (with the expected), Fehler des Mittelwerts, Weg der roten Kugel; in the sample tab
+Stichprobe, Stichproben, letzter Mittelwert, Streuung der Mittelwerte (with σ/√N), Mittel der Mittelwerte; notices for
+the turn-over, a full rail, lagging.

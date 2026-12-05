@@ -1,7 +1,7 @@
 # Roadmap — simulation ideas
 
 Candidates for the next simulations, collected 2026-11-27 along the Vorlesungsplan Experimentalphysik 1
-(WiSe 26/27) and beyond it. One is picked at a time; when one is started it gets a plan in `roadmap_plans/` (as `foucault_plan.md`) and,
+(WiSe 26/27) and beyond it; electrodynamics (Experimentalphysik 2) added 2026-12-04 (section 2b, section 3 from 3.18). One is picked at a time; when one is started it gets a plan in `roadmap_plans/` (as `foucault_plan.md`) and,
 once built, a section in `design_notes.md`. Update the status column here.
 
 **Strong visuals have priority** (Carlo, 2026-11-27): we use a game engine, so experiments that look impressive in the
@@ -34,35 +34,52 @@ Sorted by suggested priority (visual weighted first). Numbers refer to section 3
 
 | Prio | # | Experiment | Lecture | Visual | Teaching | Effort | Status |
 |---|---|---|---|---|---|---|---|
-| 1 | 3.15b | Verbrennungsmotor (Otto / Diesel) | VL 24–25 | ★★★ | ★★★ | M–L | **written** (04; 2026-11-29, `design_notes.md` §13; not yet run in Unity) |
-| 2 | 3.10 | Torsionswellenmaschine | VL 20–21, Blatt 11 | ★★★ | ★★★ | S–M | idea |
-| 3 | 3.12 | Chladni-Platten | VL 21 | ★★★ | ★★ | M | idea |
-| 4 | 3.14 | Gasmodell (Kugelmodell) | VL 22–25, Blatt 7 | ★★★ | ★★★ | M | idea |
-| 5 | 3.11 | Wellenwanne | VL 20–21, Blatt 11 | ★★★ | ★★★ | L | idea |
-| 6 | 3.6 | Freie Achsen (Tennisschläger) | VL 12–13 | ★★★ | ★★★ | M | idea |
-| 7 | 3.8 | Sandpendel (Lissajous) | VL 18 | ★★★ | ★★ | S | idea |
-| 8 | 3.4 | Fliehkraftregler | VL 7–8 | ★★★ | ★★ | S–M | idea |
-| 9 | 3.9 | Pohl'sches Rad | VL 19 | ★★ | ★★★ | S–M | idea |
+| 1 | 3.15b | Verbrennungsmotor (Otto / Diesel) | VL 24–25 | ★★★ | ★★★ | M–L | **written** (05; 2026-11-29, `design_notes.md` §13; not yet run in Unity) |
+| 2 | 3.16 | Newtons Eimer | VL 7–8, 14 | ★★★ | ★★ | M | **written** (02; 2026-12-05, `design_notes.md` §14; set up and built in batch mode, seen only in a headless browser) |
+| 3 | 3.10 | Torsionswellenmaschine | VL 20–21, Blatt 11 | ★★★ | ★★★ | S–M | idea |
+| 4 | 3.12 | Chladni-Platten | VL 21 | ★★★ | ★★ | M | idea |
+| 5 | 3.14 | Gasmodell (Kugelmodell) | VL 22–25, Blatt 7 | ★★★ | ★★★ | M | idea |
+| 6 | 3.11 | Wellenwanne | VL 20–21, Blatt 11 | ★★★ | ★★★ | L | idea |
+| 7 | 3.6 | Freie Achsen (Tennisschläger) | VL 12–13 | ★★★ | ★★★ | M | idea |
+| 8 | 3.8 | Sandpendel (Lissajous) | VL 18 | ★★★ | ★★ | S | idea |
+| 9 | 3.4 | Fliehkraftregler | VL 7–8 | ★★★ | ★★ | S–M | idea |
 | 10 | 3.3 | Drehscheibe | VL 7–8 | ★★ | ★★★ | S–M | idea |
-| 11 | 3.1 | Galton-Brett | VL 2 | ★★★ | ★★ | S–M | idea |
+| 11 | 3.1 | Galton-Brett | VL 2 | ★★★ | ★★ | S–M | **written** (07, own field "Statistische Physik"; 2026-12-05, `design_notes.md` §16; set up and built in batch mode, seen only in a headless browser) |
 | 12 | 3.5 | Kugelstoßpendel | VL 5–6, 9 | ★★★ | ★★ | M | idea |
 | 13 | 3.7 | Pendelhemmung (Ankerhemmung) | Blatt 3 (Aufg. 9) | ★★★ | ★★ | M–L | idea |
 | 14 | 3.8b | Doppelpendel (Chaos) | VL 18–19 (fringe) | ★★★ | ★ | S | idea |
-| 15 | 3.16 | Newtons Eimer | VL 7–8, 14 | ★★ | ★★ | S–M | idea |
-| 16 | 3.9b | Gekoppelte Pendel / Wilberforce | VL 19, Präsenzübung 29 | ★★ | ★★★ | S | idea |
-| 17 | 3.13 | Kundt'sches Rohr | VL 21 | ★★ | ★★ | M | idea |
-| 18 | 3.2 | Bahnen: Rollen, Zykloide, Looping | VL 4–6, 11, Blatt 4, 6 | ★★ | ★★ | S–M | idea |
-| 19 | 3.10b | Stehende Seilwelle (Melde) | VL 21, Blatt 11 | ★★ | ★★ | S | idea |
-| 20 | 3.1b | Affenschuss | VL 3–4, 7 | ★★ | ★★★ | S | idea |
-| 21 | 3.6b | Maxwell'sches Rad | VL 11 | ★★ | ★★ | S | idea |
-| 22 | 3.5b | Luftkissenbahn (Stöße) | VL 9, Blatt 3, 5 | ★ | ★★★ | S | idea |
-| 23 | 3.9c | Zungenfrequenzmesser | VL 19, Blatt 10 | ★ | ★★ | S | idea |
-| 24 | 3.17 | Kartesischer Taucher | VL 14, Blatt 7 | ★ | ★★ | S | idea |
+| 15 | 3.9b | Gekoppelte Pendel / Wilberforce | VL 19, Präsenzübung 29 | ★★ | ★★★ | S | idea |
+| 16 | 3.13 | Kundt'sches Rohr | VL 21 | ★★ | ★★ | M | idea |
+| 17 | 3.2 | Bahnen: Rollen, Zykloide, Looping | VL 4–6, 11, Blatt 4, 6 | ★★ | ★★ | S–M | idea |
+| 18 | 3.10b | Stehende Seilwelle (Melde) | VL 21, Blatt 11 | ★★ | ★★ | S | idea |
+| 19 | 3.1b | Affenschuss | VL 3–4, 7 | ★★ | ★★★ | S | idea |
+| 20 | 3.6b | Maxwell'sches Rad | VL 11 | ★★ | ★★ | S | idea |
+| 21 | 3.5b | Luftkissenbahn (Stöße) | VL 9, Blatt 3, 5 | ★ | ★★★ | S | idea |
+| 22 | 3.9c | Zungenfrequenzmesser | VL 19, Blatt 10 | ★ | ★★ | S | idea |
+| 23 | 3.17 | Kartesischer Taucher | VL 14, Blatt 7 | ★ | ★★ | S | idea |
 | – | – | Foucault-Pendel | VL 7–9 | | | | **built** (01) |
-| – | – | Vorlesungskreisel | VL 11–13 | | | | **built** (02) |
-| – | – | Stirling-Motor | VL 24–25 | | | | **built** (03; 2026-11-29, `design_notes.md` §12) |
+| – | – | Vorlesungskreisel | VL 11–13 | | | | **built** (03) |
+| – | – | Stirling-Motor | VL 24–25 | | | | **built** (04; 2026-11-29, `design_notes.md` §12) |
 
 Not recommended, with reasons: section 4.
+
+
+## 2b Overview: Elektrodynamik (Experimentalphysik 2)
+
+Added 2026-12-04 (Carlo). No lecture plan for Experimentalphysik 2 is in the repository yet: the Lecture column names
+the topic; replace it with the VL numbers once the plan is there. Same ratings, its own priority order (the
+semester comes after Exp. 1). Ideas in section 3, from 3.18.
+
+| Prio | # | Experiment | Lecture | Visual | Teaching | Effort | Status |
+|---|---|---|---|---|---|---|---|
+| 1 | 3.21 | Fadenstrahlrohr (e/m) und Elektronenstrahlröhre | Lorentzkraft | ★★★ | ★★★ | S–M | idea |
+| 2 | 3.23 | Lenzsche Regel: Thomsonscher Ring, Magnet im Rohr, Waltenhofen | Induktion | ★★★ | ★★★ | M | idea |
+| 3 | 3.18 | Feldlinienbilder: Grieß in Öl, Eisenfeilspäne | Elektro- und Magnetostatik | ★★★ | ★★★ | M | idea |
+| 4 | 3.25 | Hertzscher Dipol und Lecher-Leitung | Elektromagnetische Wellen | ★★★ | ★★★ | M | **planned** (`roadmap_plans/dipole_plan.md`, 2026-12-04) |
+| 5 | 3.19 | Millikan-Versuch | Elementarladung | ★★★ | ★★★ | M | idea |
+| 6 | 3.20 | Bandgenerator (Van de Graaff), Spitzenwirkung, Funken | Elektrostatik | ★★★ | ★★ | M–L | idea |
+| 7 | 3.24 | Schwingkreis und Tesla-Transformator | Schwingkreis | ★★★ | ★★ | M–L | idea |
+| 8 | 3.22 | Elektromotor und Generator (Leiterschaukel, Barlow-Rad) | Lorentzkraft, Induktion | ★★ | ★★★ | M | **written** (06; 2026-12-05, `design_notes.md` §15; set up and built in batch mode, seen only in a headless browser) |
 
 
 ## 3 The ideas, in lecture order
@@ -82,6 +99,9 @@ helpers (Anzeige), physics, reuse, risks. Folder names are suggestions.
 - **Physics**: 2D disc collisions with the pins (own solver, restitution < 1), or per-pin left/right with p and a
   ballistic hop between pins: the second is honest for the statistics and much cheaper. Decide in the plan.
 - **Risks**: thousands of balls on phones (GPU instancing needed); the only fit for the first weeks.
+- Plan: `roadmap_plans/galton_plan.md` (2026-12-05). Built 2026-12-05 (`design_notes.md` §16): Bernoulli per pin
+  with drawn hops, and the fifth tab "Echte Stöße" with real collisions (Carlo); on the start page in its own field
+  "Statistische Physik" as 07.
 
 #### 3.1b Affenschuss — `monkey-shot/` (naming: maybe "Zielscheibe" instead of a monkey)
 - **Shot**: in slow motion a bullet flies its parabola while the target drops from its holder; they meet.
@@ -141,10 +161,13 @@ One apparatus kit of steel rails; the tabs swap the track (one WebGL load).
 - **Physics**: conical pendulum + motor with a load; S. The apparatus is the work, and it is a beautiful one.
 
 #### 3.16 Newtons Eimer — `bucket/`
+Picked 2026-12-04 (Carlo) as the next simulation. Plan: `roadmap_plans/bucket_plan.md`. **Written 2026-12-05**
+(`design_notes.md` §14): ink with rheoscopic flakes, the frame switch, the liquid-mirror tab; no glycerol, no sound.
 - **Shot**: a dark liquid surface curving into a paraboloid that mirrors the spot as a growing ring (a liquid mirror).
 - **Adds**: spin-up and spin-down (the water lags); co-rotating view (the surface is perpendicular to g + centrifugal).
 - **Physics**: the steady surface z = ω²r²/2g is exact; the spin-up needs a simple viscous model, honest only
-  qualitatively. Liquid stays neutral black/grey (no blue).
+  qualitatively. Liquid stays neutral black/grey (no blue). (The plan refines this: Wedemeyer's spin-up model, the
+  surface from the radial pressure balance of the computed velocity profile.)
 - Also fits Hydrostatik (VL 14).
 
 ### Starre Körper (VL 10–13)
@@ -192,15 +215,6 @@ One apparatus kit of steel rails; the tabs swap the track (one WebGL load).
 - **Adds**: sensitivity to the start made visible; small angles (two normal modes) vs. large (chaos).
 - **Physics**: S. Not in the plan as a topic; a crowd-puller, low priority on teaching.
 
-#### 3.9 Pohl'sches Rad — `pohl/`
-- **Shot**: the wheel and its pointer, the eddy-current brake's magnet; a resonance curve growing point by point next
-  to it. Modest as a picture, the classic as a lecture experiment.
-- **Adds**: a sweep that takes 20 min in the hall done in seconds; amplitude *and* phase at once.
-- **Tabs**: Frei (damping slider), Erzwungen (drive frequency), Resonanzkurve (automatic sweep), Chaos (extra mass
-  on the wheel).
-- **Helpers**: the curve, the phase as an angle between drive and wheel pointers, Zeigerdiagramm.
-- **Physics**: S. The wheel is copper in reality, grey here (palette).
-
 #### 3.9b Gekoppelte Pendel / Wilberforce — `coupled-pendula/`
 - **Shot**: two steel pendulums with a spring; energy wandering back and forth. Wilberforce: a steel spring
   bobbing and twisting in turns, a strong tab.
@@ -208,7 +222,7 @@ One apparatus kit of steel rails; the tabs swap the track (one WebGL load).
 - **Physics**: S. Reuses pendulum code.
 
 #### 3.9c Zungenfrequenzmesser — `reed-meter/`
-- **Shot**: a row of steel reeds, only one sways. Modest; maybe a tab of 3.9. Aufg. 28.
+- **Shot**: a row of steel reeds, only one sways. Modest; resonance (Pohl'sches Rad is off the list). Aufg. 28.
 
 ### Wellen (VL 20–21)
 
@@ -297,6 +311,108 @@ gas ↔ internal combustion, gas exchanged every cycle). Plan: `roadmap_plans/co
   (Carlo, 2026-11-29).
 
 
+### Elektrodynamik (Experimentalphysik 2; added 2026-12-04)
+
+The same rules as above (section 1). Two things recur here: **glow and sparks** (electron beams, gas discharges,
+sparks) are the strongest pictures but are often coloured in reality (violet, blue-green): each needs a colour
+decision like the Otto flame's (section 5), and grey-white is often honest enough (sparks, the beam's core); and
+**the hidden quantity is the field or the current**, so the helpers draw field lines and current loops computed from
+the same physics that moves the apparatus.
+
+#### 3.18 Feldlinienbilder: Grieß in Öl, Eisenfeilspäne — `field-lines/`
+One page, two kits that make the same kind of picture: white grains on black.
+- **Shot**: semolina grains in a dark oil dish line up into chains between two electrodes the moment the voltage is
+  switched on; iron filings on a black plate jump into the rings round a current-carrying wire when tapped.
+- **Adds**: the field computed and drawn over the grains (does the picture match?); any electrode or magnet shape;
+  switching the field on and off; tapping as a slider.
+- **Tabs**: Punktladung, Dipol, Plattenkondensator, Faradayscher Käfig (no chains inside: influence); Stabmagnet,
+  gerader Leiter (Ørsted, with compass needles), Spule, Helmholtz-Spulen.
+- **Physics**: 2D electrostatics (Laplace on a grid, or point/line charges analytically); Biot–Savart for the
+  conductors, dipoles for the magnets; grains as small dipoles (polarised, rotating into the field, attracting each
+  other into chains), filings likewise with a "tap" that lets them move. Thousands of grains on the CPU are fine
+  (Chladni 3.12 shares the grain code).
+
+#### 3.19 Millikan-Versuch — `millikan/`
+- **Shot**: oil droplets glowing like dust in a light beam between two dark capacitor plates, seen through the
+  microscope's round field with its scale; one is caught, held still, released.
+- **Adds**: many droplets measured in minutes; the histogram of charges falling into steps of e (built as an
+  instrument in the scene, as the Stirling's oscilloscope); X-rays (or a radioactive source) changing a droplet's
+  charge by one e at a time.
+- **Tabs**: Schweben (voltage slider to hold a droplet), Steigen und Fallen (the classic two-speed method), Umladen,
+  Statistik.
+- **Physics**: Stokes drag with Cunningham's correction, buoyancy, the field, Brownian motion (true at this size,
+  and it is why the real measurement scatters). S–M physics, M for the microscope view.
+- **Reuse**: the Foucault's light shaft (the illuminating beam), the snow's particle look.
+
+#### 3.20 Bandgenerator, Spitzenwirkung, Funken — `van-de-graaff/`
+- **Shot**: a chrome sphere on a column, a belt running inside; a spark jumps to a grounded ball with a crack, its
+  branched path white in the bloom.
+- **Adds**: the field strength made visible (strongest at the tips: Spitzenwirkung, the "electric wind" blowing a
+  candle-like streamer); the voltage building up on an instrument; the spark length against the voltage.
+- **Tabs**: Aufladen, Spitzenwirkung, Funkenstrecke, Influenz (a neutral ball pulled near).
+- **Physics**: conductors' surface charge (boundary elements, axisymmetric), charging current from the belt, leakage;
+  breakdown where the field exceeds ≈ 3 MV/m, the spark's path from a stochastic dielectric-breakdown model (honest as
+  a model of the branching, stated on the page). M–L, mostly the spark.
+- **Colour**: sparks are white-violet; white with a faint violet edge may be honest enough (decide on screenshots).
+
+#### 3.21 Fadenstrahlrohr (e/m) und Elektronenstrahlröhre — `electron-beam/`
+- **Shot**: a glass sphere between two large Helmholtz rings in the dark; a thin glowing beam leaves the gun and bends
+  into a perfect circle; tilting it makes a helix.
+- **Adds**: the Lorentz force as a vector on a moving electron (slowed down), the radius from U and I, e/m measured;
+  the field of the real coils (Biot–Savart) and its slight inhomogeneity; a second tab with the Braun tube: deflection
+  plates and coils writing on a phosphor screen (the instrument of the Stirling and the Verbrennungsmotor explained).
+- **Tabs**: Kreisbahn, Schraubenbahn, e/m messen, Braunsche Röhre.
+- **Physics**: relativistic-correct (it doesn't matter at 300 V, but costs nothing) motion in E and B, RK4; the glow
+  where the beam ionises the gas. S–M. The highest picture-per-effort here.
+- **Colour**: the real fine-beam tube glows blue-violet (hydrogen): needs Carlo's decision, like the Otto flame.
+
+#### 3.22 Elektromotor und Generator — `motor/`
+Plan: `roadmap_plans/motor_plan.md` (2026-12-04). **Written 2026-12-05** (`design_notes.md` §15): four tabs
+(Leiterschaukel, Gleichstrommotor, Generator, Motor und Generator), no Barlow-Rad; a permanent magnet with curved pole
+shoes (radial field) or flat poles; dark copper.
+- **Shot**: a rotor coil spinning between dark magnet poles, the commutator sparking faintly, the induced voltage on
+  the oscilloscope.
+- **Adds**: the torque on each conductor as vectors, the commutator's switching in slow motion; the same machine as a
+  generator (crank it: the voltage, AC with slip rings, rectified with the commutator); load on the generator makes
+  it harder to turn (Lenz).
+- **Tabs**: Leiterschaukel (a swing in a horseshoe magnet: the start), Barlow-Rad, Gleichstrommotor, Generator.
+- **Physics**: the coil in a uniform-ish field, the circuit with resistance and inductance, the shaft; S–M physics, M
+  apparatus.
+
+#### 3.23 Lenzsche Regel: Thomsonscher Ring, Magnet im Rohr, Waltenhofen-Pendel — `lenz/`
+- **Shot**: an aluminium ring shoots up off an iron-cored coil when the current is switched on; a cooled ring flies
+  higher; a slit ring stays.
+- **Adds**: the eddy currents made visible as glowing loops (the hidden quantity); slow motion of the jump; the
+  ring's current and the force on the oscilloscope.
+- **Tabs**: Thomsonscher Ring (warm, gekühlt, geschlitzt), Magnet im Kupferrohr (falls slowly, with the current rings
+  moving down with it; a glass or cut-away tube), Waltenhofen-Pendel (a plate swinging between poles: braked; a
+  slotted plate: free).
+- **Physics**: coupled circuits with mutual inductances of coaxial loops (elliptic integrals) for ring and tube
+  (the tube as a stack of rings: true and cheap); the plate's eddy currents on a grid (thin sheet, quasi-static).
+  The resistivity changes with temperature (the cooled ring).
+
+#### 3.24 Schwingkreis und Tesla-Transformator — `tesla/`
+- **Shot**: a Tesla coil's streamers reaching into the dark, a fluorescent tube lighting up in the air nearby.
+- **Adds**: the energy swinging between capacitor and coil (bars, the scope); the coupled circuits' beat between
+  primary and secondary (the same physics as 3.9b's coupled pendulums: a link in the text); resonance as the coils
+  are tuned.
+- **Tabs**: Schwingkreis (LC with damping), Gekoppelte Kreise, Tesla-Transformator.
+- **Physics**: lumped coupled RLC circuits (true), the spark gap as a switch; the streamers as in 3.20 (a model). M–L.
+- **Colour**: streamers are violet: Carlo's decision; grey-white with a violet edge as in 3.20.
+
+#### 3.25 Hertzscher Dipol und Lecher-Leitung — `dipole/`
+Plan: `roadmap_plans/dipole_plan.md` (2026-12-04; draft with questions for Carlo).
+- **Shot**: field lines detaching from a metal dipole rod as closed loops and running out into the dark in glowing
+  rings; a small lamp on a receiving dipole lights up when it is parallel, dark when turned.
+- **Adds**: the field that can't be seen at all in the hall: the exact near and far field of an oscillating dipole
+  (analytic), in slow motion by a factor of 10⁸ or so (stated); polarisation; standing waves on the Lecher line found
+  with a sliding lamp.
+- **Tabs**: Abstrahlung (the field lines), Polarisation (the receiver turned), Lecher-Leitung (nodes and antinodes),
+  Stehende Welle vor einem Spiegel.
+- **Physics**: the Hertz dipole's closed-form fields; the Lecher line as a transmission line with a source and a
+  short or open end. S–M physics, the field-line drawing is the work.
+
+
 ## 4 Not recommended
 
 | Idea | Why not |
@@ -309,6 +425,9 @@ gas ↔ internal combustion, gas exchanged every cycle). Plan: `roadmap_plans/co
 | Atwood-Maschine (Aufg. 7) | Low visual, little to add. |
 | Stokes-Fall (Aufg. 25) | Easy but a ball falling slowly in a column is all there is. |
 | Steiner / Drillachse | Low visual; possible as a tab of 3.2 or 3.6b. |
+| Pohl'sches Rad (was 3.9) | Taken off the list by Carlo, 2026-12-04. |
+| Kirchhoff, Netzwerke, Messinstrumente (Exp. 2) | Circuits have no apparatus to put under the spot; a circuit simulator does it better. |
+| Elektrolyse, Galvanische Elemente (Exp. 2) | Chemistry; slow, little to see in the noir look. |
 
 
 ## 5 Decisions (Carlo, 2026-11-28)
@@ -318,9 +437,10 @@ gas ↔ internal combustion, gas exchanged every cycle). Plan: `roadmap_plans/co
 - **Colour beyond vectors**: allowed if it fits the dark noir, "Sin City" style: a single selective accent in a
   grey world (a glowing heater, a flame), not a coloured scene.
 - **Combining**: allowed where it serves; decided per simulation. Candidates: 3.2 + 3.6b (tracks, Maxwell wheel),
-  3.5 + 3.5b (collisions), 3.9 + 3.9c (resonance), 3.10 + 3.10b (waves on rods and string).
+  3.5 + 3.5b (collisions), 3.10 + 3.10b (waves on rods and string); in electrodynamics the pages 3.18, 3.21, 3.22
+  and 3.23 are already combinations.
 - **Otto flame blue** (Carlo, 2026-11-29): an exception to "no blue" for the Verbrennungsmotor, because a premixed
   petrol flame is blue-violet; everything else keeps the rule.
 - **Plots: in the scene, as an instrument** (Carlo, 2026-11-28, with the Stirling-Motor): an oscilloscope with a
-  phosphor trace beside the apparatus, not an SVG on the page: more real and more impressive. The pattern for Pohl,
-  the gas model and any later plot (`roadmap_plans/stirling_plan.md` §4.7).
+  phosphor trace beside the apparatus, not an SVG on the page: more real and more impressive. The pattern for the
+  gas model, the electrodynamics pages (voltages, currents, the Millikan histogram) and any later plot (`roadmap_plans/stirling_plan.md` §4.7).

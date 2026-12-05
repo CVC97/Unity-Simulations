@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Newtons Eimer – Physikversuche</title>
+  <meta name="description" content="Interaktive Simulation von Newtons Eimer: Wasser im drehenden Glas, die gekrümmte Oberfläche, das Mitdrehen von der Grenzschicht her, das mitrotierende Bezugssystem und ein Spiegel aus Flüssigkeit">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="preload" href="../assets/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/noir.css">
+  <script type="module" src="bucket.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../">Physikversuche</a>
+    <nav class="header-actions">
+      <a class="nav-link" href="../">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M20 12H5"/><path d="M11 6l-6 6 6 6"/></svg>
+        Alle Versuche
+      </a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Newtons Eimer</h1>
+    <p class="lead">
+      Ein Glas Wasser auf einem Drehteller: Erst dreht sich nur das Glas, dann auch das Wasser, und seine Oberfläche
+      wölbt sich zur Mulde. Hält das Glas an, dreht sich das Wasser weiter – und die Mulde bleibt.
+    </p>
+
+    <!-- the simulation block: scenario tabs, stage, toolbar | side panel; fullscreen as a whole (bucket.js) -->
+    <section class="sim" id="sim" aria-label="Simulation">
+      <div class="sim-main">
+        <div class="tabs" id="scenarios" role="tablist" aria-label="Versuch"></div>
+        <div class="stage" id="stage">
+          <canvas id="unity-canvas" tabindex="-1" aria-label="Simulation von Newtons Eimer"></canvas>
+          <dl class="hud" id="hud" aria-label="Messwerte"></dl>
+          <div class="stage-tools">
+            <button type="button" class="icon-button" id="top-view" aria-pressed="false" aria-label="Von oben" title="Von oben (Doppelklick)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 13l4.5-3"/><path d="M12 2.5v3"/></svg>
+            </button>
+            <button type="button" class="icon-button" id="fullscreen" aria-label="Vollbild" title="Vollbild">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+            </button>
+          </div>
+          <p class="stage-notice" id="notice" role="status" hidden></p>
+          <div class="stage-loading" role="status" aria-live="polite">
+            <div class="bar" aria-hidden="true"><div class="fill"></div></div>
+            <span class="label-caps">Simulation lädt … <span class="percent">0 %</span></span>
+            <p class="error" hidden></p>
+          </div>
+        </div>
+        <div class="toolbar" id="toolbar" role="toolbar" aria-label="Ablauf"></div>
+      </div>
+      <aside class="sim-side" id="panel" aria-label="Einstellungen"></aside>
+    </section>
+
+    <section class="prose" id="scenario-text" aria-live="polite"></section>
+
+    <section class="prose section-rule">
+      <div class="split">
+        <h2>Der Versuch</h2>
+        <div class="split-left">
+        <p>
+          Ein Glaszylinder, 20 cm weit, 12 cm hoch mit Wasser gefüllt, das mit Tinte geschwärzt ist; er steht auf einem
+          gusseisernen Drehteller, den ein Motor über einen Riemen antreibt. Der Drehzahlmesser vorn zeigt die Drehzahl
+          des Tellers, ein kleiner Schwimmer in der Mitte die des Wassers an der Achse. Die Ringe auf dem Glas sind einen
+          Zentimeter voneinander entfernt, der rote markiert den Wasserstand in Ruhe.
+        </p>
+        <p>
+          Die Simulation rechnet die Drehung des Wassers in jedem Abstand von der Achse. Das Wasser kommt nicht durch
+          Reibung an der Wand in Gang – das dauerte Stunden –, sondern über die dünne Grenzschicht am Boden, die das
+          Wasser umwälzt (Ekman-Schicht, Modell von Wedemeyer). Die Oberfläche folgt aus dem Druck. Beim Anhalten ist das
+          Modell ungenauer, die Zeiten sind dort nur ungefähr. Maße geschätzt.
+        </p>
+        <h3>Newton und Mach</h3>
+        <p>
+          Newton schloss aus dem Eimer, dass es eine absolute Drehung gibt: Die Krümmung zeigt, wie sich das Wasser
+          dreht, gleich wie sich der Eimer dazu bewegt – also gegenüber dem Raum selbst. Mach hielt dagegen, dass
+          Drehung nur relativ zu etwas Sinn hat: zu den fernen Massen des Weltalls, den Fixsternen. Ob ein Eimer mit
+          meilendicken Wänden das Wasser nicht ebenso krümmte, könne niemand sagen. Die Frage hat Einstein beschäftigt;
+          für die Mechanik genügt: In einem Inertialsystem drehen sich die Fixsterne nicht.
+        </p>
+        </div>
+        <div class="split-right">
+        <h3>Zeitraffer und Tempo</h3>
+        <p>
+          Bis das Wasser mitdreht, vergehen Minuten wie im Hörsaal; die meisten Versuche starten deshalb im Zeitraffer,
+          das Tempo lässt sich bis zum Zwanzigfachen erhöhen. Dreht sich der Teller schneller, als der Bildschirm Bilder
+          zeigt, werden Teller, Schwimmer und Strömung langsamer gezeigt, als sie laufen („Bild verlangsamt“ neben der
+          Drehzahl) – sonst schienen sie rückwärts zu laufen. Die Messwerte bleiben richtig.
+        </p>
+        <h3>Bedienung</h3>
+        <p>
+          Ziehen dreht die Ansicht, nach einem Klick in die Simulation zoomt das Mausrad; auf dem Touchscreen ein bzw.
+          zwei Finger. Ein Doppelklick oder die Taste oben rechts zeigt das Glas von oben. Esc beendet das Vollbild.
+        </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Physik und ihre Didaktik · Universität Göttingen</span>
+    <a class="nav-link" href="../">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M20 12H5"/><path d="M11 6l-6 6 6 6"/></svg>
+      Alle Versuche
+    </a>
+  </footer>
+</body>
+</html>

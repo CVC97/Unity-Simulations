@@ -44,6 +44,7 @@
 	--cone-precession: #dcdfe6;
 	--cone-nutation:   #6e7076;
 	--heat:        #ff7a33;                    /* the Stirling-Motor's glowing coil: heat at the hot end */
+	--current:     #ff8c4d;                    /* Elektromotor: the current's dots and its scope trace (copper) */
 
 	--font-title: "Bebas Neue", "Oswald", "Arial Narrow", "Liberation Sans Narrow", "PT Sans Narrow", sans-serif;
 	--font-body:  "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -234,11 +235,29 @@ h3 { font-size: 1.3rem; margin: 1.5rem 0 0.4rem; }
 
 /* ---- start page: the experiments as a numbered list, one thin row each (Carlo, 2026-11-25: cards side by side
    didn't scale). Number | greyscale thumbnail | tag + title | description | arrow; on hover a red bar grows in on
-   the left, as under the navigation links. ---- */
+   the left, as under the navigation links. Grouped by field (Carlo, 2026-12-05): a heading above each field's
+   list, the numbers run on through all of them. ---- */
+
+.topic { margin-top: 3rem; }
+.topic + .topic { margin-top: 3.5rem; }
+.topic-heading {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	margin: 0 0 0.9rem;
+	font-size: clamp(1.5rem, 3vw, 1.9rem);
+	color: var(--paper);
+}
+.topic-heading::before {             /* the red marker, as the bar on a row under the pointer */
+	content: "";
+	width: 2px;
+	height: 0.8em;
+	background: var(--red);
+}
 
 .experiments {
 	list-style: none;
-	margin: 3rem 0 0;
+	margin: 0;
 	padding: 0;
 	border: 1px solid var(--line);
 	background: var(--grey-dark);
@@ -293,7 +312,7 @@ h3 { font-size: 1.3rem; margin: 1.5rem 0 0.4rem; }
 
 .experiment .head { grid-area: head; display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
 .experiment .tag { color: var(--red); font-size: 0.68rem; }
-.experiment h2 { margin: 0; font-size: 2rem; }
+.experiment h3 { margin: 0; font-size: 2rem; }
 .experiment p { grid-area: text; margin: 0; color: var(--grey); }
 
 .experiment .go { grid-area: go; width: 1.1rem; height: 1.1rem; color: var(--paper); transition: transform 0.25s; }
@@ -321,7 +340,7 @@ h3 { font-size: 1.3rem; margin: 1.5rem 0 0.4rem; }
 	}
 	.experiment .num, .experiment .go { display: none; }
 	.experiment .head { align-self: center; }
-	.experiment h2 { font-size: 1.7rem; }
+	.experiment h3 { font-size: 1.7rem; }
 }
 
 
@@ -469,6 +488,7 @@ h3 { font-size: 1.3rem; margin: 1.5rem 0 0.4rem; }
 .icon-button { width: var(--control); padding: 0; }
 .icon-button svg, .button svg { width: 1rem; height: 1rem; }
 .button:hover, .icon-button:hover { border-color: var(--paper); }
+.button[hidden], .icon-button[hidden] { display: none; }        /* a page hides a tab's buttons (Anwerfen, Anstoßen) */
 .button.primary { border-color: var(--red); }
 .button.primary:hover { background: var(--red); }
 .icon-button[aria-pressed="true"] { background: var(--paper); color: var(--ink); border-color: var(--paper); }

@@ -6,10 +6,11 @@ using UnityEngine;
 
 // Web builds of the simulations, straight into the site (one folder per simulation, next to its page):
 //   Gyroscope → Build web version, Foucault → Build web version, Stirling → Build web version,
-//   Combustion → Build web version   (menu)
+//   Combustion → Build web version, Bucket → Build web version, Motor → Build web version,
+//   Galton → Build web version   (menu)
 //   Unity -batchmode -nographics -projectPath unity-simulations -executeMethod SimBuild.BuildGyroscopeFromCommandLine -logFile build.log
-//   (SimBuild.BuildFoucaultFromCommandLine, SimBuild.BuildStirlingFromCommandLine, SimBuild.BuildCombustionFromCommandLine
-//   likewise)
+//   (SimBuild.BuildFoucaultFromCommandLine, SimBuild.BuildStirlingFromCommandLine, SimBuild.BuildCombustionFromCommandLine,
+//   SimBuild.BuildBucketFromCommandLine, SimBuild.BuildMotorFromCommandLine, SimBuild.BuildGaltonFromCommandLine likewise)
 // Output ../<name>/sim/ (the folder name gives sim.loader.js, sim.data.unityweb, …, which the page loads). The
 // profile sets gzip with decompression fallback: GitHub Pages sends no Content-Encoding. Exits with 0 on success.
 public static class SimBuild {
@@ -21,6 +22,12 @@ public static class SimBuild {
     private const string StirlingOutput = "../stirling/sim";
     private const string CombustionProfile = "Assets/Settings/Build Profiles/Web - Combustion - Release.asset";
     private const string CombustionOutput = "../combustion/sim";
+    private const string BucketProfile = "Assets/Settings/Build Profiles/Web - Bucket - Release.asset";
+    private const string BucketOutput = "../bucket/sim";
+    private const string MotorProfile = "Assets/Settings/Build Profiles/Web - Motor - Release.asset";
+    private const string MotorOutput = "../motor/sim";
+    private const string GaltonProfile = "Assets/Settings/Build Profiles/Web - Galton - Release.asset";
+    private const string GaltonOutput = "../galton/sim";
 
 
     [MenuItem("Gyroscope/Build web version")]
@@ -49,6 +56,27 @@ public static class SimBuild {
 
     public static void BuildCombustionFromCommandLine() {
         EditorApplication.Exit(Build(CombustionProfile, CombustionOutput) ? 0 : 1);
+    }
+
+    [MenuItem("Bucket/Build web version")]
+    public static void BuildBucketFromMenu() => Build(BucketProfile, BucketOutput);
+
+    public static void BuildBucketFromCommandLine() {
+        EditorApplication.Exit(Build(BucketProfile, BucketOutput) ? 0 : 1);
+    }
+
+    [MenuItem("Motor/Build web version")]
+    public static void BuildMotorFromMenu() => Build(MotorProfile, MotorOutput);
+
+    public static void BuildMotorFromCommandLine() {
+        EditorApplication.Exit(Build(MotorProfile, MotorOutput) ? 0 : 1);
+    }
+
+    [MenuItem("Galton/Build web version")]
+    public static void BuildGaltonFromMenu() => Build(GaltonProfile, GaltonOutput);
+
+    public static void BuildGaltonFromCommandLine() {
+        EditorApplication.Exit(Build(GaltonProfile, GaltonOutput) ? 0 : 1);
     }
 
 

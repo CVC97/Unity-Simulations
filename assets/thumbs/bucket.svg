@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" width="160" height="120">
+<!-- Newtons Eimer: thumbnail for the start page (greyscale line drawing: the glass on its turntable, the dark liquid
+     with its curved surface and the float, motor and belt, the tachometer; may be replaced by a still) -->
+<defs>
+  <radialGradient id="pool" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#fff" stop-opacity="0.16"/><stop offset="0.6" stop-color="#fff" stop-opacity="0.05"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0.06"/>
+  </linearGradient>
+  <linearGradient id="glass" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#fff" stop-opacity="0.16"/><stop offset="0.15" stop-color="#fff" stop-opacity="0.02"/><stop offset="0.82" stop-color="#fff" stop-opacity="0.01"/><stop offset="1" stop-color="#fff" stop-opacity="0.12"/>
+  </linearGradient>
+  <linearGradient id="disc" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#262626"/><stop offset="0.4" stop-color="#6a6a6a"/><stop offset="1" stop-color="#222"/>
+  </linearGradient>
+  <linearGradient id="motor" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#2a2a2a"/><stop offset="0.4" stop-color="#5e5e5e"/><stop offset="1" stop-color="#1e1e1e"/>
+  </linearGradient>
+</defs>
+<rect width="160" height="120" fill="#000"/>
+<ellipse cx="84" cy="103" rx="60" ry="11" fill="url(#pool)"/>
+<polygon points="88,0 104,0 128,103 46,103" fill="url(#beam)"/>
+
+<!-- base plate, bearing column, turntable with its pulley; the belt to the motor -->
+<rect x="58" y="100" width="66" height="3.4" fill="#0c0c0c" stroke="#2c2c2c" stroke-width="0.5"/>
+<rect x="76.5" y="92" width="7" height="8" fill="#3a3a3a"/>
+<rect x="72" y="91" width="16" height="2.2" fill="#4a4a4a"/>
+<path d="M80 92.1 L117 92.6" stroke="#161616" stroke-width="1.6"/>
+<rect x="58" y="87" width="44" height="3.6" fill="url(#disc)"/>
+<ellipse cx="80" cy="87" rx="22" ry="2.6" fill="#4e4e4e" stroke="#7a7a7a" stroke-width="0.4"/>
+<circle cx="63.5" cy="87.4" r="0.8" fill="#8a8a8a"/><circle cx="96.5" cy="87.4" r="0.8" fill="#8a8a8a"/>
+<circle cx="72" cy="88.8" r="0.8" fill="#8a8a8a"/><circle cx="88" cy="88.8" r="0.8" fill="#8a8a8a"/>
+
+<!-- the liquid: dark, its surface a paraboloid (rim up, centre down), the float at the axis -->
+<path d="M67 86 L67 57 Q80 76 93 57 L93 86 Z" fill="#050505"/>
+<ellipse cx="80" cy="57" rx="13" ry="2.2" fill="none" stroke="#3a3a3a" stroke-width="0.4"/>
+<path d="M67.4 57.3 Q80 76 92.6 57.3" fill="none" stroke="#cfcfcf" stroke-width="0.7"/>
+<path d="M70 61.5 Q74 65 77 66" fill="none" stroke="#ffffff" stroke-width="0.5" stroke-opacity="0.6"/>
+<line x1="67" y1="62.5" x2="93" y2="62.5" stroke="#8a8a8a" stroke-width="0.35" stroke-dasharray="1.2 1"/>
+<rect x="77" y="64.6" width="6" height="1.6" fill="#bdbdbd"/>
+<line x1="80" y1="64.6" x2="82.6" y2="64.6" stroke="#fff" stroke-width="0.5"/>
+
+<!-- the glass: walls, floor, rim, the etched rings every centimetre -->
+<rect x="66" y="38" width="28" height="49" fill="url(#glass)" stroke="#6a6a6a" stroke-width="0.45"/>
+<line x1="66.8" y1="39" x2="66.8" y2="86" stroke="#e6e6e6" stroke-width="0.5"/>
+<ellipse cx="80" cy="38" rx="14" ry="2.4" fill="none" stroke="#8a8a8a" stroke-width="0.45"/>
+<g stroke="#5a5a5a" stroke-width="0.3">
+  <line x1="66" y1="82" x2="68.5" y2="82"/><line x1="66" y1="78" x2="68.5" y2="78"/><line x1="66" y1="74" x2="68.5" y2="74"/>
+  <line x1="66" y1="70" x2="68.5" y2="70"/><line x1="66" y1="66" x2="68.5" y2="66"/><line x1="66" y1="58" x2="68.5" y2="58"/>
+  <line x1="66" y1="54" x2="68.5" y2="54"/><line x1="66" y1="50" x2="68.5" y2="50"/><line x1="66" y1="46" x2="68.5" y2="46"/>
+  <line x1="66" y1="42" x2="68.5" y2="42"/>
+</g>
+<line x1="66" y1="62.5" x2="69.5" y2="62.5" stroke="#d0d0d0" stroke-width="0.6"/>
+
+<!-- the turning: an arc round the glass -->
+<path d="M58 31 A22 4.5 0 0 0 102 31" fill="none" stroke="#9a9a9a" stroke-width="0.7"/>
+<path d="M99.5 33.6 L102.3 31 L98.6 30.6" fill="none" stroke="#9a9a9a" stroke-width="0.7" stroke-linejoin="round"/>
+
+<!-- the motor behind on the right, its pulley level with the turntable's -->
+<rect x="111" y="77" width="12" height="15" fill="url(#motor)" stroke="#3a3a3a" stroke-width="0.4"/>
+<g stroke="#1a1a1a" stroke-width="0.4">
+  <line x1="113.5" y1="78" x2="113.5" y2="91"/><line x1="116" y1="78" x2="116" y2="91"/><line x1="118.5" y1="78" x2="118.5" y2="91"/><line x1="121" y1="78" x2="121" y2="91"/>
+</g>
+<rect x="110.5" y="92" width="13" height="2" fill="#4a4a4a"/>
+<rect x="114" y="94" width="6" height="6" fill="#3a3a3a"/>
+<rect x="113.5" y="74" width="7" height="3" fill="#4a4a4a"/>
+
+<!-- the tachometer in front on the right, its cable over the floor -->
+<path d="M123 85 C128 86 128 101 132 101.5 L136 101.5" fill="none" stroke="#2e2e2e" stroke-width="0.7"/>
+<rect x="132" y="88" width="20" height="14.5" fill="#0b0b0b" stroke="#3a3a3a" stroke-width="0.6"/>
+<circle cx="142" cy="95" r="5" fill="#030303" stroke="#5a5a5a" stroke-width="0.5"/>
+<path d="M138.6 98.4 A4.8 4.8 0 1 1 145.4 98.4" fill="none" stroke="#6a6a6a" stroke-width="0.35" stroke-dasharray="0.4 0.9"/>
+<line x1="142" y1="95" x2="144.6" y2="92" stroke="#e8e8e8" stroke-width="0.55"/>
+<circle cx="142" cy="95" r="0.7" fill="#9a9a9a"/>
+</svg>

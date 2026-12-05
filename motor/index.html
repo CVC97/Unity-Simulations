@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Elektromotor und Generator – Physikversuche</title>
+  <meta name="description" content="Interaktive Simulation zu Elektromotor und Generator: die Leiterschaukel im Magnetfeld, der Gleichstrommotor mit Kommutator, der Generator mit Schleifringen oder Kommutator und eine Maschine, die beides ist">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="preload" href="../assets/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/noir.css">
+  <script type="module" src="motor.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../">Physikversuche</a>
+    <nav class="header-actions">
+      <a class="nav-link" href="../">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M20 12H5"/><path d="M11 6l-6 6 6 6"/></svg>
+        Alle Versuche
+      </a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Elektromotor und Generator</h1>
+    <p class="lead">
+      Strom im Magnetfeld erfährt eine Kraft, Bewegung im Magnetfeld erzeugt Strom. Aus beidem wird eine Maschine, die
+      sich dreht, wenn man sie an eine Quelle anschließt, und Strom liefert, wenn man sie dreht.
+    </p>
+
+    <!-- the simulation block: scenario tabs, stage, toolbar | side panel; fullscreen as a whole (motor.js) -->
+    <section class="sim" id="sim" aria-label="Simulation">
+      <div class="sim-main">
+        <div class="tabs" id="scenarios" role="tablist" aria-label="Versuch"></div>
+        <div class="stage" id="stage">
+          <canvas id="unity-canvas" tabindex="-1" aria-label="Simulation von Elektromotor und Generator"></canvas>
+          <dl class="hud" id="hud" aria-label="Messwerte"></dl>
+          <div class="stage-tools">
+            <button type="button" class="icon-button" id="scope-view" aria-pressed="false" aria-label="Bildschirm heranholen" title="Bildschirm heranholen (Doppelklick)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M3.5 5.5h17v13h-17z"/><path d="M6 14c1.5-5 3-5 4.5 0s3 5 4.5 0 2.5-3 3-1.5"/></svg>
+            </button>
+            <button type="button" class="icon-button" id="fullscreen" aria-label="Vollbild" title="Vollbild">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+            </button>
+          </div>
+          <p class="stage-notice" id="notice" role="status" hidden></p>
+          <div class="stage-loading" role="status" aria-live="polite">
+            <div class="bar" aria-hidden="true"><div class="fill"></div></div>
+            <span class="label-caps">Simulation lädt … <span class="percent">0 %</span></span>
+            <p class="error" hidden></p>
+          </div>
+        </div>
+        <div class="toolbar" id="toolbar" role="toolbar" aria-label="Ablauf"></div>
+      </div>
+      <aside class="sim-side" id="panel" aria-label="Einstellungen"></aside>
+    </section>
+
+    <section class="prose" id="scenario-text" aria-live="polite"></section>
+
+    <section class="prose section-rule">
+      <div class="split">
+        <h2>Der Versuch</h2>
+        <div class="split-left">
+        <p>
+          Zwei Aufbauten aus der Sammlung. Die Leiterschaukel: ein Kupferstab an zwei dünnen Bändern, der zwischen den
+          Polplatten eines großen Hufeisenmagneten hängt (5 cm des Stabs im Feld, etwa 0,2 T). Die Demonstrationsmaschine:
+          ein Hufeisenmagnet mit gewölbten Polschuhen oder flachen Polen, darin ein Doppel-T-Anker aus Eisen mit einer
+          Spule von 80 Windungen (oder die Spule allein auf einem Brett), Kommutator oder Schleifringe, ein Schwungrad
+          mit Bandbremse, auf Wunsch ein Riemen vom Antriebsmotor.
+        </p>
+        <p>
+          Das Messgerät zeigt Strom und Spannung, den Nullpunkt in der Mitte, und schaltet seinen Bereich selbst um.
+          Daneben stehen ein Netzgerät, eine Lampe (12 V, 6 W) und ein Oszilloskop, das Spannung (weiß) und Strom
+          (kupferfarben) über der Zeit schreibt. Die Simulation rechnet Drehung und Strom der Maschine samt der
+          Induktivität der Spule und die Pendelbewegung der Schaukel. Alle Maße sind geschätzt.
+        </p>
+        <h3>Die Stromrichtung</h3>
+        <p>
+          Die Punkte der Hilfe „Strom“ wandern in der technischen Stromrichtung, von Plus nach Minus, und stehen umso
+          dichter, je stärker der Strom ist. Sie sind ein Bild des Stroms, nicht der Elektronen: Die driften in der
+          Gegenrichtung und nur Bruchteile eines Millimeters pro Sekunde.
+        </p>
+        </div>
+        <div class="split-right">
+        <h3>Zeitlupe und Tempo</h3>
+        <p>
+          Die Maschine dreht sich schneller, als der Bildschirm Bilder zeigt. Dann wird der Anker langsamer gezeigt, als
+          er läuft („Bild verlangsamt“ neben der Drehzahl), Messgeräte und Oszilloskop bleiben richtig. Mit dem Tempo
+          lässt sich alles bis auf ein Hundertstel verlangsamen; das Stroboskop lässt den Anker stillstehen.
+        </p>
+        <h3>Bedienung</h3>
+        <p>
+          Ziehen dreht die Ansicht, nach einem Klick in die Simulation zoomt das Mausrad; auf dem Touchscreen ein bzw.
+          zwei Finger. Ein Doppelklick oder die Taste oben rechts holt den Bildschirm des Oszilloskops heran. Der Ton ist
+          zu Beginn aus. Esc beendet das Vollbild.
+        </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Physik und ihre Didaktik · Universität Göttingen</span>
+    <a class="nav-link" href="../">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M20 12H5"/><path d="M11 6l-6 6 6 6"/></svg>
+      Alle Versuche
+    </a>
+  </footer>
+</body>
+</html>
