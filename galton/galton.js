@@ -257,7 +257,7 @@ function setCloseView(on, send = true) {
   closeButton.setAttribute("aria-pressed", on);
   const label = on ? "Zurück zum ganzen Brett" : DETAILS[scenario.detail];
   closeButton.setAttribute("aria-label", label);
-  closeButton.title = `${label} (Doppelklick)`;
+  closeButton.title = on ? `${label} (Doppelklick)` : label;              // a double-click brings close its own spot
 }
 closeButton.addEventListener("click", () => setCloseView(!closeView));
 stage.querySelector("canvas").addEventListener("dblclick", (e) => {
