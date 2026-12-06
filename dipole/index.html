@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hertzscher Dipol und Lecher-Leitung – Physikversuche</title>
+  <meta name="description" content="Interaktive Simulation zu elektromagnetischen Wellen: das Feld eines schwingenden Dipols in Zeitlupe, Nah- und Fernfeld, Polarisation, die stehende Welle vor einem Spiegel und die Lecher-Leitung">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="preload" href="../assets/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/noir.css">
+  <script type="module" src="dipole.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../">Physikversuche</a>
+    <nav class="header-actions">
+      <a class="nav-link" href="../">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M20 12H5"/><path d="M11 6l-6 6 6 6"/></svg>
+        Alle Versuche
+      </a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Hertzscher Dipol und Lecher-Leitung</h1>
+    <p class="lead">
+      Ein Metallstab, in dem Ladungen schwingen, strahlt eine elektromagnetische Welle ab. Ihr Feld ist unsichtbar und
+      schwingt 434 millionenmal in der Sekunde – hier ist es sichtbar und etwa eine Milliarde Mal verlangsamt.
+    </p>
+
+    <!-- the simulation block: scenario tabs, stage, toolbar | side panel; fullscreen as a whole (dipole.js) -->
+    <section class="sim" id="sim" aria-label="Simulation">
+      <div class="sim-main">
+        <div class="tabs" id="scenarios" role="tablist" aria-label="Versuch"></div>
+        <div class="stage" id="stage">
+          <canvas id="unity-canvas" tabindex="-1" aria-label="Simulation des Hertzschen Dipols und der Lecher-Leitung"></canvas>
+          <dl class="hud" id="hud" aria-label="Messwerte"></dl>
+          <div class="stage-tools">
+            <button type="button" class="icon-button" id="top-view" aria-pressed="false" aria-label="Von oben" title="Von oben (Doppelklick)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="9"/></svg>
+            </button>
+            <button type="button" class="icon-button" id="fullscreen" aria-label="Vollbild" title="Vollbild">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+            </button>
+          </div>
+          <p class="stage-notice" id="notice" role="status" hidden></p>
+          <div class="stage-loading" role="status" aria-live="polite">
+            <div class="bar" aria-hidden="true"><div class="fill"></div></div>
+            <span class="label-caps">Simulation lädt … <span class="percent">0 %</span></span>
+            <p class="error" hidden></p>
+          </div>
+        </div>
+        <div class="toolbar" id="toolbar" role="toolbar" aria-label="Ablauf"></div>
+      </div>
+      <aside class="sim-side" id="panel" aria-label="Einstellungen"></aside>
+    </section>
+
+    <section class="prose" id="scenario-text" aria-live="polite"></section>
+
+    <section class="prose section-rule">
+      <div class="split">
+        <h2>Der Versuch</h2>
+        <div class="split-left">
+        <p>
+          Ein Dezimeterwellen-Sender, wie er in der Vorlesung steht: 434 MHz, also eine Wellenlänge von 69 cm, und etwa
+          ein halbes Watt abgestrahlte Leistung. Auf dem Sender sitzt ein λ/2-Dipol aus zwei Stäben von je einer
+          Viertelwellenlänge; ein zweiter Dipol mit einem Lämpchen dient als Empfänger, eine Metallplatte als Spiegel.
+          Für die Lecher-Leitung wird statt des Dipols eine Koppelschleife mit zwei 1,55 m langen Drähten eingesteckt.
+          Alle Maße sind geschätzt.
+        </p>
+        <p>
+          Die Simulation rechnet das Feld des Dipols exakt, auch nahe am Stab, unter der üblichen Annahme eines dünnen
+          Stabs mit sinusförmig verteiltem Strom. Der Empfänger verändert das Feld nicht, und der Spiegel wirkt wie eine
+          unendlich große leitende Ebene. Die Feldlinien sind so gezeichnet, dass ihre Dichte die Feldstärke zeigt.
+        </p>
+        <h3>Die Farben</h3>
+        <p>
+          Weiß ist das elektrische Feld, gelb das magnetische: ⊙ zeigt aus der Ebene heraus auf Sie zu, ⊗ von Ihnen weg,
+          die Größe des Zeichens die Stärke. Auf der Lecher-Leitung ist die Spannung weiß, der Strom kupferfarben.
+        </p>
+        </div>
+        <div class="split-right">
+        <h3>Zeitlupe</h3>
+        <p>
+          Bei 434 MHz dauert eine Schwingung 2,3 Milliardstel Sekunden, und die Welle legt in dieser Zeit 69 cm zurück.
+          Die Simulation zeigt eine Schwingung pro Sekunde oder langsamer. Die Lämpchen zeigen die mittlere Leistung:
+          Ein Glühfaden folgt den Schwingungen nicht, nur dem Ein- und Ausschalten des Senders, sobald die Welle bei ihm
+          ankommt.
+        </p>
+        <h3>Bedienung</h3>
+        <p>
+          Ziehen dreht die Ansicht, nach einem Klick in die Simulation zoomt das Mausrad; auf dem Touchscreen ein bzw.
+          zwei Finger. Ein Doppelklick oder die Taste oben rechts zeigt den Aufbau von oben, mit den Wellenfronten in der
+          waagerechten Ebene (nicht bei der Lecher-Leitung). Esc beendet das Vollbild.
+        </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Physik und ihre Didaktik · Universität Göttingen</span>
+    <a class="nav-link" href="../">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M20 12H5"/><path d="M11 6l-6 6 6 6"/></svg>
+      Alle Versuche
+    </a>
+  </footer>
+</body>
+</html>

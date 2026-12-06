@@ -1,9 +1,8 @@
 # Plan — Hertzscher Dipol und Lecher-Leitung
 
 Handoff for the Claude session that builds it. Written 2026-12-04 at Carlo's request (roadmap 3.25, Elektrodynamik,
-Experimentalphysik 2). **Status 2026-12-04: draft. Ask Carlo the questions of §9 first** (each has a
-recommendation), then build. Nothing is built yet. Once built, the decisions move to a section in `design_notes.md`,
-which then supersedes this plan.
+Experimentalphysik 2). **Status 2026-12-06: written** (Carlo took every recommendation of §9); the decisions are in
+`design_notes.md` §17, which supersedes this plan (one departure: no field lines with the reflector, see there).
 
 Read first: `README.md`, `design_notes.md` (§4 the noir look, §5 the bridge contracts, §6 the site, §8 adding a
 simulation, §9 pitfalls, §12–§13 the latest examples: `NoirBuild`, instruments, the glowing coil), `roadmap.md` §1,

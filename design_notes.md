@@ -20,7 +20,7 @@ untouched); its physics and view scripts were **copied**, not shared: a fix on o
 | Name | **Physikversuche** (until 2026-11-28 "Vorlesungsversuche": the roadmap goes beyond the lecture) |
 | Site | static, GitHub Pages, published on a `site-v*` tag (`.github/workflows/pages.yml`) |
 | Unity | one project `unity-simulations/` for all simulations, Unity 6000.6.4f1, URP, Web |
-| Simulations | `gyroscope/` (Vorlesungskreisel), `foucault/` (Foucault-Pendel, from 2026-11-24, section 11), `stirling/` (Stirling-Motor, from 2026-11-28, section 12), `combustion/` (Verbrennungsmotor, from 2026-11-29, section 13), `bucket/` (Newtons Eimer, from 2026-12-04, section 14), `motor/` (Elektromotor und Generator, from 2026-12-05, section 15), `galton/` (Galton-Brett, from 2026-12-05, section 16) |
+| Simulations | `gyroscope/` (Vorlesungskreisel), `foucault/` (Foucault-Pendel, from 2026-11-24, section 11), `stirling/` (Stirling-Motor, from 2026-11-28, section 12), `combustion/` (Verbrennungsmotor, from 2026-11-29, section 13), `bucket/` (Newtons Eimer, from 2026-12-04, section 14), `motor/` (Elektromotor und Generator, from 2026-12-05, section 15), `galton/` (Galton-Brett, from 2026-12-05, section 16), `dipole/` (Hertzscher Dipol und Lecher-Leitung, from 2026-12-06, section 17) |
 
 
 ## 2 Layout
@@ -50,6 +50,7 @@ unity-simulations/Assets/Combustion/    the Verbrennungsmotor: the same parts (s
 unity-simulations/Assets/Bucket/        Newtons Eimer: the same parts (section 14)
 unity-simulations/Assets/Motor/         Elektromotor und Generator: the same parts (section 15)
 unity-simulations/Assets/Galton/        Galton-Brett: the same parts; balls drawn instanced, no GameObject per ball (section 16)
+unity-simulations/Assets/Dipole/        Hertzscher Dipol und Lecher-Leitung: the same parts, the field drawn per pixel by its own shader (section 17)
 unity-simulations/Assets/WebGLTemplates/Noir   loading screen of the full-window version (<sim>/sim/index.html)
 assets/                     the site: noir.css (its colours include `--current`, the copper of the Strom dots and
                             the scope's current trace, since 2026-12-05), sim.js, fonts/ (Bebas Neue, Inter; SIL OFL), thumbs/ (start page)
@@ -329,6 +330,37 @@ JSON has no NaN: undefined values (a mean of no balls) come as −1.
 The scales on the glass (bin numbers, counts), the gate, the slide and the beads are not helpers (they stay with all
 switches off).
 
+### Hertzscher Dipol und Lecher-Leitung
+
+Same mechanics, `DipoleBridge` (with `SimulationTime`, `DipoleViews` on `WebBridge`; no sound):
+
+| Command | Value | Effect |
+|---|---|---|
+| `ApplyPreset` | JSON, complete state `{tab: "radiation" \| "polarisation" \| "standing" \| "lecher", antenna: "hertz" \| "halfwave", transmitter: "steady" \| "switchOn" \| "off", receiverDistance, receiverAngleDeg, reflector, reflectorDistance, lecherEnd: "short" \| "open", barPosition, lampPosition, cyclesPerSecond, paused, show}` (missing keys → defaults of `DipolePreset`) | the tab's parts shown, the phase back to 0; `steady`: on since long ago, `switchOn`: switched on now (the field spreads from the antenna); the antenna is λ/2 outside Abstrahlung |
+| `SetHelpers` | JSON, partial `{eLines, glow, bField, fronts, pattern, lecher, labels}` | live |
+| `SetAntenna` | `"hertz"` / `"halfwave"` | Abstrahlung only |
+| `SetTransmitter` | 0–1 | Ausschalten / Einschalten: the antenna's oscillation dies or grows within a cycle, the field follows at c |
+| `SetReceiverDistance` | number, m from the transmitter (0.3–1.6; with the plate up to 5 cm before it) | live |
+| `SetReceiverAngle` | number, ° about the line of sight (the page 0–180; 0 = parallel) | live (not in Stehende Welle) |
+| `SetReflector`, `SetReflectorDistance` | 0–1; number, m (0.8–2) | the plate in Stehende Welle |
+| `SetLecherEnd` | `"short"` / `"open"` | the bar on the wires, or the open end |
+| `SetBarPosition`, `SetLampPosition` | number, m from the coupling loop (bar 0.05–1.55, lamp 0–1.55) | live |
+| `SetCyclesPerSecond` | number, the Zeitlupe (0.1 … 1, the page's steps) | live; Unity's time scale stays 1 |
+| `SetPaused` | 0–1 | |
+| `SetView` | `"start"` / `"top"` | the tab's start view, or from above (the equatorial plane) |
+| `SetCamera` | JSON `{yaw, pitch, distance, x, y, z}` | a test hook for screenshots (any pose, offset from the feed point); the page doesn't use it |
+| `Restart` | — | the tab's start again (Abstrahlung: switched on anew) |
+
+Simulation → page: `{source: "dipole", type: "ready" | "state", …}`; state ~10 Hz real time, also paused: `run, tab, antenna,
+phaseDeg, frequencyMHz, wavelength (m), cyclesPerSecond, slowdown (the real frequency / the shown), transmitterOn
+(heading on), transmitterLevel (its oscillation now, 0 … 1), receiverDistance, receiverAngleDeg, receiverPower (mW, the
+lamp's now, with the switching on its way), receiverPowerSteady, receiverPowerParallel (the same place, parallel),
+receiverKelvin, reflector, reflectorDistance, receiverToPlate, lecherEnd, lecherLength (to the bar or the wires' end),
+barPosition, lampPosition, voltageLampPower, barLampPower (mW), voltageLampKelvin, barLampKelvin, nodeSpacing (λ/2),
+paused`.
+
+The lamps, the ruler, the angle scale and the pilot lamp are not helpers (they stay with all switches off).
+
 
 ## 6 The site
 
@@ -380,8 +412,9 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
   bordered list per field, each in a `<section class="topic">`; the row titles are h3). The tag above a title names
   only the chapter ("Bewegte Bezugssysteme", "Kreisprozesse", "Lorentzkraft und Induktion", "Messen und Statistik"),
   the field is the heading. The Galton-Brett (VL 2) went to its own field at the end as 07 (Carlo, 2026-12-05), not to
-  Mechanik as 01 as its plan proposed: no renumbering.
-  **The numbers run on through all fields** (01–06), in the lecture's order (Experimentalphysik 1, then 2); a new row
+  Mechanik as 01 as its plan proposed: no renumbering. The Hertzscher Dipol (tag "Elektromagnetische Wellen") came in
+  as 07 after the Elektromotor (2026-12-06), the Galton-Brett became 08.
+  **The numbers run on through all fields** (01–08), in the lecture's order (Experimentalphysik 1, then 2); a new row
   goes to its place in its field and the rows after it are renumbered (section 8). A new field (Optik, …) gets its
   own heading. Careful: `.field` is taken by the control panel's rows (`sim.js`), hence `.topic`.
 - **Thumbnails** `assets/thumbs/<name>.svg`, 4:3: greyscale line drawings of the apparatus in its spot pool (written
@@ -401,7 +434,7 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
 ## 7 Build and deploy
 
 - `SimBuild` builds a simulation's profile straight into its site folder (`../gyroscope/sim`, `../foucault/sim`,
-  `../stirling/sim`, `../combustion/sim`, `../bucket/sim`, `../motor/sim`, `../galton/sim`); the folder name gives
+  `../stirling/sim`, `../combustion/sim`, `../bucket/sim`, `../motor/sim`, `../galton/sim`, `../dipole/sim`); the folder name gives
   the file names the page loads (`sim.loader.js`, `sim.data.unityweb`, …). Profile *Web - Gyroscope - Release*:
   derived from the precession original's Pages profile (gzip **with decompression fallback**, because GitHub Pages
   sends no `Content-Encoding`), scene list = the gyroscope scene only, template Noir.
@@ -586,6 +619,20 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
   tab *started* at its own Tempo; the squaring began when the Tempo slider was moved, and Unity's time scale then stayed
   at the slider's value through later tab changes until a reload (Stirling: slider to 10, then Vier Takte at 0.1 ran
   at 1 ×). So the tabs' tempi and settle times were not tuned under the bug and keep their values.
+
+- **Hertzscher Dipol und Lecher-Leitung** (section 17): written 2026-12-06 from `roadmap_plans/dipole_plan.md` after Carlo's
+  answers to its questions. Set up (*Dipole → Set up everything*) and built (*Dipole → Build web version*) in batch mode
+  with the editor closed; the tests pass in Unity and with `dotnet` (15); the shader compiles for the Web (gles3)
+  without warnings. **Not seen at all yet**: the headless-browser check (memory note, Marionette) was not run in this
+  session (its browser automation was not permitted), so there is no screenshot, and it has not been opened in the
+  editor or by Carlo. **Before the next `site-v*` tag** commit the build (`dipole/sim/`): the start page already lists
+  row 07. Everything visual is a first guess; to look at first: the field lines (`DipoleFieldPlane`: 3 lines per unit of
+  Ψn, 1.7 px, white 1.1; too dense, too sparse or blooming are the failure modes), the Hertzian dipole's lines crowding
+  at its centre (faded within 3 cm), the B symbols (grid 10 cm, size ∝ √|B|), the Feldstärke glow in the standing wave
+  (0.55, power 1.6), the wave fronts from above (0.5), the pattern's surface (`DipolePattern`, LightShaft 0.035), the
+  chrome rods in the spot, the plate (52/53/57, a large surface), the bench and the light (a spot of 34 at 3.4 m,
+  64°), the lamps' glow (receiver rated 30 mW, Lecher 50 mW), the start views (Abstrahlung 2.4 m at FOV 60), the
+  ruler's numbers, and the frame rate on a phone (with every helper on the plane evaluates Ψ about 13 times a pixel).
 
 ## 11 The Foucault-Pendel: apparatus, physics, display (2026-11-24)
 
@@ -947,3 +994,71 @@ apart; HUD Kugeln,
 Mittelwert, Standardabweichung (with the expected), Fehler des Mittelwerts, Weg der roten Kugel; in the sample tab
 Stichprobe, Stichproben, letzter Mittelwert, Streuung der Mittelwerte (with σ/√N), Mittel der Mittelwerte; notices for
 the turn-over, a full rail, lagging.
+
+
+## 17 Hertzscher Dipol und Lecher-Leitung: apparatus, physics, display (2026-12-06)
+
+Built from `roadmap_plans/dipole_plan.md` (local note) after Carlo's answers of 2026-12-06, all the plan's
+recommendations: **E white, B faint yellow** (the Kreisel's L), each its own chip; **the Hertzian dipole in Abstrahlung**
+(the textbook picture) **with a switch to λ/2**, the kit's λ/2 dipole everywhere else; **"etwa eine Milliarde Mal
+langsamer"** in the text, the real frequency in the HUD, a Zeitlupe in cycles per second instead of a Tempo; **wave
+fronts in the equatorial plane as a chip**; **the Lecher line as the fourth tab**; **no sound**. Dimensions estimated.
+
+Apparatus (`DipoleSceneSetup`; y up, the bench along x, its front towards −z): a black bench 5 m × 0.9 m, its top at
+0.78 m, on cast-iron legs. The transmitter at x = −0.6 m: a black box 24 × 14 × 18 cm with a tuning dial, a red pilot
+lamp (lit while it is on) and "434 MHz" on a dark-steel panel; behind it a mast and an arm hold the feed block, the
+dipole's feed point at 1.14 m: two chrome rods of λ/4 = 17.3 cm (the model's h; a real λ/2 dipole is shortened to
+resonance), or for the short dipole two 3 cm rods with steel balls on their ends (Hertz's oscillator: the balls' capacity
+makes the current uniform). The receiver: the same λ/2 dipole with a bulb at its feed (on the transmitter's side), on an
+axle along the line of sight from a bearing on a stand behind it; an angle scale with a tick every 15° and a red pointer.
+The reflector: a dark plate 0.9 × 0.7 m, 3 mm, on two cast-iron feet, its front face at the set distance. The Lecher
+line: a socket on the transmitter's right side with the coupling loop's short (s = 0), two steel wires Ø 2 mm, 4 cm
+apart, 12 cm above the bench, 4½ half-waves long (1.554 m) to an insulating end post; a sliding short bar with a bulb
+in its middle and a handle; a lamp carriage (an insulating block on two spring contacts, the bulb across the wires);
+a black ruler on the bench in front with a tick per centimetre and numbers every 10 cm. The controller shows what the
+tab needs (the dipole or the coupling loop and line; the receiver; the plate).
+
+| Decision | Why |
+|---|---|
+| **Closed forms** (`DipolePhysics`, `Antenna`): the Hertzian dipole exactly; the thin linear antenna with a sinusoidal current by Schelkunoff's closed form (R₁, R₂ to the rods' ends, r to the feed), near field included; SI, e^{−iωt} | The plan's §3. Exact for that current everywhere off the wire; tested against the vector potential integrated numerically and against Maxwell by finite differences, not only against the textbook. |
+| **Field lines = contours of the stream function** Ψ = ρH_φ/(−iωε₀) (E = ∇Ψ × φ̂/ρ, from Ampère in free space), drawn per pixel by `Noir/DipoleField` (Assets/Dipole/Shaders): the levels at the half-integers of Ψn · 3 (Ψn = Ψ over its far-field amplitude on the equator), a constant width in pixels (fwidth), faded where they crowd closer than about two pixels | No seeds and no integration: the loops close and detach by themselves, and equal steps of Ψ are equal steps of flux, so the density is the field strength (in the 3D sense: per surface of revolution). Half-integer levels leave out Ψ = 0, which is the whole axis and the separatrix (a line drawn along the antenna). The plan's custom-shader idea; the HLSL mirrors `Antenna.PsiNormalised`, which the tests check against the exact fields. |
+| **One fixed vertical plane through the bench's line of sight** (4.6 × 1.6 m from the bench top), faded when seen edge-on, plus the transmitter's equatorial plane (5.2 m square, fronts only) | The plan suggested several meridian half-planes; one plane through all sources and the receiver is the picture of the lecture and stays a plane in the room (not one turning with the camera). From above it is edge-on, which is when the equatorial plane takes over. |
+| **The phase in cycles, slowed** (`cyclesPerSecond` 0.1 / 0.2 / 0.5 / 1; 0.5 at the start, 8.7 · 10⁸ slower); **switching** as a smoothstep envelope over one cycle (`Envelope`: four events, older ones folded in once their front is 12 wavelengths out; the time rebased every 32 cycles for the shader's floats) | Einschalten shows the field spreading from the antenna at c, with none ahead of its front; Ausschalten lets the last wave detach and leave. For the Hertzian dipole exact (a point dipole with any p(t): Ψ = sin²θ [p(t_r)/r + ṗ(t_r)/c]/4πε₀); for λ/2 each of the three contributions (feed, two ends) with its own retarded switching, the ends h/c later: exact in the steady state, a model while switching. Abstrahlung starts switched on just now. |
+| **With the reflector no field lines**: the image dipole (opposite current, mirrored) makes the field non-axisymmetric, so there is no stream function; Stehende Welle shows **Feldstärke** instead: \|E\| from both sources (each E from its own Ψ's derivatives), the far field's 1/r compensated | A departure from the plan ("the field lines standing"): contours of Ψ₁ − Ψ₂ would not be field lines. The glow shows what the tab is about: antinodes flashing in place, nodes dark planes parallel to the plate. The page says why the lines are missing. |
+| **B as ⊙ / ⊗** on a 10 cm grid in the plane, the size ∝ √\|B\| (1/r compensated), the sign as seen from the camera (B ⊥ the plane by symmetry, also with the image); ρH_φ from ∂Ψ/∂t | The textbook's way of drawing B between the E loops; it also shows that B is a quarter period from E in the near field and in phase far out. Unity is left-handed: φ̂ = (−Δz, 0, Δx)/ρ in its coordinates. |
+| **Receiver**: the open-circuit voltage by the induced-EMF method, ∫ E · û w(s) ds over the rods with the receiver's own current shape; the lamp matched to its 73 Ω (a resonant, slightly shortened dipole); each source's wave with its own arrival delay; the filament (rated 30 mW, 2500 K) ∝ T⁴, τ = 0.1 s **in real time** | cos² of the angle and 1/r² far out come out of it (tested), the near field's deviation too. At 0.5 W radiated: 20 mW at 0.4 m, 3.9 mW at 1 m, 1.6 mW at 1.6 m, so the lamp spans bright to barely glowing; the visible brightness falls much faster than the power. The filament's 0.1 s are not stretched (they would be three years). |
+| **Lecher line** (`LecherLine`): a transmission line in air (Z₀ = (η/π) arcosh(D/2a) = 442 Ω), 0.05 Np/m, fed at the loop's short by an EMF behind 60 Ω, ended by the bar (Γ = −1) or open (Γ = +1); the lamps don't disturb it and are calibrated to their rating (50 mW) at ℓ = λ; **steady** (the tab hides Einschalten) | Resonances at ℓ = n λ/2 about ± 1.5 cm wide (the bar's slider moves in 5 mm), nodes deep but not black (4–5 % of the antinodes' voltage). The wires are 4½ half-waves long, so the open line resonates too. With Q ≈ 90 the line would ring up over dozens of slowed cycles: shown steady. The HUD gives the frequency but not λ (measuring it is the tab's point; the state carries `nodeSpacing`). |
+| **Spannung und Strom** (`DipoleLecherView`): one strip 10 cm over the wires, U white and Z₀ I copper (the Elektromotor's scope colours), each its envelope (dashed) and its value now | One scale for both: in a travelling wave they would coincide; in the standing wave their antinodes alternate by λ/4. |
+| **Abstrahlcharakteristik** (`DipolePattern`): the power pattern (sin²θ, or [cos(π/2 cos θ)/sin θ]²) as a surface of revolution, 0.5 m on the equator, `Noir/LightShaft` (fades at its silhouette), and its outline in the plane | A "doughnut" that reads as a volume without hiding the lines; the λ/2 dipole's is visibly narrower. |
+| Light: one soft spot from the front left above (34 at 3.4 m, 64°/34°), rim 1.4, ambient 0.04; **no snow**; the bench and the plate dark; chrome only on the antennas' rods | A long flat bench (plan §4.6); the field is self-lit and carries the picture, snow in it read as noise (by analogy with Newtons Eimer, not tried). The plan's §8: chrome on small parts blooms; the thin bright rods are the exception worth testing. |
+
+Physics notes (tests in `Assets/Dipole/Tests/EditMode`, 15, also with `dotnet test` as in section 11):
+- λ/2: R_rad = 73.08 Ω ((η/4π) Cin 2π); the Hertzian dipole's 80π²(ℓ/λ)² (within the 0.07 % of η ≠ 120π). The
+  time-averaged Poynting flux through spheres of 0.3, 0.7, 7 and 70 m is the radiated power to 10⁻⁵, for both.
+- Maxwell by finite differences (div E, both curls) to 10⁻⁶ at 30 points off the antenna, down to 2 cm from a rod's end;
+  H against the vector potential integrated numerically to 10⁻⁷; ρH_φ → I(z)/2π at the wire (Ampère); E = ∇Ψ × φ̂/ρ and
+  E · ∇Ψ = 0 at every phase; the time-domain Ψn steady equals the closed form; switched on, nothing beyond r = c t.
+- Far field ∝ 1/r with the pattern; on the axis only a longitudinal field ∝ 1/r² (λ/2: relative h/r).
+- Receiver at 20 λ: P(α)/P(0) = cos²α within 10⁻³, dark at 90°, 1/r², the effective length λ/π within 1 %.
+- Reflector: tangential E zero on the plane (10⁻⁹), nothing behind it; at 12 λ from the transmitter the nodes lie at
+  n λ/2 from the plate within 2 mm, the first maximum λ/4 in front.
+- Lecher: nodes λ/2 apart within 1 mm, c = λ f from them within 0.2 %; voltage node and current maximum at the bar,
+  the opposite at the open end; the bar lamp peaks at ℓ = λ/2, λ, 3λ/2, 2λ within 2 mm.
+
+Scene: `DipoleScene.unity` started as a file copy of the Stirling's scene (own GUID), the build profile *Web - Dipole -
+Release* as a text copy of the Galton-Brett's (scene list, template scene, product name "Hertzscher Dipol und
+Lecher-Leitung", new productGUID, version 1.0.0). Everything else comes from the menu steps (*Dipole → 1 Build apparatus*
+keeps only camera, key light, volume and the snow, which it switches off). Own materials for the plate, bulbs,
+filaments, pilot lamp, print, the field (two: plane and equatorial plane), the pattern, the lines and the labels.
+`DipoleViews` is re-added by *3 Use web bridge* on every run, so its poses come from the script.
+
+The page (`dipole/`): tabs Abstrahlung (the short dipole switched on just now, Feldlinien), Polarisation (the receiver at
+70 cm, Feldlinien), Stehende Welle (plate at 1.4 m, receiver at 0.9 m, Feldstärke), Lecher-Leitung (the bar at 69 cm, the
+lamp at 50 cm, Spannung und Strom); *Versuch*: Dipol [Kurz (Hertz) | λ/2]; Drehung des Empfängers (0–180°), Abstand;
+Spiegel, Abstand des Spiegels, Abstand des Empfängers; Ende der Leitung [Bügel | Offen], Bügel, Lämpchen (5 mm steps);
+*Anzeige*: chips Feldlinien, Feldstärke, Magnetfeld, Wellenfronten, Abstrahlcharakteristik, Spannung und Strom (each
+tab those that can show something); toolbar pause, Neustart, Ausschalten / Einschalten (red primary, kept in step with
+the state; not on the Lecher line), Zeitlupe (0,1 … 1 /s); the stage button "Von oben" (also a double-click; not on
+the Lecher line, Carlo 2026-12-06: out of place there, the line has no field to see from above); HUD
+Frequenz, Wellenlänge, Zeitlupe ("8,7 · 10⁸-fach"), Sender; Lampe (mW, % of parallel), Drehung (with cos²), Abstand (in
+λ); Lampe, bis zum Spiegel (in λ), Spiegel; Lämpchen and Bügel (mW with their positions), Frequenz.

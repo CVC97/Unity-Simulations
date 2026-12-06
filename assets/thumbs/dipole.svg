@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" width="160" height="120">
+<!-- Hertzscher Dipol und Lecher-Leitung: thumbnail for the start page (greyscale: a short dipole with balls on its
+     ends, the electric field lines in a plane through it as they detach into closed loops; the lines are true contours
+     of the Hertzian dipole's stream function at one instant, computed by a script; may be replaced by a still) -->
+<defs>
+  <radialGradient id="pool" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#fff" stop-opacity="0.14"/><stop offset="0.6" stop-color="#fff" stop-opacity="0.04"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="ball" cx="0.38" cy="0.35" r="0.7">
+    <stop offset="0" stop-color="#e8e8e8"/><stop offset="0.5" stop-color="#8a8a8a"/><stop offset="1" stop-color="#2a2a2a"/>
+  </radialGradient>
+</defs>
+<rect width="160" height="120" fill="#000"/>
+<ellipse cx="46" cy="108" rx="40" ry="7" fill="url(#pool)"/>
+
+<!-- the field lines (white-grey, fainter further out) -->
+<g fill="none" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.92">
+<path d="M113.0 0.0 L121.1 16.8 L126.1 30.4 L129.2 44.8 L130.1 59.2 L128.9 72.8 L125.8 86.4 L121.4 98.4 L111.4 120.0" stroke="#888888"/>
+<path d="M125.9 0.0 L130.4 5.2 L135.2 12.2 L139.2 19.7 L142.4 27.5 L144.8 35.4 L146.5 44.0 L147.5 52.8 L147.5 61.6 L146.8 70.4 L145.3 78.4 L143.2 86.2 L140.0 94.6 L136.0 102.5 L132.0 108.7 L127.2 114.6 L121.6 120.0" stroke="#7a7a7a"/>
+<path d="M0.0 73.1 L4.0 80.2 L6.4 83.0 L9.6 85.7 L12.8 87.3 L15.2 87.6 L17.1 87.2 L18.8 85.6 L19.5 83.2 L19.4 80.8 L16.2 66.4 L15.4 57.6 L16.2 49.6 L19.0 37.6 L19.5 33.6 L18.8 30.4 L17.1 28.8 L14.4 28.4 L11.2 29.4 L8.0 31.5 L4.8 34.7 L2.4 38.1 L0.0 42.9" stroke="#bdbdbd"/>
+<path d="M104.7 0.0 L109.8 6.4 L114.6 13.6 L118.5 20.8 L121.9 28.8 L124.4 36.8 L126.1 44.8 L127.0 52.8 L127.1 60.8 L126.4 68.8 L125.0 76.8 L122.8 84.8 L120.0 92.0 L116.5 99.2 L112.0 106.5 L107.2 113.0 L101.1 120.0" stroke="#8b8b8b"/>
+<path d="M132.2 0.0 L136.8 7.0 L140.3 13.6 L143.5 20.8 L146.3 28.8 L148.3 36.8 L149.7 44.8 L150.4 52.8 L150.5 60.8 L150.0 68.8 L148.8 76.8 L147.2 84.0 L144.7 92.0 L141.6 99.7 L138.2 106.4 L133.9 113.6 L129.2 120.0" stroke="#7a7a7a"/>
+<path d="M0.0 81.3 L4.0 87.3 L8.0 91.7 L12.8 95.5 L18.4 98.2 L23.2 98.9 L27.2 97.7 L28.8 96.2 L29.9 94.4 L30.7 90.4 L30.4 88.0 L29.3 84.8 L23.2 74.8 L20.7 69.6 L19.1 64.0 L18.5 58.4 L19.1 52.0 L20.8 46.2 L23.2 41.2 L28.9 32.0 L30.2 28.8 L30.7 24.8 L29.5 20.8 L27.2 18.3 L24.0 17.2 L20.0 17.4 L16.0 18.7 L11.2 21.6 L7.2 25.1 L3.2 29.7 L0.0 34.7" stroke="#c0c0c0"/>
+<path d="M19.3 0.0 L18.4 3.2 L16.4 6.4 L5.6 19.1 L0.0 27.2" stroke="#a1a1a1"/>
+<path d="M72.7 0.0 L73.3 2.4 L75.0 5.6 L88.0 21.2 L94.6 32.0 L97.3 38.4 L99.2 44.8 L100.3 51.2 L100.7 57.6 L100.4 64.0 L99.6 69.6 L96.0 81.0 L92.8 87.4 L88.8 93.7 L76.9 108.0 L74.0 112.0 L73.0 114.4 L72.6 116.8 L72.9 118.4 L73.8 120.0" stroke="#a5a5a5"/>
+<path d="M95.7 0.0 L102.4 5.4 L108.0 11.4 L113.5 19.2 L117.6 26.8 L120.8 35.2 L123.0 44.0 L124.2 52.8 L124.2 62.4 L123.0 72.0 L120.8 80.8 L117.6 89.2 L113.5 96.8 L108.0 104.6 L102.4 110.6 L95.2 116.3 L88.5 120.0" stroke="#8e8e8e"/>
+<path d="M137.0 0.0 L144.4 14.4 L149.4 28.8 L152.5 44.0 L153.3 60.0 L151.9 76.0 L148.2 91.2 L142.4 106.0 L134.5 120.0" stroke="#7a7a7a"/>
+<path d="M32.0 40.7 L28.8 42.2 L26.4 44.3 L24.0 47.7 L22.5 51.2 L21.6 55.2 L21.4 59.2 L22.0 63.2 L23.5 67.2 L25.6 70.7 L28.0 73.2 L31.2 75.1 L34.4 75.6 L36.8 74.9 L39.2 72.8 L43.6 64.8" stroke="#c4c4c4"/>
+<path d="M48.4 64.8 L51.2 70.5 L53.6 73.7 L56.8 75.5 L60.0 75.3 L64.0 73.2 L67.2 69.6 L69.6 64.5 L70.6 58.4 L70.0 52.8 L67.7 47.2 L64.0 42.8 L60.0 40.7 L56.8 40.5 L53.6 42.3 L51.2 45.5 L48.4 51.2" stroke="#c3c3c3"/>
+<path d="M43.6 51.2 L40.8 45.5 L38.4 42.3 L35.2 40.5 L32.0 40.7" stroke="#cbcbcb"/>
+<path d="M18.2 120.0 L19.1 118.4 L19.4 116.8 L19.0 114.4 L18.0 112.0 L15.1 108.0 L4.8 95.8 L0.0 88.8" stroke="#9f9f9f"/>
+<path d="M3.5 120.0 L0.0 118.3" stroke="#909090"/>
+<path d="M142.0 0.0 L148.6 15.2 L153.1 30.4 L155.6 44.8 L156.3 60.0 L155.1 75.2 L151.9 90.4 L146.7 105.6 L140.0 120.0" stroke="#7a7a7a"/>
+<path d="M158.3 0.0 L160.0 3.0" stroke="#7a7a7a"/>
+<path d="M30.4 47.1 L28.0 48.8 L26.7 50.4 L24.7 55.2 L24.7 60.8 L26.7 65.6 L29.6 68.5 L31.2 69.1 L33.6 69.3 L37.6 67.7 L41.7 64.0" stroke="#c7c7c7"/>
+<path d="M50.3 64.0 L56.0 68.6 L58.4 69.3 L60.8 69.1 L63.2 67.9 L65.6 65.2 L67.1 61.6 L67.5 58.4 L67.1 54.4 L65.8 51.2 L64.0 48.8 L61.6 47.1 L59.2 46.6 L56.0 47.4 L50.3 52.0" stroke="#c6c6c6"/>
+<path d="M41.7 52.0 L36.0 47.4 L32.8 46.6 L30.4 47.1" stroke="#cbcbcb"/>
+<path d="M160.0 113.0 L155.8 120.0" stroke="#7a7a7a"/>
+<path d="M160.0 15.3 L156.0 9.8 L154.4 9.2 L154.0 11.2 L158.6 36.8 L160.0 52.1" stroke="#7a7a7a"/>
+<path d="M33.6 51.2 L30.4 52.5 L28.6 55.2 L28.2 59.2 L29.4 62.4 L31.2 64.1 L33.6 64.8 L36.8 64.4 L40.8 62.7" stroke="#cbcbcb"/>
+<path d="M51.2 62.7 L56.0 64.6 L58.4 64.8 L60.0 64.5 L62.6 62.4 L63.9 58.4 L63.1 54.4 L61.6 52.5 L60.0 51.5 L58.4 51.2 L56.0 51.4 L51.2 53.3" stroke="#cbcbcb"/>
+<path d="M40.8 53.3 L36.8 51.6 L33.6 51.2" stroke="#d1d1d1"/>
+<path d="M160.0 63.9 L158.6 79.2 L154.0 104.8 L154.4 106.8 L156.0 106.2 L160.0 100.7" stroke="#7a7a7a"/>
+<path d="M36.0 55.0 L33.7 56.8 L33.7 59.2 L35.4 60.8 L39.2 61.4" stroke="#d0d0d0"/>
+<path d="M52.8 61.4 L56.6 60.8 L57.8 60.0 L58.6 58.4 L58.3 56.8 L56.8 55.3 L52.8 54.6" stroke="#cfcfcf"/>
+<path d="M39.2 54.6 L36.0 55.0" stroke="#d2d2d2"/>
+</g>
+
+<!-- the transmitter: its box and mast, the dipole: two rods with balls on their ends -->
+<rect x="34" y="96" width="24" height="12" fill="#0c0c0c" stroke="#2c2c2c" stroke-width="0.5"/>
+<circle cx="40" cy="102" r="1.6" fill="#1a1a1a" stroke="#4a4a4a" stroke-width="0.4"/>
+<circle cx="52" cy="100" r="0.9" fill="#6a6a6a"/>
+<rect x="47.2" y="62" width="1.6" height="34" fill="#141414"/>
+<rect x="44.6" y="55.5" width="2.8" height="5" fill="#1c1c1c"/>
+<rect x="45.4" y="47" width="1.2" height="8.5" fill="#b8b8b8"/>
+<rect x="45.4" y="60.5" width="1.2" height="8.5" fill="#b8b8b8"/>
+<circle cx="46" cy="45.5" r="2.6" fill="url(#ball)"/>
+<circle cx="46" cy="70.5" r="2.6" fill="url(#ball)"/>
+</svg>

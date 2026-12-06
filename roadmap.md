@@ -75,7 +75,7 @@ semester comes after Exp. 1). Ideas in section 3, from 3.18.
 | 1 | 3.21 | Fadenstrahlrohr (e/m) und Elektronenstrahlröhre | Lorentzkraft | ★★★ | ★★★ | S–M | idea |
 | 2 | 3.23 | Lenzsche Regel: Thomsonscher Ring, Magnet im Rohr, Waltenhofen | Induktion | ★★★ | ★★★ | M | idea |
 | 3 | 3.18 | Feldlinienbilder: Grieß in Öl, Eisenfeilspäne | Elektro- und Magnetostatik | ★★★ | ★★★ | M | idea |
-| 4 | 3.25 | Hertzscher Dipol und Lecher-Leitung | Elektromagnetische Wellen | ★★★ | ★★★ | M | **planned** (`roadmap_plans/dipole_plan.md`, 2026-12-04) |
+| 4 | 3.25 | Hertzscher Dipol und Lecher-Leitung | Elektromagnetische Wellen | ★★★ | ★★★ | M | **written** (07; 2026-12-06, `design_notes.md` §17; set up and built in batch mode, not yet seen in a browser) |
 | 5 | 3.19 | Millikan-Versuch | Elementarladung | ★★★ | ★★★ | M | idea |
 | 6 | 3.20 | Bandgenerator (Van de Graaff), Spitzenwirkung, Funken | Elektrostatik | ★★★ | ★★ | M–L | idea |
 | 7 | 3.24 | Schwingkreis und Tesla-Transformator | Schwingkreis | ★★★ | ★★ | M–L | idea |
@@ -401,7 +401,10 @@ shoes (radial field) or flat poles; dark copper.
 - **Colour**: streamers are violet: Carlo's decision; grey-white with a violet edge as in 3.20.
 
 #### 3.25 Hertzscher Dipol und Lecher-Leitung — `dipole/`
-Plan: `roadmap_plans/dipole_plan.md` (2026-12-04; draft with questions for Carlo).
+Plan: `roadmap_plans/dipole_plan.md` (2026-12-04). **Written 2026-12-06** (`design_notes.md` §17): all the plan's
+recommendations (E white, B faint yellow; Hertzian dipole in Abstrahlung with a λ/2 switch; Zeitlupe in cycles per
+second; wave fronts; Lecher line as the fourth tab; no sound); in Stehende Welle the field strength as a glow instead of
+field lines (with the reflector the field has no stream function). On the start page as 07, the Galton-Brett now 08.
 - **Shot**: field lines detaching from a metal dipole rod as closed loops and running out into the dark in glowing
   rings; a small lamp on a receiving dipole lights up when it is parallel, dark when turned.
 - **Adds**: the field that can't be seen at all in the hall: the exact near and far field of an oscillating dipole

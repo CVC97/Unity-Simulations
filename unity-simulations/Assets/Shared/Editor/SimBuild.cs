@@ -7,10 +7,11 @@ using UnityEngine;
 // Web builds of the simulations, straight into the site (one folder per simulation, next to its page):
 //   Gyroscope → Build web version, Foucault → Build web version, Stirling → Build web version,
 //   Combustion → Build web version, Bucket → Build web version, Motor → Build web version,
-//   Galton → Build web version   (menu)
+//   Galton → Build web version, Dipole → Build web version   (menu)
 //   Unity -batchmode -nographics -projectPath unity-simulations -executeMethod SimBuild.BuildGyroscopeFromCommandLine -logFile build.log
 //   (SimBuild.BuildFoucaultFromCommandLine, SimBuild.BuildStirlingFromCommandLine, SimBuild.BuildCombustionFromCommandLine,
-//   SimBuild.BuildBucketFromCommandLine, SimBuild.BuildMotorFromCommandLine, SimBuild.BuildGaltonFromCommandLine likewise)
+//   SimBuild.BuildBucketFromCommandLine, SimBuild.BuildMotorFromCommandLine, SimBuild.BuildGaltonFromCommandLine,
+//   SimBuild.BuildDipoleFromCommandLine likewise)
 // Output ../<name>/sim/ (the folder name gives sim.loader.js, sim.data.unityweb, …, which the page loads). The
 // profile sets gzip with decompression fallback: GitHub Pages sends no Content-Encoding. Exits with 0 on success.
 public static class SimBuild {
@@ -28,6 +29,8 @@ public static class SimBuild {
     private const string MotorOutput = "../motor/sim";
     private const string GaltonProfile = "Assets/Settings/Build Profiles/Web - Galton - Release.asset";
     private const string GaltonOutput = "../galton/sim";
+    private const string DipoleProfile = "Assets/Settings/Build Profiles/Web - Dipole - Release.asset";
+    private const string DipoleOutput = "../dipole/sim";
 
 
     [MenuItem("Gyroscope/Build web version")]
@@ -77,6 +80,13 @@ public static class SimBuild {
 
     public static void BuildGaltonFromCommandLine() {
         EditorApplication.Exit(Build(GaltonProfile, GaltonOutput) ? 0 : 1);
+    }
+
+    [MenuItem("Dipole/Build web version")]
+    public static void BuildDipoleFromMenu() => Build(DipoleProfile, DipoleOutput);
+
+    public static void BuildDipoleFromCommandLine() {
+        EditorApplication.Exit(Build(DipoleProfile, DipoleOutput) ? 0 : 1);
     }
 
 
