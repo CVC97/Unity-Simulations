@@ -39,6 +39,12 @@ public class OrbitCamera : MonoBehaviour {
     private bool touchOrbit;                                                            // this one-finger gesture orbits
     private Vector2 lastTouch;                                                          // px
     private float lastSpread;                                                           // px between two fingers
+    private Camera cam;
+    // Pan mode (Carlo, 2026-12-06, the Galton-Brett's close views: a flat apparatus seen up close): a drag slides the
+    // view over the apparatus instead of orbiting about one point, so after zooming in every part can be reached. The
+    // target offset stays inside a box. Any SetView ends it; a SetPan right after SetView starts it for that view.
+    private bool panning;
+    private Vector3 panMin, panMax;
 
 
     private bool PointerOverUI() =>
@@ -51,6 +57,28 @@ public class OrbitCamera : MonoBehaviour {
         this.pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
         this.distance = Mathf.Clamp(distance, minDistance, maxDistance);
         targetOffset = offset;
+        panning = false;
+    }
+
+
+    // drags pan from now on (until the next SetView); min/max bound the target offset, per axis (world, m)
+    public void SetPan(Vector3 min, Vector3 max) {
+        panning = true;
+        panMin = Vector3.Min(min, max);
+        panMax = Vector3.Max(min, max);
+        targetOffset = Vector3.Max(panMin, Vector3.Min(panMax, targetOffset));
+    }
+
+    public bool Panning => panning;
+
+
+    // the content follows the pointer: a pixel is the width of one pixel at the target's distance
+    private void Pan(Vector2 deltaPixels) {
+        float fov = cam != null ? cam.fieldOfView : 30f;
+        float perPixel = 2f * currentDistance * Mathf.Tan(0.5f * fov * Mathf.Deg2Rad) / Mathf.Max(1, Screen.height);
+        Quaternion rot = Quaternion.Euler(pitch, yaw, 0f);
+        Vector3 offset = targetOffset - rot * new Vector3(deltaPixels.x, deltaPixels.y, 0f) * perPixel;
+        targetOffset = Vector3.Max(panMin, Vector3.Min(panMax, offset));
     }
 
 
@@ -65,6 +93,7 @@ public class OrbitCamera : MonoBehaviour {
         startPitch = pitch;
         startDistance = distance;
         startOffset = targetOffset;
+        cam = GetComponent<Camera>();
     }
 
 
@@ -94,8 +123,10 @@ public class OrbitCamera : MonoBehaviour {
             dragging = false;
         }
 
-        // rotate while dragging
-        if (dragging) {
+        // rotate while dragging (or slide the view in pan mode)
+        if (dragging && panning) {
+            Pan(mouse.delta.ReadValue());
+        } else if (dragging) {
             Vector2 delta = mouse.delta.ReadValue();                                    // Vector2, pixels moved since last frame
             yaw += delta.x * rotateSpeed;
             pitch += delta.y * rotateSpeed;                                             // moving the mouse up should look from higher up — check the sign!
@@ -141,6 +172,8 @@ public class OrbitCamera : MonoBehaviour {
         if (count == 1) {
             if (!sameGesture) {
                 touchOrbit = !PointerOverUI() && !(BlockOrbit != null && BlockOrbit());     // decided ONCE, as for the mouse
+            } else if (touchOrbit && panning) {
+                Pan(first - lastTouch);
             } else if (touchOrbit) {
                 Vector2 delta = first - lastTouch;
                 yaw += delta.x * rotateSpeed;

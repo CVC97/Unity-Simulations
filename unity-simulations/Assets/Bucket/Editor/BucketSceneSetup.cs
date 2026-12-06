@@ -134,9 +134,18 @@ public static class BucketSceneSetup {
                  black = shared["LectureBlack"];
         Material marker = AssetDatabase.LoadAssetAtPath<Material>(MarkerPath);
         Material glass = b.Transparent("BucketGlass", new Color(0.55f, 0.58f, 0.6f, 0.05f), 0.95f, true);
+        // no environment reflections, only the lights' highlights (the Galton-Brett's glass): the studio cubemap in the
+        // curved glass made it a milky grey shell that hid the ink, from above a white inner wall (Carlo, 2026-12-06)
+        glass.SetFloat("_EnvironmentReflections", 0f);
+        glass.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+        EditorUtility.SetDirty(glass);
         Material ink = Ink(b);
         // faint, and only the front halves (seen through the glass, the back halves doubled the rings into a cage)
         Material graduation = b.Unlit("BucketGraduation", new Color(0.11f, 0.11f, 0.115f), false);   // Carlo's screenshots, 2026-12-05: still a cage at 0.2
+        // the cut (Schnitt): the glass's cut edges a little lighter than the scale, the liquid's section a dark grey
+        // (black ink in section would vanish on the black stage)
+        Material cutEdge = b.Unlit("BucketCutEdge", new Color(0.2f, 0.2f, 0.205f), true);
+        Material section = b.Unlit("BucketSection", new Color(0.045f, 0.045f, 0.047f), true);
 
         Transform room = NoirBuild.NewRoot(scene, "Room").transform;
         b.CylinderY("Floor", room, 2 * FloorRadius, -0.001f, 0f, shared["LectureFloor"]);
@@ -170,11 +179,31 @@ public static class BucketSceneSetup {
             b.StoreMesh(NoirBuild.Tube(radius, outer, GlassBottom, GlassTop, 128, true), "GlassTube"), glass);
         b.CylinderY("GlassFloor", turntable, 2 * outer, GlassBottom, LiquidBottom, glass);
         NoirBuild.AddMesh(NoirBuild.Empty("Graduation", turntable, Vector3.zero),
-            b.StoreMesh(GraduationMesh(outer + 0.0002f, LiquidBottom, GlassTop - 0.006f), "Graduation"), graduation)
+            b.StoreMesh(GraduationMesh(outer + 0.0002f, LiquidBottom, GlassTop - 0.006f, 2 * Mathf.PI, true), "Graduation"), graduation)
             .GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
         NoirBuild.AddMesh(NoirBuild.Empty("RestMark", turntable, Vector3.zero),
             b.StoreMesh(NoirBuild.Tube(outer + 0.0003f, outer + 0.0006f, restLevel - 0.0007f, restLevel + 0.0007f, 128, true), "RestMark"), marker)
             .GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+
+        // ---- the cut glass (the helper Schnitt, BucketCut): the halves with z ≥ 0 of glass, floor, scale and rest mark,
+        // and the cut edges; BucketCut turns them to face the camera (they are axisymmetric) and hides the whole ones
+        Transform glassCut = NoirBuild.Empty("GlassCut", room, Vector3.zero);
+        NoirBuild.AddMesh(NoirBuild.Empty("Glass", glassCut, Vector3.zero),
+            b.StoreMesh(NoirBuild.Tube(radius, outer, GlassBottom, GlassTop, 64, true, Mathf.PI), "GlassTubeHalf"), glass)
+            .GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+        NoirBuild.AddMesh(NoirBuild.Empty("GlassFloor", glassCut, Vector3.zero),
+            b.StoreMesh(NoirBuild.Tube(0f, outer, GlassBottom, LiquidBottom, 64, true, Mathf.PI), "GlassFloorHalf"), glass)
+            .GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+        NoirBuild.AddMesh(NoirBuild.Empty("Graduation", glassCut, Vector3.zero),
+            b.StoreMesh(GraduationMesh(outer + 0.0002f, LiquidBottom, GlassTop - 0.006f, Mathf.PI, false), "GraduationHalf"), graduation)
+            .GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+        NoirBuild.AddMesh(NoirBuild.Empty("RestMark", glassCut, Vector3.zero),
+            b.StoreMesh(NoirBuild.Tube(outer + 0.0003f, outer + 0.0006f, restLevel - 0.0007f, restLevel + 0.0007f, 64, true, Mathf.PI), "RestMarkHalf"), marker)
+            .GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+        NoirBuild.AddMesh(NoirBuild.Empty("Edges", glassCut, Vector3.zero),
+            b.StoreMesh(CutEdgesMesh(radius, outer, GlassBottom, LiquidBottom, GlassTop), "GlassCutEdges"), cutEdge)
+            .GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+        glassCut.gameObject.SetActive(false);
 
         // ---- the motor, standing behind on the right, its pulley level with the turntable's, a flat belt round both
         Transform motor = NoirBuild.Empty("Motor", room, new Vector3(MotorAxis.x, 0f, MotorAxis.y));
@@ -212,9 +241,16 @@ public static class BucketSceneSetup {
         var surfaceRenderer = surface.gameObject.AddComponent<MeshRenderer>();
         surfaceRenderer.sharedMaterial = ink;
         surfaceRenderer.shadowCastingMode = ShadowCastingMode.Off;
-        Transform side = NoirBuild.AddMesh(NoirBuild.Empty("Side", surface, Vector3.zero),
-            b.StoreMesh(NoirBuild.Tube(radius - 0.0006f, radius - 0.0002f, 0f, 1f, 128, false), "LiquidSide"), ink);
+        Mesh sideWhole = b.StoreMesh(NoirBuild.Tube(radius - 0.0006f, radius - 0.0002f, 0f, 1f, 128, false), "LiquidSide");
+        Mesh sideHalf = b.StoreMesh(NoirBuild.Tube(radius - 0.0006f, radius - 0.0002f, 0f, 1f, 64, false, Mathf.PI), "LiquidSideHalf");
+        Transform side = NoirBuild.AddMesh(NoirBuild.Empty("Side", surface, Vector3.zero), sideWhole, ink);
         side.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+        // the section face of the cut (BucketSurface builds its mesh)
+        Transform sectionObject = NoirBuild.Empty("Section", surface, Vector3.zero);
+        var sectionFilter = sectionObject.gameObject.AddComponent<MeshFilter>();
+        var sectionRenderer = sectionObject.gameObject.AddComponent<MeshRenderer>();
+        sectionRenderer.sharedMaterial = section;
+        sectionRenderer.shadowCastingMode = ShadowCastingMode.Off;
         var liquid = surface.gameObject.AddComponent<BucketSurface>();
 
         // ---- the liquid mirror (switched by the controller): lamp, stand, arms, screen
@@ -226,7 +262,11 @@ public static class BucketSceneSetup {
             ("screen", screen), ("screenHolder", screenHolder));
         NoirBuild.SetFloats(controller, ("motorRatio", PulleyDiameter / MotorPulleyDiameter), ("liquidBottom", LiquidBottom),
             ("armHeight", ArmHeight), ("screenRadius", ScreenRadius), ("floatDraft", 0.002f), ("maxDegreesPerFrame", 24f));
-        NoirBuild.Set(liquid, ("controller", controller), ("side", side));
+        NoirBuild.Set(liquid, ("controller", controller), ("side", side), ("section", sectionFilter), ("sideWhole", sideWhole), ("sideHalf", sideHalf));
+        var cut = room.gameObject.AddComponent<BucketCut>();
+        NoirBuild.Set(cut, ("cutRoot", glassCut), ("surface", liquid));
+        NoirBuild.SetArray(cut, "whole", new Object[] { turntable.Find("Glass").gameObject, turntable.Find("GlassFloor").gameObject,
+            turntable.Find("Graduation").gameObject, turntable.Find("RestMark").gameObject });
 
         // ---- the tachometer and the motor's cable to it
         BuildControl(b, room, controller, shared);
@@ -475,7 +515,8 @@ public static class BucketSceneSetup {
         // × 1.5: the glints in the shear bloom a little (silvery), the even sheen stays below the threshold
         flowObject.GetComponent<ParticleSystemRenderer>().sharedMaterial = b.VertexAdditive("BucketFlake", new Color(1.5f, 1.5f, 1.5f), b.DotTexture("FlakeDot"));
         var flow = flowObject.gameObject.AddComponent<BucketFlow>();
-        NoirBuild.Set(flow, ("controller", controller));
+        BucketCut cut = room.GetComponent<BucketCut>();
+        NoirBuild.Set(flow, ("controller", controller), ("cut", cut));
         // first screenshots (headless, 2026-12-05): 1.1 mm flakes at 0.07 were single dim pixels, no front to see
         // close up (Carlo, 2026-12-05) 1.6 mm read as square confetti: finer and more of them, a sheen rather than dots
         var flowSettings = new SerializedObject(flow);
@@ -532,7 +573,7 @@ public static class BucketSceneSetup {
 
         var board = helpers.gameObject.AddComponent<BucketHelpers>();
         NoirBuild.Set(board, ("flow", flow), ("ideal", guides.gameObject), ("forces", forcesObject.gameObject), ("profile", velocity.gameObject),
-            ("mirror", mirror), ("labels", labels.gameObject));
+            ("mirror", mirror), ("labels", labels.gameObject), ("cut", cut));
 
         Selection.activeGameObject = helpers.gameObject;
         Debug.Log("Bucket helpers added.");
@@ -622,18 +663,22 @@ public static class BucketSceneSetup {
 
     // ---- meshes and helpers ----
 
-    // etched rings round the glass, one every centimetre from y0 (the liquid's bottom), broader every five; flat bands
-    // on the cylinder at radius r, normals outwards
-    private static Mesh GraduationMesh(float r, float y0, float yMax) {
+    // the scale etched on the glass (Carlo, 2026-12-06: the rings every centimetre all round made a cage, the glass
+    // read as a grey shell): a ring every five centimetres from y0 (the liquid's bottom), and with `scale` a strip of
+    // short centimetre ticks on one side (it turns with the glass); flat bands on the cylinder at radius r, normals
+    // outwards, between the angles 0 and `sweep` (the cut's half: π, without the strip: it would stand still)
+    private static Mesh GraduationMesh(float r, float y0, float yMax, float sweep, bool scale) {
         var v = new List<Vector3>();
         var n = new List<Vector3>();
         var tri = new List<int>();
-        const int segments = 128;
-        for (int k = 0; y0 + 0.01f * k <= yMax; k++) {
-            float y = y0 + 0.01f * k, half = k % 5 == 0 ? 0.0005f : 0.00025f;
+        void Band(float y, float half, float from, float to) {
+            from = Mathf.Max(from, 0f);
+            to = Mathf.Min(to, sweep);
+            if (to <= from) return;
+            int segments = Mathf.Max(2, Mathf.CeilToInt(128 * (to - from) / (2 * Mathf.PI)));
             int start = v.Count;
             for (int j = 0; j <= segments; j++) {
-                float a = 2 * Mathf.PI * j / segments;
+                float a = from + (to - from) * j / segments;
                 var d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
                 v.Add(d * r + Vector3.up * (y - half));
                 v.Add(d * r + Vector3.up * (y + half));
@@ -645,10 +690,41 @@ public static class BucketSceneSetup {
                 tri.AddRange(new[] { i, i + 1, i + 3, i, i + 3, i + 2 });
             }
         }
+        const float strip = 1.5f * Mathf.PI;                                    // the strip's azimuth: in front at the start
+        for (int k = 0; y0 + 0.01f * k <= yMax; k++) {
+            float y = y0 + 0.01f * k;
+            if (k % 5 == 0) Band(y, 0.0004f, 0f, 2 * Mathf.PI);
+            if (scale) {
+                float length = k % 5 == 0 ? 0.014f : 0.007f;                    // m along the glass
+                Band(y, k % 5 == 0 ? 0.0004f : 0.00025f, strip - length / (2 * r), strip + length / (2 * r));
+            }
+        }
         var mesh = new Mesh { name = "Graduation" };
         mesh.SetVertices(v);
         mesh.SetNormals(n);
         mesh.SetTriangles(tri, 0);
+        mesh.RecalculateBounds();
+        return mesh;
+    }
+
+    // the cut glass's edges (Schnitt): the wall's two strips and the floor's, in the cut plane z = 0 (just in front of
+    // it), facing the camera (−z)
+    private static Mesh CutEdgesMesh(float radius, float outer, float bottom, float floorTop, float top) {
+        var v = new List<Vector3>();
+        var tri = new List<int>();
+        void Rect(float x0, float x1, float y0, float y1) {
+            int i = v.Count;
+            const float z = -0.0003f;
+            v.AddRange(new[] { new Vector3(x0, y0, z), new Vector3(x0, y1, z), new Vector3(x1, y1, z), new Vector3(x1, y0, z) });
+            tri.AddRange(new[] { i, i + 1, i + 2, i, i + 2, i + 3 });
+        }
+        Rect(-outer, -radius, floorTop, top);
+        Rect(radius, outer, floorTop, top);
+        Rect(-outer, outer, bottom, floorTop);
+        var mesh = new Mesh { name = "GlassCutEdges" };
+        mesh.SetVertices(v);
+        mesh.SetTriangles(tri, 0);
+        mesh.RecalculateNormals();
         mesh.RecalculateBounds();
         return mesh;
     }

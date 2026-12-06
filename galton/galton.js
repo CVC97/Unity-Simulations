@@ -28,9 +28,20 @@ const HELPERS = {
 const ALL_OFF = Object.fromEntries(Object.keys(HELPERS).map((k) => [k, false]));
 
 
+// ---- the stage button: one close view per tab, of what matters there (Carlo, 2026-12-06: one button whose target
+// follows the tab, not a button per view) ----
+
+const DETAILS = {
+  pins: "Nägel heranholen",                     // the top rows: decisions, the red ball's path, Pascal's numbers
+  bins: "Fächer heranholen",                    // the pile against the curve, mean and σ underneath
+  rail: "Perlen heranholen",                    // the sample tab's rail with the means
+};
+
+
 // ---- scenarios ----
 // preset: the complete start state; tempo: the Tempo the tab starts with; controls: its sliders; helpers: the chips
-// that can show something there; show: which are on; text: what to look at, one thing to try.
+// that can show something there; show: which are on; detail: the stage button's close view; text: what to look at,
+// one thing to try.
 
 const SCENARIOS = [
   {
@@ -41,6 +52,7 @@ const SCENARIOS = [
     controls: ["balls", "rate"],
     helpers: ["curve", "path", "pascal", "stats", "errors", "counts"],
     show: { curve: true, path: true },
+    detail: "pins",
     text: `
       <h2>Zufall und Gesetz</h2>
       <p>Jede Kugel trifft in jeder Reihe auf einen Nagel und springt nach links oder nach rechts, beides gleich
@@ -61,6 +73,7 @@ const SCENARIOS = [
     controls: ["rows", "balls", "rate"],
     helpers: ["curve", "path", "pascal", "stats", "errors", "counts"],
     show: { pascal: true, curve: true },
+    detail: "pins",
     text: `
       <h2>Viele Wege führen in die Mitte</h2>
       <p>Die Zahl an jedem Nagel gibt an, auf wie vielen Wegen eine Kugel ihn erreichen kann: Sie ist die Summe der
@@ -80,6 +93,7 @@ const SCENARIOS = [
     controls: ["p", "balls", "rate"],
     helpers: ["curve", "path", "stats", "errors", "counts"],
     show: { curve: true, stats: true },
+    detail: "bins",
     text: `
       <h2>Wenn rechts wahrscheinlicher ist</h2>
       <p>Hier springt jede Kugel an jedem Nagel mit der Wahrscheinlichkeit <i>p</i> nach rechts – eine Einstellung des
@@ -99,6 +113,7 @@ const SCENARIOS = [
     helpers: ["curve", "path", "stats", "counts"],
     show: { curve: true, stats: true },
     sample: true,
+    detail: "rail",
     text: `
       <h2>Warum man mehrmals misst</h2>
       <p>Jetzt fallen nur 20 Kugeln, dann öffnet sich der Boden der Fächer. So wenige Kugeln treffen die Kurve schlecht,
@@ -118,6 +133,7 @@ const SCENARIOS = [
     controls: ["tilt", "rows", "balls", "rate"],
     helpers: ["curve", "path", "stats", "counts"],
     show: { curve: true },
+    detail: "bins",
     text: `
       <h2>Ein echtes Brett</h2>
       <p>Bisher war jeder Nagel ein Münzwurf. Hier stoßen die Kugeln wirklich: Sie prallen von den runden Nägeln ab,
@@ -233,12 +249,12 @@ const full = fullscreen(block, (on) => {
 });
 fullscreenButton.addEventListener("click", () => full.toggle());
 
-// the top rows of pins close up, and back (also by a double-click on the stage)
+// the tab's detail close up, and back (also by a double-click on the stage)
 function setCloseView(on, send = true) {
   closeView = on;
-  if (send) sim.send("SetView", on ? "close" : "start");
+  if (send) sim.send("SetView", on ? scenario.detail : "start");
   closeButton.setAttribute("aria-pressed", on);
-  const label = on ? "Zurück zum ganzen Brett" : "Nahansicht";
+  const label = on ? "Zurück zum ganzen Brett" : DETAILS[scenario.detail];
   closeButton.setAttribute("aria-label", label);
   closeButton.title = `${label} (Doppelklick)`;
 }

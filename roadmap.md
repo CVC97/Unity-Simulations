@@ -34,7 +34,7 @@ Sorted by suggested priority (visual weighted first). Numbers refer to section 3
 
 | Prio | # | Experiment | Lecture | Visual | Teaching | Effort | Status |
 |---|---|---|---|---|---|---|---|
-| 1 | 3.15b | Verbrennungsmotor (Otto / Diesel) | VL 24–25 | ★★★ | ★★★ | M–L | **written** (05; 2026-11-29, `design_notes.md` §13; not yet run in Unity) |
+| 1 | 3.15b | Verbrennungsmotor (Otto / Diesel) | VL 24–25 | ★★★ | ★★★ | M–L | **built** (05; 2026-11-29, `design_notes.md` §13; run and built by Carlo, live since `site-v1.0.5`) |
 | 2 | 3.16 | Newtons Eimer | VL 7–8, 14 | ★★★ | ★★ | M | **written** (02; 2026-12-05, `design_notes.md` §14; set up and built in batch mode, seen only in a headless browser) |
 | 3 | 3.10 | Torsionswellenmaschine | VL 20–21, Blatt 11 | ★★★ | ★★★ | S–M | idea |
 | 4 | 3.12 | Chladni-Platten | VL 21 | ★★★ | ★★ | M | idea |

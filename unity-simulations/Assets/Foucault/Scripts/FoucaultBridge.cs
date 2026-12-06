@@ -86,7 +86,7 @@ public class FoucaultBridge : MonoBehaviour {
         controller.Restart();                                                   // also if no value changed: a preset is a fresh start
 
         JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(preset.show), helpers.Show);    // copy into the switchboard's object
-        simTime.SetPaused(preset.paused);
+        simTime.SetUnityPaused(preset.paused);
     }
 
     // partial: {"trace":false} changes only the trace
@@ -101,7 +101,7 @@ public class FoucaultBridge : MonoBehaviour {
     public void SetLatitude(float deg) => controller.SetLatitudeDeg(deg);
     public void SetAmplitude(float metres) => controller.SetAmplitude(metres);
     public void SetTimeScale(float factor) => controller.SetTimeFactor(factor);
-    public void SetPaused(float on) => simTime.SetPaused(on > 0.5f);
+    public void SetPaused(float on) => simTime.SetUnityPaused(on > 0.5f);
     public void Restart() => controller.Restart();
 
 
@@ -111,7 +111,7 @@ public class FoucaultBridge : MonoBehaviour {
 
     void Start() {
         // the Zeitraffer is the controller's own; Unity's time scale stays 1 (0 while paused)
-        simTime.SetTimeScale(1f);
+        simTime.SetUnityTimeScale(1f);
         Post(JsonUtility.ToJson(new FoucaultReadyMessage()));
     }
 

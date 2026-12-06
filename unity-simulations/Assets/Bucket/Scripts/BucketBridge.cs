@@ -95,7 +95,7 @@ public class BucketBridge : MonoBehaviour {
         controller.Restart();                                                   // a preset is a fresh start
 
         JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(preset.show), helpers.Show);
-        simTime.SetPaused(preset.paused);
+        simTime.SetUnityPaused(preset.paused);
     }
 
     // partial: {"flow":false} changes only the flow
@@ -106,7 +106,7 @@ public class BucketBridge : MonoBehaviour {
     public void SetFrame(string name) => controller.SetFrame(name == "bucket" ? BucketController.Frame.Bucket : BucketController.Frame.Lab);
     public void SetScreenHeight(float cm) => controller.SetScreenHeight(cm / 100f);
     public void SetTimeScale(float factor) => controller.SetTimeFactor(factor);
-    public void SetPaused(float on) => simTime.SetPaused(on > 0.5f);
+    public void SetPaused(float on) => simTime.SetUnityPaused(on > 0.5f);
     public void SetView(string name) => views.Show(name);                       // "start" | "top"
     public void Restart() => controller.Restart();
 
@@ -116,7 +116,7 @@ public class BucketBridge : MonoBehaviour {
 
 
     void Start() {
-        simTime.SetTimeScale(1f);                                               // the Tempo is the controller's own
+        simTime.SetUnityTimeScale(1f);                                               // the Tempo is the controller's own
         Post(JsonUtility.ToJson(new BucketReadyMessage()));
     }
 

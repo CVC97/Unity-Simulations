@@ -110,7 +110,7 @@ public class StirlingBridge : MonoBehaviour {
         scope.Clear();
 
         JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(preset.show), helpers.Show);
-        simTime.SetPaused(preset.paused);
+        simTime.SetUnityPaused(preset.paused);
     }
 
     // partial: {"gas":false} changes only the gas
@@ -120,7 +120,7 @@ public class StirlingBridge : MonoBehaviour {
     public void SetLoad(float newtonMetres) => controller.SetLoad(newtonMetres);
     public void SetMotorRpm(float rpm) => controller.SetMotorRpm(rpm);
     public void SetTimeScale(float factor) => controller.SetTimeFactor(factor);
-    public void SetPaused(float on) => simTime.SetPaused(on > 0.5f);
+    public void SetPaused(float on) => simTime.SetUnityPaused(on > 0.5f);
     public void SetSound(float on) => sound.SetOn(on > 0.5f);
     public void SetView(string name) => views.Show(name);                       // "engine" | "scope"
     public void Restart() {
@@ -135,7 +135,7 @@ public class StirlingBridge : MonoBehaviour {
 
 
     void Start() {
-        simTime.SetTimeScale(1f);                                               // the Tempo is the controller's own
+        simTime.SetUnityTimeScale(1f);                                               // the Tempo is the controller's own
         Post(JsonUtility.ToJson(new StirlingReadyMessage()));
     }
 

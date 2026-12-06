@@ -121,7 +121,7 @@ public class MotorBridge : MonoBehaviour {
         controller.Restart();                                                   // a preset is a fresh start
 
         JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(preset.show), helpers.Show);
-        simTime.SetPaused(preset.paused);
+        simTime.SetUnityPaused(preset.paused);
         if (apparatusChanged || views.Current != "scope") views.Show(views.Current == "scope" ? "scope" : "start");
     }
 
@@ -141,7 +141,7 @@ public class MotorBridge : MonoBehaviour {
     public void SetDriveRpm(float rpm) => controller.SetDriveRpm(rpm);
     public void Push() => controller.Push();                                    // Anstoßen (the swing)
     public void SetTimeScale(float factor) => controller.SetTimeFactor(factor);
-    public void SetPaused(float on) => simTime.SetPaused(on > 0.5f);
+    public void SetPaused(float on) => simTime.SetUnityPaused(on > 0.5f);
     public void SetSound(float on) => sound.SetOn(on > 0.5f);
     public void SetView(string name) => views.Show(name);                       // "start" | "scope"
     public void Restart() => controller.Restart();
@@ -176,7 +176,7 @@ public class MotorBridge : MonoBehaviour {
 
 
     void Start() {
-        simTime.SetTimeScale(1f);                                               // the Tempo is the controller's own
+        simTime.SetUnityTimeScale(1f);                                               // the Tempo is the controller's own
         Post(JsonUtility.ToJson(new MotorReadyMessage()));
     }
 

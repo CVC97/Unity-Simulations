@@ -136,8 +136,9 @@ public class NoirBuild {
 
     // ---- meshes ----
 
-    // a tube along y: outer wall (normals out), inner wall (normals in), and flat annular ends if `ends`
-    public static Mesh Tube(float rInner, float rOuter, float y0, float y1, int segments, bool ends) {
+    // a tube along y: outer wall (normals out), inner wall (normals in), and flat annular ends if `ends`; `sweep` < 2π
+    // gives a part of it, from the +x axis towards +z (the open sides are not closed)
+    public static Mesh Tube(float rInner, float rOuter, float y0, float y1, int segments, bool ends, float sweep = 2 * Mathf.PI) {
         var v = new List<Vector3>();
         var n = new List<Vector3>();
         var uv = new List<Vector2>();
@@ -145,7 +146,7 @@ public class NoirBuild {
         void Wall(float r, bool outward) {
             int start = v.Count;
             for (int i = 0; i <= segments; i++) {
-                float a = 2 * Mathf.PI * i / segments;
+                float a = sweep * i / segments;
                 var radial = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
                 v.Add(radial * r + Vector3.up * y0);
                 v.Add(radial * r + Vector3.up * y1);
@@ -163,7 +164,7 @@ public class NoirBuild {
         void End(float y, bool up) {
             int start = v.Count;
             for (int i = 0; i <= segments; i++) {
-                float a = 2 * Mathf.PI * i / segments;
+                float a = sweep * i / segments;
                 var radial = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
                 v.Add(radial * rInner + Vector3.up * y);
                 v.Add(radial * rOuter + Vector3.up * y);

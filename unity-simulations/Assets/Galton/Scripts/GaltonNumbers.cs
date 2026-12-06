@@ -56,7 +56,7 @@ public class GaltonNumbers : MonoBehaviour {
             if (countHolders[k].gameObject.activeSelf != on) countHolders[k].gameObject.SetActive(on);
             if (!on) continue;
             int c = m.Tally.Counts[k];
-            float y = (float)GaltonGeometry.PileTop(c) + 0.0055f;
+            float y = (float)GaltonGeometry.PileTop(c) + 0.0085f;                // clear of the top balls' glints
             countHolders[k].localPosition = new Vector3((float)board.BinCentre(k), y, z);
             if (shownCounts[k] != c) {
                 shownCounts[k] = c;

@@ -127,7 +127,8 @@ const SCENARIOS = [
       <h2>Eine Maschine, zwei Richtungen</h2>
       <p>Der Motor läuft am Netzgerät, ohne Last mit etwa 600 U/min. Legt man den Riemen auf und treibt ihn schneller an,
       als er von selbst liefe, wird die Gegenspannung größer als die angelegte Spannung. Der Strom kehrt sich um: Die
-      Maschine arbeitet als Generator und schickt Energie zurück ins Netzgerät.</p>
+      Maschine arbeitet als Generator und schickt Energie zurück ins Netzgerät. Die Kräfte auf die Spule zeigen es
+      auch: Im Leerlauf sind sie zu klein, um sie zu zeichnen; als Generator bremst das Drehmoment die Drehung.</p>
       <p>Motor und Generator sind dieselbe Maschine. Ob sie elektrische Energie in Bewegung umsetzt oder Bewegung in
       elektrische Energie, entscheidet nur, ob sie langsamer oder schneller läuft als im Leerlauf. Elektroautos und
       Straßenbahnen bremsen so und laden dabei ihre Batterie oder speisen ins Netz zurück.</p>

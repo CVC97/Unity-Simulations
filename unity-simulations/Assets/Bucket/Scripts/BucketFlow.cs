@@ -12,10 +12,12 @@ using UnityEngine;
 //    with the liquid (ω and the interior's radial flow u at the surface), so it winds into a spiral where the liquid
 //    lags. Floating, it follows u: during the spin-up it drifts inwards.
 // Angles advance with the controller's shown time (slowed with the parts when the frames can't keep up). The particles
-// are set every frame in the Room's space (this object sits at the Room's origin).
+// are set every frame in the Room's space (this object sits at the Room's origin). With the cut ("Schnitt", BucketCut)
+// those on the removed half, towards the camera, are not drawn.
 [RequireComponent(typeof(ParticleSystem))]
 public class BucketFlow : MonoBehaviour {
     [SerializeField] private BucketController controller;
+    [SerializeField] private BucketCut cut;
     [SerializeField] private int flakes = 4000;
     [SerializeField] private int dyeDrops = 160;
     [SerializeField] private float flakeSize = 0.0011f;
@@ -67,6 +69,8 @@ public class BucketFlow : MonoBehaviour {
         if (m == null) return;
         if (controller.DyeGeneration != dyeGeneration) LayDye(m);
         float dt = controller.DisplayDeltaTime, bottom = controller.LiquidBottom;
+        bool cutting = cut != null && cut.On;
+        Vector3 towards = cutting ? transform.InverseTransformDirection(cut.Towards) : Vector3.zero;   // in the Room's space
 
         for (int i = 0; i < flakes; i++) {
             float r = flakeR[i];
@@ -77,6 +81,7 @@ public class BucketFlow : MonoBehaviour {
             float b = baseBrightness * flakeBase[i] + glintBrightness * glint;
             particles[i].position = new Vector3(r * Mathf.Cos(flakeAngle[i]), bottom + (float)m.HeightAt(r) + lift, r * Mathf.Sin(flakeAngle[i]));
             particles[i].startColor = Grey(b);
+            particles[i].startSize = cutting && Removed(particles[i].position, towards) ? 0f : flakeSize;
         }
         float radius = (float)m.Radius - 0.001f;
         for (int k = 0; k < dyeDrops; k++) {
@@ -87,6 +92,7 @@ public class BucketFlow : MonoBehaviour {
             int i = flakes + k;
             particles[i].position = new Vector3(r * Mathf.Cos(dyeAngle[k]), bottom + (float)m.HeightAt(r) + 1.5f * lift, r * Mathf.Sin(dyeAngle[k]));
             particles[i].startColor = Grey(dyeBrightness);
+            particles[i].startSize = cutting && Removed(particles[i].position, towards) ? 0f : dyeSize;
         }
         system.SetParticles(particles, particles.Length);
     }
@@ -104,6 +110,8 @@ public class BucketFlow : MonoBehaviour {
             dyeAngle[k] = angle;
         }
     }
+
+    private static bool Removed(Vector3 p, Vector3 towards) => p.x * towards.x + p.z * towards.z > 0f;
 
     private static float Tanh(float x) {
         float e = Mathf.Exp(-2f * x);

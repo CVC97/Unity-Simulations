@@ -94,7 +94,7 @@ public class GaltonBridge : MonoBehaviour {
                              preset.model == "collisions" ? GaltonModelKind.Collisions : GaltonModelKind.Bernoulli, preset.tilt, preset.gate);
         controller.SetTimeFactor(preset.timeScale);
         JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(preset.show), helpers.Show);
-        simTime.SetPaused(preset.paused);
+        simTime.SetUnityPaused(preset.paused);
         views.Show("start");
     }
 
@@ -110,9 +110,9 @@ public class GaltonBridge : MonoBehaviour {
     public void SetGate(float open) => controller.SetGate(open > 0.5f);         // Loslassen (1) / Anhalten (0)
     public void DropOne() => controller.DropOne();                              // Eine Kugel / Eine Stichprobe
     public void SetTimeScale(float factor) => controller.SetTimeFactor(factor);
-    public void SetPaused(float on) => simTime.SetPaused(on > 0.5f);
+    public void SetPaused(float on) => simTime.SetUnityPaused(on > 0.5f);
     public void SetSound(float on) => sound.SetOn(on > 0.5f);
-    public void SetView(string name) => views.Show(name);                       // "start" | "close"
+    public void SetView(string name) => views.Show(name);                       // "start" | "pins" | "bins" | "rail"
     public void Restart() => controller.Restart();                              // Neustart: the board turns over
 
     // a test hook for screenshots (any camera pose); the page doesn't use it
@@ -130,7 +130,7 @@ public class GaltonBridge : MonoBehaviour {
 
 
     void Start() {
-        simTime.SetTimeScale(1f);                                               // the Tempo is the controller's own
+        simTime.SetUnityTimeScale(1f);                                               // the Tempo is the controller's own
         Post(JsonUtility.ToJson(new GaltonReadyMessage()));
     }
 

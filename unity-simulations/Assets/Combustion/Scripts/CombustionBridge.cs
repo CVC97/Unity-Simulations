@@ -127,7 +127,7 @@ public class CombustionBridge : MonoBehaviour {
         scope.Clear();
 
         JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(preset.show), helpers.Show);
-        simTime.SetPaused(preset.paused);
+        simTime.SetUnityPaused(preset.paused);
         exhaustShown = float.NaN;
     }
 
@@ -148,7 +148,7 @@ public class CombustionBridge : MonoBehaviour {
     public void SetBenchRpm(float rpm) => controller.SetBenchRpm(rpm);
     public void SetScale(string name) => scope.LogScale = name == "log";       // "linear" | "log"
     public void SetTimeScale(float factor) => controller.SetTimeFactor(factor);
-    public void SetPaused(float on) => simTime.SetPaused(on > 0.5f);
+    public void SetPaused(float on) => simTime.SetUnityPaused(on > 0.5f);
     public void SetSound(float on) => sound.SetOn(on > 0.5f);
     public void SetView(string name) => views.Show(name);                       // "engine" | "scope"
     public void SetFiring(float on) => controller.SetFiring(on > 0.5f);
@@ -167,7 +167,7 @@ public class CombustionBridge : MonoBehaviour {
 
 
     void Awake() {
-        simTime.SetTimeScale(1f);                                               // the Tempo is the controller's own
+        simTime.SetUnityTimeScale(1f);                                               // the Tempo is the controller's own
     }
 
     void OnEnable() => Post(JsonUtility.ToJson(new CombustionReadyMessage()));

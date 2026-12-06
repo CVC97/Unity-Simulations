@@ -90,8 +90,8 @@ public class GyroscopeBridge : MonoBehaviour {
         controller.Restart();                                                   // also if no value changed: a preset is a fresh start
 
         JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(preset.show), helpers.Show);    // copy into the switchboard's object
-        simTime.SetTimeScale(preset.timeScale);
-        simTime.SetPaused(preset.paused);
+        simTime.SetUnityTimeScale(preset.timeScale);
+        simTime.SetUnityPaused(preset.paused);
     }
 
     // partial: {"trail":false} changes only the trail
@@ -107,8 +107,8 @@ public class GyroscopeBridge : MonoBehaviour {
     public void SetAddOnMassGrams(float value) => controller.SetAddOnMassGrams(value);
     public void SetTheta0Deg(float value) => controller.SetTheta0Deg(value);
     public void SetFriction(float factor) => controller.SetFriction(factor);
-    public void SetTimeScale(float value) => simTime.SetTimeScale(value);
-    public void SetPaused(float on) => simTime.SetPaused(on > 0.5f);
+    public void SetTimeScale(float value) => simTime.SetUnityTimeScale(value);
+    public void SetPaused(float on) => simTime.SetUnityPaused(on > 0.5f);
     public void SetPushThetaDot(float value) => controller.SetPush(value, controller.PushPhiDot);
     public void SetPushPhiDot(float value) => controller.SetPush(controller.PushThetaDot, value);
     public void Restart() => controller.Restart();

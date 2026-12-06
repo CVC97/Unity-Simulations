@@ -239,7 +239,7 @@ Same mechanics, `BucketBridge` (with `SimulationTime`, `BucketViews` on `WebBrid
 | Command | Value | Effect |
 |---|---|---|
 | `ApplyPreset` | JSON, complete state `{rpm, running, settled, frame: "lab" \| "bucket", mirror, screenCm, timeScale, paused, show}` (missing keys → defaults of `BucketPreset`) | restart; `settled`: the liquid already turning rigidly at `rpm` (with `running`), else at rest |
-| `SetHelpers` | JSON, partial `{flow, ideal, forces, profile, rays, labels}` | live |
+| `SetHelpers` | JSON, partial `{flow, ideal, cut, forces, profile, rays, labels}` | live |
 | `SetRpm` | number, U/min (0–180) | the motor's set point; the turntable ramps there (3 rad/s²) |
 | `SetRunning` | 0–1 | Anlaufen (the motor drives) / Anhalten (it brakes to a stop) |
 | `SetFrame` | `"lab"` / `"bucket"` | the room turns about the standing bucket, or stands; back to the lab freezes the room where it is |
@@ -314,7 +314,7 @@ own, see section 16):
 | `DropOne` | — | Eine Kugel (red with "Ein Weg"); in the sample tab: eine Stichprobe |
 | `SetTimeScale` | number, the Tempo (0.05 … 10) | live; *not* Unity's time scale |
 | `SetPaused`, `SetSound` | 0–1 | |
-| `SetView` | `"start"` / `"close"` | the camera glides to the top rows of pins and back |
+| `SetView` | `"start"` / `"pins"` (also `"close"`) / `"bins"` / `"rail"` | the camera glides to the tab's detail and back |
 | `SetCamera` | JSON `{yaw, pitch, distance, x, y, z}` | a test hook for screenshots (any pose); the page doesn't use it |
 | `Restart` | — | Neustart: the board turns over, the balls run back into the hopper |
 
@@ -429,6 +429,9 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
   steps refuse to run in Play mode.
 - Renamed C# classes keep their scene references only if the `.cs.meta` (GUID) stays and the file name matches the
   class; renamed serialized fields need `[FormerlySerializedAs]` (the controller's `rig` was `lectureRig`).
+- **`SendMessage` reaches every component of the WebBridge object**, private methods included: no component there
+  (views, sound, `SimulationTime`) may have a method named like a bridge command, or the page's command runs it too.
+  This squared the Tempo on five pages until 2026-12-06 (section 10).
 - Batch mode needs the editor closed for that project (lock file).
 - The TMP font assets get re-serialized by TextMeshPro now and then; don't commit those changes by accident.
 - **Static TextMeshPro objects: position a plain parent, not the text.** A setup script that set `localPosition` on a
@@ -485,7 +488,7 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
   everything*, play (WebBridge → ⋮ on `CombustionBridge` → *Apply test preset*: petrol, idling, Viertakt, 0.02×, the
   charge), run the tests, then *Combustion → Build web version* and look at the page. **Before the next `site-v*` tag**
   the build must be committed: the workflow refuses a simulation folder without `sim/Build/sim.loader.js`, and the
-  start page already lists row 04. Everything visual is a first guess, expect rounds as with the Stirling. To look at
+  start page already lists row 04 (done: built after round 1, live since `site-v1.0.5`). Everything visual is a first guess, expect rounds as with the Stirling. To look at
   first: the flame (`CombustionFlame`: front alpha 0.22, the material × 3; the soot 0.16; the light 0.05 petrol /
   0.35 diesel), whether the blue front reads at all through the glass, the spray, the valve train's proportions and
   the gear mesh (`NoirBuild.Prism`, never rendered yet: check the faces' winding), the motes (0.1), the key light
@@ -504,7 +507,7 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
   and with `dotnet` (12). Seen only in a headless Firefox (software WebGL, a low frame rate, so "Bild verlangsamt"
   shows early there): screenshots of every tab, the view from above, the HUD and the state messages. Not yet seen in
   the editor, on a phone or by Carlo. **Before the next `site-v*` tag** commit the build (`bucket/sim/`): the start
-  page already lists row 02. Fixed on the way: the dashed lines (`BucketLines.Polyline`) could loop forever on a
+  page already lists row 02 (done, 5ba1c91). Fixed on the way: the dashed lines (`BucketLines.Polyline`) could loop forever on a
   rounding remainder and froze the page in the Parabel tab. Everything visual is a first guess; to look at first: the
   key light's highlight on the curved ink (a bloom blob in Parabel and from above), the glass from above (its inner
   wall milky at grazing angles, `BucketGlass` is the Stirling's), the flakes (1.6 mm, base 0.12, glint 1, material
@@ -514,23 +517,40 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
   blob over the forces (smoothness 0.95 → 0.85); the turntable's top and the motor's pulley and cap glowed white in the
   spot (black now, the pulley's key dark steel); the flakes read as square confetti close up (7000 of 1.1 mm at base
   0.1 instead of 4000 of 1.6 mm at 0.12); the rings still a cage (0.2 → 0.11). Needs *Bucket → Set up everything* and
-  *Bucket → Build web version* again (the editor was open, so not run in batch mode), then new screenshots.
+  *Bucket → Build web version* again (the editor was open, so not run in batch mode), then new screenshots. (The setup and the build were rerun after these changes, 2026-12-05; Carlo's look at them is
+  open.)
+  **Round 2, Carlo's look** (2026-12-06, two screenshots of Parabel at 165 U/min): not the most appealing page. The
+  liquid looks flat and the paraboloid is hidden inside the glass: from the side only the rim line shows, a real
+  limit of the experiment. Also the simulation's: the glass reads as a milky grey shell (it keeps its environment
+  reflections, which the Galton-Brett's glass had to lose for the same veil) and the centimetre rings make a cage; from
+  above the inner wall is white. Carlo chose (2026-12-06) **clear glass** (no environment reflections, a ring every
+  5 cm and a strip of centimetre ticks) and **the cut** (the chip Schnitt, section 14); written, compiled outside
+  Unity, set up and built in batch mode 2026-12-06 (tests pass), not yet seen: screenshots next. To look at first: the section's grey (0.045) and the cut edges (0.2), whether the
+  clear glass still reads as glass (only highlights now), the scale strip, the flakes at the cut.
 - **Elektromotor und Generator** (section 15): written 2026-12-05 from `roadmap_plans/motor_plan.md`. Set up (*Motor →
   Set up everything*) and built (*Motor → Build web version*) in batch mode with the editor closed; the tests pass in
   Unity and with `dotnet` (24). Seen only in a headless Firefox (software WebGL, a low frame rate): screenshots of every
   tab, the scope view, the helpers and the HUDs. Not yet seen in the editor, on a phone or by Carlo; the sound not
-  heard. **Before the next `site-v*` tag** commit the build (`motor/sim/`): the start page already lists row 06.
+  heard. **Before the next `site-v*` tag** commit the build (`motor/sim/`): the start page already lists row 06 (done, 5ba1c91).
   Everything visual is a first guess; to look at first: the copper (`MotorCopper`: 140/85/60, metallic 0.8, smoothness
   0.45; too orange or too brown are the failure modes), the red north leg against the grey south one in the spot, the
   sparks (count 2–9, 0.7–1.4 mm, `MotorSpark` × 1.6; a white blob in close views was the first failure), the current
   dots (spacing 7 mm, 2.6 mm, × 1.6), the field lines' brightness, the force arrows' scale (1.5 cm per N on the coil,
   0.15 m per N m for the torque, 1.2 m per N on the rod), the meters' readability in the start view (0.68 m, yaw 14°,
   pitch 17°), the swing's view (yaw 40°, into the magnet's opening), the cables' routes.
+  **First look** (Carlo, 2026-12-06): good at first glance, to be checked more rigorously later. The sound is a dull,
+  constant rustle, "like a motor"; not bad, could be better (ideas: the commutator's click twice a turn, the brushes'
+  hiss, a hum at the turn's harmonics, the spark's crackle by its energy).
+  Kräfte in Motor und Generator (Carlo's screenshot, 2026-12-06, not liked): at the idle current (≈ 0.1 A) the arrows
+  were ≈ 3 mm, shorter than their heads, so only red dots with labels floating 3.5 cm away. Now `MotorForces` draws an
+  arrow only from 13 mm on and hides it below 9 mm (its label with it); the tab's text says so. Built 2026-12-06; to look
+  at.
 - **Galton-Brett** (section 16): written 2026-12-05 from `roadmap_plans/galton_plan.md`. Set up (*Galton → Set up
   everything*) and built (*Galton → Build web version*) in batch mode with the editor closed; the tests pass in Unity
   and with `dotnet` (13). Seen only in a headless Firefox (software WebGL, ≈ 0.9 × real time at 1×): every tab, the close
   view, the turn-over, the helpers. Not yet seen in the editor, on a phone or by Carlo; the sound not heard. **Before the
-  next `site-v*` tag** commit the build (`galton/sim/`): the start page already lists row 07. Fixed on the way: the
+  next `site-v*` tag** commit the build (`galton/sim/`): the start page already lists row 07 (done, 5ba1c91; the rebuild with the three
+  close views of 2026-12-06 is built, not committed yet). Fixed on the way: the
   spot's mirror image in the glass bloomed in the picture's top left and the cubemap in the glass veiled the board in
   grey (now a raking spot from the left, the glass without environment reflections); steel dividers, funnel and gate
   read as white lines and a star at the neck (dark steel now). To look at first: the glints of the pour (balls
@@ -538,16 +558,25 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
   balls (`GaltonBallDeep`, 3 layers under the top), the frame rate on a phone with 3000 instanced balls, the curve's
   brightness (`GaltonGuide` × 1.3), the size of the numbers on the glass, the beads (2.6 mm) in the start view of the
   sample tab, the turn-over's timing (0.8 s + 1.1 s + 0.8 s).
-- **The Tempo of the other simulations is squared** (found 2026-12-05 while checking the Galton-Brett): the page's
+  **Round 1** (Carlo's screenshots of the page, 2026-12-06): the sound is great. The counts (Zählung) were unreadable
+  over the piles (now 0.05 instead of 0.032, a black halo, `GaltonCountText.mat`, 8.5 mm above the pile); in the close
+  views a drag orbited about the view's centre, so zoomed in on the bins it turned the board away instead of moving
+  along it: the close views now **pan** (`OrbitCamera.SetPan`, in Shared: a drag slides the view within the detail's
+  area, zoom as before; any `SetView` ends it, so the start view and every other simulation orbit as before). Set up
+  and built 2026-12-06; to look at.
+- **The Tempo of the other simulations was squared** (found 2026-12-05 while checking the Galton-Brett): the page's
   `SendMessage("WebBridge", "SetTimeScale", v)` calls the method on *every* component of WebBridge, so besides the
   bridge (the controller's own Tempo) `SimulationTime.SetTimeScale` also sets Unity's time scale to v. Tempo 5 on
   Newtons Eimer ran at 25 ×, 0.1 on the Stirling at 0.01 ×; the Foucault's Zeitraffer 2000 sets `Time.timeScale` to
   2000 (Unity takes at most 100). `SetPaused` also reaches `SimulationTime.SetPaused(bool)` with a float (an error in
   the log, no effect). Affected: Foucault, Stirling, Verbrennungsmotor, Eimer, Motor (the Kreisel's bridge forwards to
-  `SimulationTime` on purpose). The Galton-Brett avoids it with `SimulationTime` on its own object. The fix for the
-  others, either way followed by a rebuild of each: move `SimulationTime` off WebBridge in each setup's step 3 (as the
-  Galton's), or rename `SimulationTime.SetTimeScale`. Tempi and settle times tuned under the bug (the Stirling's
-  thermal tabs at 10 ×, which ran at 100 ×) may need new values then. Not changed yet: Carlo decides.
+  `SimulationTime` on purpose). The Galton-Brett avoids it with `SimulationTime` on its own object. **Fixed in the scripts 2026-12-06** by
+  renaming: `SimulationTime.SetUnityTimeScale` / `SetUnityPaused` (no bridge command has these names), the bridges'
+  calls with them; no scene change, no setup step to rerun. Rebuilt 2026-12-06 (all seven, cb2b8e4); the Kreisel and the
+  Galton-Brett behave as before. The scope was smaller than feared: a tab's preset carries its Tempo to the controller only, so every
+  tab *started* at its own Tempo; the squaring began when the Tempo slider was moved, and Unity's time scale then stayed
+  at the slider's value through later tab changes until a reload (Stirling: slider to 10, then Vier Takte at 0.1 ran
+  at 1 ×). So the tabs' tempi and settle times were not tuned under the bug and keep their values.
 
 ## 11 The Foucault-Pendel: apparatus, physics, display (2026-11-24)
 
@@ -739,6 +768,8 @@ screen's arm at 0.56 m, the frosted screen Ø 24 mm on a rod whose length the co
 | **The flow (Carlo's choice: rheoscopic)** (`BucketFlow`): 4000 flakes at the surface turning with ω(r), each glinting with its own tumbling phase at twice the shear rate, the glint growing as tanh(shear / 0.3 s⁻¹); a dye line of 160 drops laid towards the camera at each Anlaufen / Anhalten, carried with ω and the interior's u | The spin-up front, where the liquid shears, becomes a bright ring moving in from the wall; rigid rotation an even, still sheen. The dye winds into a spiral. |
 | **The ink**: URP Lit, black (0.01), smoothness 0.95; the side wall a tube scaled to the rim's height | The shot is the surface: the spot and the studio cubemap mirror in it and open up as it curves. |
 | No snow | The flakes are this scene's particles; snow over the black liquid read as a second flow. |
+| **Clear glass** (Carlo, 2026-12-06): `BucketGlass` without environment reflections (the Galton-Brett's glass); the scale a ring every 5 cm plus a strip of centimetre ticks on one side, turning with the glass | The studio cubemap in the curved glass made a milky grey shell that hid the ink (from above a white inner wall), and the rings every centimetre all round made a cage. |
+| **The cut ("Schnitt", a helper chip; Carlo, 2026-12-06)** (`BucketCut` on the Room): the half of glass and liquid towards the camera cut away along the plane through the axis that faces the camera, the plane the guides, arrows and forces are drawn in; the halves of glass, floor, scale and rest mark (axisymmetric: they face the camera instead of turning) and their cut edges (light grey), half the surface and its side wall, a section face from the bottom to the profile (`BucketSurface.SetCut`; unlit dark grey 0.045: black ink in section vanished on black); the flakes and the dye on the removed half not drawn; the float whole | From the side the paraboloid hides inside the glass, only the rim line shows: a limit of the real experiment, which the textbook's cut-away drawing gets round. On in Parabel, Mitrotierend and Anlaufen; with the ideal parabola on, the dashed curve lies on the section's edge. |
 
 Physics notes (tests in `Assets/Bucket/Tests/EditMode`, 12, also with `dotnet test` as in section 11):
 - 90 rpm from rest: the front reaches the float after ≈ 100 s, all turns rigidly after ≈ 230 s; the centre sinks
@@ -762,7 +793,8 @@ screen's height (mirror), Bezugssystem [Labor | Eimer]; *Anzeige*: chips Strömu
 Geschwindigkeit, Strahlen (mirror); toolbar pause, Neustart, Anlaufen / Anhalten (red primary, kept in step with the
 state), Tempo 0.25 … 20; the stage button "Von oben" (also a double-click); HUD Eimer (with "Bild verlangsamt"), Wasser
 Mitte, Wasser Rand, Höhe Rand – Mitte (with the paraboloid's), Zeit (with the stage); in the mirror tab Eimer, Wasser
-Mitte, Brennweite (with the focus's height), Schirm, Lichtfleck (Ø and share of the light).
+Mitte, Brennweite (with the focus's height), Schirm, Lichtfleck (Ø and share of the light). Since 2026-12-06 the chip
+Schnitt in every tab (on in Parabel, Mitrotierend, Anlaufen).
 
 
 ## 15 Elektromotor und Generator: apparatus, physics, display (2026-12-05)
@@ -867,7 +899,7 @@ board empty (`GaltonBoardView` rebuilds them for every run).
 | **Steel, not chrome** (`GaltonBall`: 200/202/207, metallic 0.85, smoothness 0.62) | The plan's main risk: thousands of chrome glints bloom into a white mush. |
 | **Light: one spot raking from the upper left, ≈ 12° to the board's plane** (2.3 m, 44°/22°, intensity 22), ambient 0.05, the rim light 1.2; the glass without environment reflections (only the light's highlights); frame cast iron, pins, dividers, funnel and gate dark steel | First from the front left: its mirror image in the glass bloomed in the picture's top left, the studio cubemap in the glass veiled the black panel in grey, the steel dividers and the funnel's neck read as white lines and a star. Raking, the balls catch highlights on their flanks and the mirror image falls far outside the picture. |
 | **Helpers on the glass** (`GaltonGuides`, `GaltonPathView`, `GaltonNumbers`; `GaltonLines` lays ribbons flat in the board's plane, `Noir/Line` additive): Verteilung (the binomial as a tick in each bin at the height its count will reach for all the hopper's balls, the normal approximation dashed; over the beads the means' curve), Streuung (± √(N p_k q_k) bars), Mittelwert und σ (red: measured mean ± σ under the bins; grey: n p ± √(n p q); on the rail the means'), Ein Weg (a red ball now and then, or the one dropped by "Eine Kugel": its trace, the pins it touched as rings, its decisions written beside the field's top as it makes them, then k), Wege (C(r, j) above the pins of rows 0–12, the last three fading), Zählung (the count above each pile) | The plan's §4.3–4.5. Children of the board, so they turn with it; hidden during a turn-over. With collisions the curve is the binomial for p = ½, to compare, and the red ball's path has no decisions to write. |
-| **The Tempo is the controller's own** (0.05 … 10), every frame `Time.deltaTime × factor` (at most 0.25 s simulated per frame, "lagging" beyond); **`SimulationTime` on an object of its own** | SendMessage calls a method on every component of its object: on WebBridge, `SimulationTime.SetTimeScale` also set Unity's time scale to the page's Tempo, which came out squared (0.1 ran at 0.01). The other simulations have this bug (section 10). |
+| **The Tempo is the controller's own** (0.05 … 10), every frame `Time.deltaTime × factor` (at most 0.25 s simulated per frame, "lagging" beyond); **`SimulationTime` on an object of its own** | SendMessage calls a method on every component of its object: on WebBridge, `SimulationTime.SetTimeScale` also set Unity's time scale to the page's Tempo, which came out squared (0.1 ran at 0.01). The other simulations had this bug; since 2026-12-06 `SimulationTime`'s methods have names no command uses (section 10), so the own object is no longer needed but harmless. |
 | **Sound** (`GaltonSound`, off by default): a click per pin contact (three tunings, at most 3 per frame), a duller tock per landing, a softer one per bead, and a looped rain of clicks that takes over above ≈ 60 contacts per second | The plan's §4.8; clips synthesised at the start (no `OnAudioFilterRead` on the Web). Not heard yet. |
 
 Physics notes (tests in `Assets/Galton/Tests/EditMode`, 13, also with `dotnet test` as in section 11; 63 s in Unity,
@@ -895,7 +927,11 @@ balls/s, 2×, Verteilung, Mittelwert und σ), Echte Stöße (32 rows, 1500 balls
 the cap), Zufluss, Reihen, Wahrscheinlichkeit rechts, Kugeln je Stichprobe, Neigung des Bretts, as the tab needs;
 *Anzeige*: chips Verteilung, Ein Weg, Wege, Mittelwert und σ, Streuung, Zählung (each tab those that can show
 something); toolbar pause, Neustart (the turn-over), Loslassen / Anhalten (red primary, kept in step with the gate),
-Eine Kugel / Eine Stichprobe, Tempo 0.05 … 10, sound; the stage button "Nahansicht" (also a double-click); HUD Kugeln,
+Eine Kugel / Eine Stichprobe, Tempo 0.05 … 10, sound; one stage button (also a double-click) whose close view follows
+the tab (Carlo, 2026-12-06: one button, not one per view, so the stage doesn't fill up with controls): the top rows of
+pins in Galton-Brett and Reihen ("Nägel heranholen"), the bins with mean and σ in Schief and Echte Stöße ("Fächer
+heranholen"), the bead rail in Stichprobe ("Perlen heranholen"); in a close view a drag slides the view over the
+board (pan) instead of orbiting; HUD Kugeln,
 Mittelwert, Standardabweichung (with the expected), Fehler des Mittelwerts, Weg der roten Kugel; in the sample tab
 Stichprobe, Stichproben, letzter Mittelwert, Streuung der Mittelwerte (with σ/√N), Mittel der Mittelwerte; notices for
 the turn-over, a full rail, lagging.

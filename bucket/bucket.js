@@ -28,6 +28,7 @@ const STAGES = { rest: "in Ruhe", spinup: "Wasser holt auf", rigid: "starre Dreh
 const HELPERS = {
   flow:    { color: "var(--paper)", name: "Strömung", title: "Glitzerteilchen im Wasser und eine Farbspur" },
   ideal:   { color: "var(--cone-precession)", name: "Ideale Parabel", title: "Die Parabel bei starrer Drehung und der Wasserstand in Ruhe" },
+  cut:     { color: "var(--paper)", name: "Schnitt", title: "Die vordere Hälfte von Glas und Wasser weggeschnitten: das Profil der Oberfläche" },
   forces:  { color: "var(--vec-force)", name: "Kräfte", title: "Die Kräfte auf ein Wasserteilchen an der Oberfläche" },
   profile: { color: "var(--cone-nutation)", name: "Geschwindigkeit", title: "Die Geschwindigkeit des Wassers entlang eines Radius" },
   rays:    { color: "var(--paper)", name: "Strahlen", title: "Einige Lichtstrahlen von der Lampe über die Oberfläche" },
@@ -47,7 +48,7 @@ const SCENARIOS = [
     preset: { rpm: 90, running: false, settled: false },
     tempo: 5,
     controls: ["rpm", "frame"],
-    helpers: ["flow", "ideal", "forces", "profile"],
+    helpers: ["flow", "ideal", "cut", "forces", "profile"],
     show: { flow: true },
     text: `
       <h2>Wann ist die Oberfläche gekrümmt?</h2>
@@ -66,16 +67,17 @@ const SCENARIOS = [
     preset: { rpm: 120, running: true, settled: true },
     tempo: 5,
     controls: ["rpm", "frame"],
-    helpers: ["flow", "ideal", "forces", "profile"],
-    show: { ideal: true },
+    helpers: ["flow", "ideal", "cut", "forces", "profile"],
+    show: { ideal: true, cut: true },
     text: `
       <h2>Ein Rotationsparaboloid</h2>
       <p>Dreht sich das Wasser starr, braucht jedes Teilchen eine Kraft zur Achse hin, die es auf seiner Kreisbahn
       hält. Sie kommt vom Druck: Außen muss das Wasser höher stehen als innen. Die Steigung der Oberfläche wächst mit
       dem Abstand <i>r</i> von der Achse, die Oberfläche ist eine Parabel, um die Achse gedreht:
       <span class="formula"><i>z</i> = <i>ω</i>²<i>r</i>²/2<i>g</i></span>.</p>
-      <p>Gestrichelt die ideale Parabel und der Wasserstand in Ruhe. Weil kein Wasser verloren geht, sinkt die Mitte
-      genau so weit unter den Ruhestand, wie der Rand darüber steigt.</p>
+      <p>Von der Seite verbirgt das Glas die Mulde; der Schnitt nimmt die vordere Hälfte von Glas und Wasser weg, wie
+      in einer Zeichnung. Gestrichelt die ideale Parabel und der Wasserstand in Ruhe. Weil kein Wasser verloren geht,
+      sinkt die Mitte genau so weit unter den Ruhestand, wie der Rand darüber steigt.</p>
       <p class="note"><span class="label-caps">Probieren Sie</span>Die Drehzahl auf 60 U/min halbieren: Der
       Höhenunterschied schrumpft auf ein Viertel. Bis das Wasser die neue Drehzahl angenommen hat, weicht die Oberfläche
       von der Parabel ab.</p>`,
@@ -86,8 +88,8 @@ const SCENARIOS = [
     preset: { rpm: 90, running: true, settled: true, frame: "bucket" },
     tempo: 1,
     controls: ["rpm", "frame"],
-    helpers: ["flow", "ideal", "forces", "profile"],
-    show: { forces: true },
+    helpers: ["flow", "ideal", "cut", "forces", "profile"],
+    show: { forces: true, cut: true },
     text: `
       <h2>Im Bezugssystem des Eimers</h2>
       <p>Jetzt steht der Eimer, und der Raum dreht sich um ihn. Hier ruht das Wasser – und ist trotzdem gekrümmt. Um
@@ -106,8 +108,8 @@ const SCENARIOS = [
     preset: { rpm: 90, running: true, settled: false },
     tempo: 2,
     controls: ["rpm", "frame"],
-    helpers: ["flow", "ideal", "forces", "profile"],
-    show: { flow: true, profile: true },
+    helpers: ["flow", "ideal", "cut", "forces", "profile"],
+    show: { flow: true, profile: true, cut: true },
     text: `
       <h2>Wie das Wasser in Gang kommt</h2>
       <p>Allein durch Reibung von der Wand her bräuchte das Wasser Stunden, um mitzudrehen. Schneller geht es über den
@@ -127,7 +129,7 @@ const SCENARIOS = [
     preset: { rpm: 60, running: true, settled: true, mirror: true, screenCm: 30 },
     tempo: 1,
     controls: ["rpm", "screen", "frame"],
-    helpers: ["flow", "ideal", "rays"],
+    helpers: ["flow", "ideal", "cut", "rays"],
     show: { rays: true },
     text: `
       <h2>Ein Spiegel aus Flüssigkeit</h2>

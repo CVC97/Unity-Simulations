@@ -319,11 +319,13 @@ public static class GaltonSceneSetup {
                 pascal.Add(holder);
             }
         }
+        // the counts: a black halo (TMP underlay) behind the digits parts them from the glints of the balls under them
+        Material countText = CountTextMaterial();
         var counts = new List<Object>();
         for (int k = 0; k <= GaltonGeometry.MaxRows; k++) {
             Transform holder = NoirBuild.Empty($"Count{k}", numbersObject, Vector3.zero);
-            TextMeshPro number = NoirEditor.Label(holder, "Number", "0", Color.white, text);
-            number.fontSize = 0.032f;
+            TextMeshPro number = NoirEditor.Label(holder, "Number", "0", Color.white, countText);
+            number.fontSize = 0.05f;                                            // 0.032 was unreadable over the piles (Carlo, 2026-12-06)
             holder.gameObject.SetActive(false);
             counts.Add(holder);
         }
@@ -363,6 +365,25 @@ public static class GaltonSceneSetup {
         return mat;
     }
 
+    // the font's own material with a black underlay (a soft halo), depth-tested like the other numbers on the glass
+    private static Material CountTextMaterial() {
+        const string path = Folder + "/Materials/GaltonCountText.mat";
+        var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (mat == null) {
+            mat = new Material(TMP_Settings.defaultFontAsset.material);
+            AssetDatabase.CreateAsset(mat, path);
+        }
+        mat.EnableKeyword("UNDERLAY_ON");
+        mat.SetColor("_UnderlayColor", new Color(0f, 0f, 0f, 0.92f));
+        mat.SetFloat("_UnderlayOffsetX", 0f);
+        mat.SetFloat("_UnderlayOffsetY", 0f);
+        mat.SetFloat("_UnderlayDilate", 0.8f);
+        mat.SetFloat("_UnderlaySoftness", 0.3f);
+        mat.SetFloat("_FaceDilate", 0.1f);                                      // slightly stronger strokes
+        EditorUtility.SetDirty(mat);
+        return mat;
+    }
+
 
     // ---- 3 ----
 
@@ -383,7 +404,8 @@ public static class GaltonSceneSetup {
         foreach (AudioSource source in go.GetComponents<AudioSource>()) Object.DestroyImmediate(source);
         // SimulationTime on an object of its own: SendMessage calls a method on every component of the WebBridge, and
         // SimulationTime.SetTimeScale would also set Unity's time scale to the page's Tempo, which is the controller's
-        // own (the Tempo came out squared: 0.1 ran at 0.01; headless check, 2026-12-05)
+        // own (the Tempo came out squared: 0.1 ran at 0.01; headless check, 2026-12-05). Since 2026-12-06 its methods are
+        // named SetUnityTimeScale / SetUnityPaused, so it could stay on the WebBridge; the own object is kept.
         Transform timeObject = NoirEditor.FindInScene(scene, "SimulationTime");
         if (timeObject == null) timeObject = NoirBuild.NewRoot(scene, "SimulationTime").transform;
         var simTime = NoirBuild.Ensure<SimulationTime>(timeObject.gameObject);

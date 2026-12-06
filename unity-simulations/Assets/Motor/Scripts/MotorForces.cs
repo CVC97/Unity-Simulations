@@ -5,6 +5,9 @@ using UnityEngine;
 // forces on every page), the torque D about the axis (red, along it, by the right-hand rule, as on the Kreisel), and on
 // the swing the force on the rod. Drawn on top (Noir/Line), from the moment the shown armature stands for. The field
 // vector B (faint yellow) belongs to the Magnetfeld helper and is drawn here too, so all arrows share one place.
+// A force too small to draw is not drawn (Carlo, 2026-12-06: at the idle current, ≈ 0.1 A, the arrows were 3 mm, only
+// red dots under their labels): an arrow shows from `showLength` on and hides below `hideLength` (no flicker at the
+// threshold, e.g. while the commutator's current pulses), its label with it. Gated by physics, as the Kreisel's cones.
 public class MotorForces : MonoBehaviour {
     [SerializeField] private MotorController controller;
     [SerializeField] private Transform rotor;                                   // the armature's frame: z along the axis
@@ -15,12 +18,15 @@ public class MotorForces : MonoBehaviour {
     [SerializeField] private float metresPerNewton = 0.010f;                    // the coil's sides
     [SerializeField] private float metresPerNewtonMetre = 0.15f;                // the torque
     [SerializeField] private float rodMetresPerNewton = 1.2f;                   // the swing's rod
+    [SerializeField] private float showLength = 0.013f, hideLength = 0.009f;    // m; the head is 11 mm long
     [SerializeField] private float axisFront = -0.11f;                         // m, the torque arrow's start along the axis
     [SerializeField] private Vector3 machineFieldFrom = new Vector3(-0.064f, 0.14f, -0.05f), machineFieldTo = new Vector3(0.064f, 0.14f, -0.05f);
     [SerializeField] private Vector3 swingFieldTop = new Vector3(-0.034f, 0.114f, -0.02f), swingFieldBottom = new Vector3(-0.034f, 0.086f, -0.02f);
 
     public bool ShowForces { get; set; }
     public bool ShowField { get; set; }
+
+    private readonly bool[] large = new bool[4];                                // side 1, side 2, torque, rod: long enough now
 
     void LateUpdate() {
         if (controller.Machine == null) return;
@@ -46,11 +52,11 @@ public class MotorForces : MonoBehaviour {
                     float sign = k == 0 ? 1f : -1f;
                     var f = new Vector3(b.y, -b.x, 0f) * (perSide * sign);
                     Vector3 start = rotor.parent.TransformPoint(rotor.localPosition + (Vector3)(at / (float)p.CoilRadius * sideRadius));
-                    (k == 0 ? side1 : side2).Draw(start, rotor.parent.TransformVector(f * metresPerNewton));
+                    DrawGated(k == 0 ? side1 : side2, k, start, rotor.parent.TransformVector(f * metresPerNewton));
                 }
                 // counter-clockwise seen from the front = towards the viewer (−z)
                 Vector3 axisStart = rotor.parent.TransformPoint(rotor.localPosition + new Vector3(0f, 0f, axisFront));
-                torque.Draw(axisStart, rotor.parent.TransformVector(new Vector3(0f, 0f, -m.Torque * metresPerNewtonMetre)));
+                DrawGated(torque, 2, axisStart, rotor.parent.TransformVector(new Vector3(0f, 0f, -m.Torque * metresPerNewtonMetre)));
             }
             if (ShowField) {
                 Transform t = rotor.parent;
@@ -60,7 +66,7 @@ public class MotorForces : MonoBehaviour {
             SwingModel s = controller.Swing;
             if (ShowForces) {
                 Vector3 rod = pendulum.TransformPoint(new Vector3(0f, -(float)s.Parameters.LeadLength, 0f));
-                rodForce.Draw(rod, pendulum.parent.TransformVector(new Vector3((float)s.Force * rodMetresPerNewton, 0f, 0f)));
+                DrawGated(rodForce, 3, rod, pendulum.parent.TransformVector(new Vector3((float)s.Force * rodMetresPerNewton, 0f, 0f)));
             }
             if (ShowField) {
                 Transform t = pendulum.parent;
@@ -69,6 +75,13 @@ public class MotorForces : MonoBehaviour {
                 swingField.Draw(t.TransformPoint(from), t.TransformVector(to - from));
             }
         }
+    }
+
+    // a zero vector hides the arrow and, through VectorArrow3D.Visible, its label
+    private void DrawGated(VectorArrow3D arrow, int index, Vector3 start, Vector3 vector) {
+        float length = vector.magnitude;
+        large[index] = large[index] ? length >= hideLength : length >= showLength;
+        arrow.Draw(start, large[index] ? vector : Vector3.zero);
     }
 
     private static void Show(VectorArrow3D arrow, bool on) {

@@ -12,6 +12,7 @@ public class BucketHelperFlags {
     public bool forces = false;                                                 // the forces on a parcel at the surface
     public bool profile = false;                                                // the velocity along a radius
     public bool rays = false;                                                   // the mirror's rays (only with the mirror)
+    public bool cut = false;                                                    // Schnitt: the half towards the camera cut away
     public bool labels = true;                                                  // the forces' symbols (only with them)
 }
 
@@ -26,6 +27,7 @@ public class BucketHelpers : MonoBehaviour {
     [SerializeField] private GameObject profile;
     [SerializeField] private BucketMirror mirror;
     [SerializeField] private GameObject labels;
+    [SerializeField] private BucketCut cut;
 
     [SerializeField] private BucketHelperFlags show = new BucketHelperFlags();
 
@@ -38,6 +40,7 @@ public class BucketHelpers : MonoBehaviour {
         SetActive(forces, show.forces);
         SetActive(profile, show.profile);
         mirror.ShowRays = show.rays;
+        if (cut != null) cut.On = show.cut;
         // the labels belong to the forces: drawn on top of everything, they would float about without them
         SetActive(labels, show.labels && show.forces);
     }
