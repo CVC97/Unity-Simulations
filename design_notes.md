@@ -315,6 +315,7 @@ own, see section 16):
 | `SetTimeScale` | number, the Tempo (0.05 … 10) | live; *not* Unity's time scale |
 | `SetPaused`, `SetSound` | 0–1 | |
 | `SetView` | `"start"` / `"pins"` (also `"close"`) / `"bins"` / `"rail"` | the camera glides to the tab's detail and back |
+| `SetViewAt` | JSON `{"x","y","detail"}`: the canvas point, 0…1 from the bottom left | a double-click: the close view under the point (pins around it, bins or rail); `detail` if it misses the board |
 | `SetCamera` | JSON `{yaw, pitch, distance, x, y, z}` | a test hook for screenshots (any pose); the page doesn't use it |
 | `Restart` | — | Neustart: the board turns over, the balls run back into the hopper |
 
@@ -935,11 +936,14 @@ balls/s, 2×, Verteilung, Mittelwert und σ), Echte Stöße (32 rows, 1500 balls
 the cap), Zufluss, Reihen, Wahrscheinlichkeit rechts, Kugeln je Stichprobe, Neigung des Bretts, as the tab needs;
 *Anzeige*: chips Verteilung, Ein Weg, Wege, Mittelwert und σ, Streuung, Zählung (each tab those that can show
 something); toolbar pause, Neustart (the turn-over), Loslassen / Anhalten (red primary, kept in step with the gate),
-Eine Kugel / Eine Stichprobe, Tempo 0.05 … 10, sound; one stage button (also a double-click) whose close view follows
-the tab (Carlo, 2026-12-06: one button, not one per view, so the stage doesn't fill up with controls): the top rows of
-pins in Galton-Brett and Reihen ("Nägel heranholen"), the bins with mean and σ in Schief and Echte Stöße ("Fächer
-heranholen"), the bead rail in Stichprobe ("Perlen heranholen"); in a close view a drag slides the view over the
-board (pan) instead of orbiting; HUD Kugeln,
+Eine Kugel / Eine Stichprobe, Tempo 0.05 … 10, sound; one stage button whose close view follows the tab (Carlo,
+2026-12-06: one button, not one per view, so the stage doesn't fill up with controls): the top rows of pins in
+Galton-Brett and Reihen ("Nägel heranholen"), the bins with mean and σ in Schief and Echte Stöße ("Fächer
+heranholen"), the bead rail in Stichprobe ("Perlen heranholen"). A double-click brings close what it points at
+(`SetViewAt`; Carlo, 2026-12-06: in the first two tabs the statistics could not be brought close): on the pin field
+the pins around that spot, below it the bins (in the sample tab the rail); the next double-click goes back. In a close
+view a drag slides the view over the whole board (pan) instead of orbiting, so pins and statistics are one drag
+apart; HUD Kugeln,
 Mittelwert, Standardabweichung (with the expected), Fehler des Mittelwerts, Weg der roten Kugel; in the sample tab
 Stichprobe, Stichproben, letzter Mittelwert, Streuung der Mittelwerte (with σ/√N), Mittel der Mittelwerte; notices for
 the turn-over, a full rail, lagging.

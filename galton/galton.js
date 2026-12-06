@@ -249,7 +249,8 @@ const full = fullscreen(block, (on) => {
 });
 fullscreenButton.addEventListener("click", () => full.toggle());
 
-// the tab's detail close up, and back (also by a double-click on the stage)
+// the tab's detail close up, and back; a double-click on the stage brings close what it points at (pins, bins or
+// rail; Carlo, 2026-12-06: in the first two tabs the statistics could not be brought close), the next one goes back
 function setCloseView(on, send = true) {
   closeView = on;
   if (send) sim.send("SetView", on ? scenario.detail : "start");
@@ -259,7 +260,12 @@ function setCloseView(on, send = true) {
   closeButton.title = `${label} (Doppelklick)`;
 }
 closeButton.addEventListener("click", () => setCloseView(!closeView));
-stage.querySelector("canvas").addEventListener("dblclick", () => setCloseView(!closeView));
+stage.querySelector("canvas").addEventListener("dblclick", (e) => {
+  if (closeView) { setCloseView(false); return; }
+  const r = e.currentTarget.getBoundingClientRect();
+  sim.send("SetViewAt", { x: (e.clientX - r.left) / r.width, y: 1 - (e.clientY - r.top) / r.height, detail: scenario.detail });
+  setCloseView(true, false);
+});
 
 
 // ---- side panel (again on every scenario change) ----

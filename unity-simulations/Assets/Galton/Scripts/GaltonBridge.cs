@@ -113,6 +113,11 @@ public class GaltonBridge : MonoBehaviour {
     public void SetPaused(float on) => simTime.SetUnityPaused(on > 0.5f);
     public void SetSound(float on) => sound.SetOn(on > 0.5f);
     public void SetView(string name) => views.Show(name);                       // "start" | "pins" | "bins" | "rail"
+    // a double-click: {"x":…,"y":…} from the canvas' bottom left (0…1), "detail" if the pointer misses the board
+    public void SetViewAt(string json) {
+        var at = new ViewAt();
+        if (TryOverwrite(json, at)) views.ShowAt(at.x, at.y, at.detail);
+    }
     public void Restart() => controller.Restart();                              // Neustart: the board turns over
 
     // a test hook for screenshots (any camera pose); the page doesn't use it
@@ -120,6 +125,9 @@ public class GaltonBridge : MonoBehaviour {
         var pose = new CameraPose();
         if (TryOverwrite(json, pose)) views.Pose(pose.yaw, pose.pitch, pose.distance, new Vector3(pose.x, pose.y, pose.z));
     }
+
+    [Serializable]
+    private class ViewAt { public float x = 0.5f, y = 0.5f; public string detail = "pins"; }
 
     [Serializable]
     private class CameraPose { public float yaw = 0f, pitch = 5f, distance = 1f, x, y, z; }

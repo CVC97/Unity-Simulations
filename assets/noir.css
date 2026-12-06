@@ -493,6 +493,7 @@ h3 { font-size: 1.3rem; margin: 1.5rem 0 0.4rem; }
 .button.primary:hover { background: var(--red); }
 .icon-button[aria-pressed="true"] { background: var(--paper); color: var(--ink); border-color: var(--paper); }
 .stage-tools .icon-button { background: rgba(0, 0, 0, 0.55); }
+.stage-tools .icon-button[aria-pressed="true"] { background: var(--paper); }   /* else the black icon on black: an empty box */
 
 /* side panel */
 .sim-side {
