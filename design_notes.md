@@ -564,6 +564,14 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
   along it: the close views now **pan** (`OrbitCamera.SetPan`, in Shared: a drag slides the view within the detail's
   area, zoom as before; any `SetView` ends it, so the start view and every other simulation orbit as before). Set up
   and built 2026-12-06; to look at.
+  **The glass turned bright** (Carlo, 2026-12-06, after the round-1 build): `GaltonGlass` had lost `_ALPHAPREMULTIPLY_ON`
+  while keeping Src = One, so the pane's grey (0.55, alpha 0.05) was added at full strength over the black panel. Cause:
+  `NoirBuild.Transparent` set `_Blend` = 1 (Premultiply) for preserved specular; URP's material validation, which runs
+  when the editor revalidates the asset (the round-1 setup ran in the editor), clears the keyword for Premultiply. The
+  helper (and Stirling's copy) now sets `_Blend` = 0 (Alpha) plus `_BlendModePreserveSpecular`, which the validation
+  keeps; `GaltonGlass`, `BucketGlass`, `MotorBulb` patched to match; Galton rebuilt. `StirlingGlass`, `StirlingWater`
+  and `CombustionGlass` have lacked the keyword since they were built (their approved look is the bright variant); their
+  next setup run would make them clearer, so look at them then.
 - **The Tempo of the other simulations was squared** (found 2026-12-05 while checking the Galton-Brett): the page's
   `SendMessage("WebBridge", "SetTimeScale", v)` calls the method on *every* component of WebBridge, so besides the
   bridge (the controller's own Tempo) `SimulationTime.SetTimeScale` also sets Unity's time scale to v. Tempo 5 on

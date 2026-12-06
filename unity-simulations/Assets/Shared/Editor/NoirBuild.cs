@@ -457,7 +457,11 @@ public class NoirBuild {
         mat.SetFloat("_Metallic", 0f);
         mat.SetFloat("_Smoothness", smoothness);
         mat.SetFloat("_Surface", 1f);
-        mat.SetFloat("_Blend", keepSpecular ? 1f : 0f);
+        // _Blend stays Alpha (0) also with keepSpecular: preserved specular is Alpha plus _BlendModePreserveSpecular, and
+        // URP's material validation (whenever the editor revalidates the asset) turns _ALPHAPREMULTIPLY_ON off for
+        // Premultiply (1) while keeping Src = One, so the glass's grey was added unweighted: a bright veil over the Galton
+        // board (2026-12-06)
+        mat.SetFloat("_Blend", 0f);
         mat.SetFloat("_BlendModePreserveSpecular", keepSpecular ? 1f : 0f);
         mat.SetFloat("_SrcBlend", keepSpecular ? (float)BlendMode.One : (float)BlendMode.SrcAlpha);
         mat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);

@@ -1117,7 +1117,7 @@ public static class StirlingSceneSetup {
         mat.SetFloat("_Metallic", 0f);
         mat.SetFloat("_Smoothness", smoothness);
         mat.SetFloat("_Surface", 1f);
-        mat.SetFloat("_Blend", keepSpecular ? 1f : 0f);                         // 1 = premultiply
+        mat.SetFloat("_Blend", 0f);                                             // Alpha; see NoirBuild.Transparent
         mat.SetFloat("_BlendModePreserveSpecular", keepSpecular ? 1f : 0f);
         mat.SetFloat("_SrcBlend", keepSpecular ? (float)BlendMode.One : (float)BlendMode.SrcAlpha);
         mat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
