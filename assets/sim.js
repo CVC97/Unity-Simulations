@@ -54,7 +54,7 @@ export function loadSimulation(stage, { buildUrl, name, gameObject = "WebBridge"
       frameworkUrl: `${buildUrl}/Build/${name}.framework.js.unityweb`,
       codeUrl: `${buildUrl}/Build/${name}.wasm.unityweb`,
       streamingAssetsUrl: `${buildUrl}/StreamingAssets`,
-      companyName: "Physik und ihre Didaktik",
+      companyName: "Carlo von Carnap",
       productName: name,
       productVersion: "1",
       // sharp on HiDPI screens, but capped at 2×: 3× phone displays cost a lot of GPU time for little gain

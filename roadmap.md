@@ -1,8 +1,26 @@
 # Roadmap — simulation ideas
 
 Candidates for the next simulations, collected 2026-11-27 along the Vorlesungsplan Experimentalphysik 1
-(WiSe 26/27) and beyond it; electrodynamics (Experimentalphysik 2) added 2026-12-04 (section 2b, section 3 from 3.18). One is picked at a time; when one is started it gets a plan in `roadmap_plans/` (as `foucault_plan.md`) and,
-once built, a section in `design_notes.md`. Update the status column here.
+(WiSe 26/27) and beyond it; electrodynamics (Experimentalphysik 2) added 2026-12-04 (section 2b, section 3 from 3.18);
+**optics, atomic and quantum physics, nuclear and particle physics and solid-state physics** added 2026-12-10 (Carlo:
+the roadmap goes beyond the first two semesters; sections 2c–2f, section 3 from 3.26). One is picked at a time; when
+one is started it gets a plan in `roadmap_plans/` (as `foucault_plan.md`) and, once built, a section in
+`design_notes.md`. Update the status column here.
+
+**Numbering**: the idea numbers (3.1, 3.5b, …) are fixed once given, because plans and design notes refer to them; new
+ideas get the next free number and go under their field in section 3, not in numeric order. Only the Exp. 1 plan is in
+the repository so far: in the tables 2b–2f the Lecture column names the topic; Carlo may provide the lecture plans
+later, then replace it with the VL numbers.
+
+| Field | Overview | Ideas |
+|---|---|---|
+| Mechanik, Wärme, Statistik (Exp. 1) | 2 | 3.1–3.17 |
+| Elektrodynamik (Exp. 2) | 2b | 3.18–3.25 |
+| Optik | 2c | 3.26–3.33 |
+| Atom- und Quantenphysik | 2d | 3.34–3.40 |
+| Kern- und Teilchenphysik | 2e | 3.41–3.45 |
+| Festkörperphysik | 2f | 3.46–3.49 |
+| Across all fields: the strongest next candidates | 2g | |
 
 **Strong visuals have priority** (Carlo, 2026-11-27): we use a game engine, so experiments that look impressive in the
 noir look (metal under one spot, glowing traces and particles on black, bloom) come first, as long as the physics is
@@ -11,7 +29,7 @@ true and they teach something from the lecture.
 
 ## 1 What every simulation should have
 
-Taken from the two built ones (`design_notes.md`):
+Taken from the built ones (`design_notes.md`):
 
 - **It shows what the hall can't**: a different frame (Erde ↔ Sterne), Zeitraffer or Zeitlupe, settings no real
   apparatus reaches, quantities you can't see (vectors, cones, a live plot).
@@ -20,11 +38,14 @@ Taken from the two built ones (`design_notes.md`):
 - **Helpers gated by physics**, switches only say what *may* be shown; all switches off = the bare experiment.
 - **Several scenarios on one page** (tabs = presets), one WebGL load, one apparatus (or one set of apparatus) per scene.
 - The **shared grey metals**, colour only for vectors and the red marker; the **light designed for the apparatus'
-  shape**; large surfaces near black.
+  shape**; large surfaces near black. Exceptions are single accents decided per simulation (section 5); in optics
+  **spectral colours are allowed** (Carlo, 2026-12-10), computed from the wavelengths, not painted.
+- **Things too small or too fast to see** (a slit, a nucleus, a contact of 120 µs) are shown with a stated
+  magnification or slowdown ("10¹⁴-fach vergrößert", "8,7 · 10⁸-fach langsamer"), never silently scaled.
 - Physics in a plain C# assembly, tested with `dotnet test`.
 
 
-## 2 Overview
+## 2a Overwiev: Mechanik, Wärme (Experimentalphysik 1)
 
 Rating: **Visual** ★–★★★ (how strong the picture is in the noir look), **Teaching** ★–★★★ (how central to the lecture
 and how much the simulation adds over the real demonstration), **Effort** S / M / L (physics + apparatus + page;
@@ -45,7 +66,7 @@ Sorted by suggested priority (visual weighted first). Numbers refer to section 3
 | 9 | 3.4 | Fliehkraftregler | VL 7–8 | ★★★ | ★★ | S–M | idea |
 | 10 | 3.3 | Drehscheibe | VL 7–8 | ★★ | ★★★ | S–M | idea |
 | 11 | 3.1 | Galton-Brett | VL 2 | ★★★ | ★★ | S–M | **written** (07, own field "Statistische Physik"; 2026-12-05, `design_notes.md` §16; set up and built in batch mode, seen only in a headless browser) |
-| 12 | 3.5 | Kugelstoßpendel | VL 5–6, 9 | ★★★ | ★★ | M | idea |
+| 12 | 3.5 | Kugelstoßpendel | VL 5–6, 9 | ★★★ | ★★ | M | **written** (01, Mechanik, tag "Erhaltungssätze"; 2026-12-10, `design_notes.md` §18; all of the plan's recommendations; set up and built in batch mode, seen only in a headless browser) |
 | 13 | 3.7 | Pendelhemmung (Ankerhemmung) | Blatt 3 (Aufg. 9) | ★★★ | ★★ | M–L | idea |
 | 14 | 3.8b | Doppelpendel (Chaos) | VL 18–19 (fringe) | ★★★ | ★ | S | idea |
 | 15 | 3.9b | Gekoppelte Pendel / Wilberforce | VL 19, Präsenzübung 29 | ★★ | ★★★ | S | idea |
@@ -82,7 +103,79 @@ semester comes after Exp. 1). Ideas in section 3, from 3.18.
 | 8 | 3.22 | Elektromotor und Generator (Leiterschaukel, Barlow-Rad) | Lorentzkraft, Induktion | ★★ | ★★★ | M | **written** (06; 2026-12-05, `design_notes.md` §15; set up and built in batch mode, seen only in a headless browser) |
 
 
-## 3 The ideas, in lecture order
+## 2c Overview: Optik (Experimentalphysik 3)
+
+Added 2026-12-10. Light on black is the noir look itself: beams made visible in fog (as in the hall with a fog
+machine; `LightShaft` from the Foucault-Pendel), the red HeNe laser as the one accent, and spectral colours where the
+physics makes them (section 1). Ideas in section 3, from 3.26.
+
+| Prio | # | Experiment | Lecture | Visual | Teaching | Effort | Status |
+|---|---|---|---|---|---|---|---|
+| 1 | 3.29 | Beugung und Interferenz am Laser | Wellenoptik | ★★★ | ★★★ | S–M | idea |
+| 2 | 3.28 | Prisma, Spektrum, Regenbogen | Dispersion | ★★★ | ★★ | M | idea |
+| 3 | 3.26 | Brechung, Totalreflexion, Lichtleiter, Luftspiegelung | Geometrische Optik | ★★★ | ★★★ | S–M | idea |
+| 4 | 3.32 | Seifenhaut und Newtonsche Ringe | Interferenz an dünnen Schichten | ★★★ | ★★ | S–M | idea |
+| 5 | 3.30 | Michelson-Interferometer | Interferometrie, Kohärenz | ★★★ | ★★★ | S–M | idea |
+| 6 | 3.31 | Polarisation, Brewster, Spannungsoptik | Polarisation | ★★★ | ★★ | M | idea |
+| 7 | 3.27 | Linsen, Abbildung, Abbildungsfehler | Geometrische Optik | ★★ | ★★★ | M | idea |
+| 8 | 3.33 | Lichtgeschwindigkeit (Zahnrad, Lichtpuls) | Lichtgeschwindigkeit | ★★ | ★★ | S–M | idea |
+
+
+## 2d Overview: Atom- und Quantenphysik (Experimentalphysik 4)
+
+Added 2026-12-10. Glow experiments in glass tubes: strong pictures, and what matters (single electrons, energy levels,
+probabilities) is invisible in the hall. Glow colours of gases and phosphors are allowed (section 5). Related ideas elsewhere:
+Millikan (3.19), Fadenstrahlrohr (3.21). Ideas in section 3, from 3.34.
+
+| Prio | # | Experiment | Lecture | Visual | Teaching | Effort | Status |
+|---|---|---|---|---|---|---|---|
+| 1 | 3.36 | Doppelspalt, Teilchen für Teilchen | Welle-Teilchen-Dualismus | ★★★ | ★★★ | S | idea |
+| 2 | 3.34 | Franck-Hertz-Versuch | Quantisierte Energieniveaus | ★★★ | ★★★ | M | idea |
+| 3 | 3.35 | Elektronenbeugungsröhre | Materiewellen | ★★★ | ★★★ | S–M | idea |
+| 4 | 3.39 | Spektrallampen, Balmer-Serie, Natriumflamme | Atomspektren | ★★★ | ★★★ | S–M | idea |
+| 5 | 3.37 | Stern-Gerlach-Versuch | Spin, Messung | ★★ | ★★★ | M | idea |
+| 6 | 3.40 | Röntgenröhre und Bragg-Spektrometer | Röntgenstrahlung | ★★ | ★★★ | M | idea |
+| 7 | 3.38 | Photoeffekt (Zinkplatte, Gegenfeldmethode) | Lichtquanten | ★★ | ★★★ | S | idea |
+
+
+## 2e Overview: Kern- und Teilchenphysik
+
+Added 2026-12-10. Tracks and counts on black: the cloud chamber is perhaps the strongest noir picture of any
+experiment on this list. The counting experiments belong with the Galton-Brett's statistics. Ideas in section 3,
+from 3.41.
+
+| Prio | # | Experiment | Lecture | Visual | Teaching | Effort | Status |
+|---|---|---|---|---|---|---|---|
+| 1 | 3.41 | Nebelkammer | Strahlung und ihr Nachweis | ★★★ | ★★★ | M | idea |
+| 2 | 3.42 | Rutherford-Streuung (und Potentialberg) | Atomkern, Streuung | ★★ | ★★★ | S–M | idea |
+| 3 | 3.45 | Funkenkammer (kosmische Myonen) | Teilchennachweis | ★★★ | ★★ | M | idea |
+| 4 | 3.43 | Zerfall und Zählstatistik (Geigerzähler) | Radioaktivität | ★★ | ★★★ | S | idea |
+| 5 | 3.44 | Kettenreaktion (Mausefallen-Modell) | Kernspaltung | ★★★ | ★★ | M | idea |
+
+
+## 2f Overview: Festkörperphysik
+
+Added 2026-12-10. Much of it is abstract (bands, Fermi surfaces); these four have an apparatus worth the spot. A
+two-mass chain (acoustic and optical branch) fits as a tab of the Torsionswellenmaschine (3.10), not as its own page.
+Ideas in section 3, from 3.46.
+
+| Prio | # | Experiment | Lecture | Visual | Teaching | Effort | Status |
+|---|---|---|---|---|---|---|---|
+| 1 | 3.46 | Supraleiter: Meißner-Effekt und Flussverankerung | Supraleitung | ★★★ | ★★ | M | idea |
+| 2 | 3.47 | Ferromagnetismus: Curie-Rad, Hysterese, Barkhausen | Magnetismus | ★★★ | ★★ | M | idea |
+| 3 | 3.48 | Bragg-Reflexion am Mikrowellen-Kristall | Kristallstruktur | ★★ | ★★★ | S–M | idea |
+| 4 | 3.49 | Hall-Effekt | Ladungsträger | ★ | ★★★ | S | idea |
+
+
+## 2g Across all fields: the strongest next candidates
+
+The visual-first rule applied to every table (written 2026-12-10, a suggestion; the plans already open come first):
+**Nebelkammer** (3.41), **Beugung und Interferenz am Laser** (3.29), **Torsionswellenmaschine** (3.10),
+**Doppelspalt, Teilchen für Teilchen** (3.36: small effort, and the quantum twin of the Galton-Brett),
+**Fadenstrahlrohr** (3.21), **Prisma und Regenbogen** (3.28), **Franck-Hertz** (3.34), **Supraleiter** (3.46).
+
+
+## 3 The ideas, by field and in lecture order
 
 Each entry: the **shot** (the one picture the page is remembered by), what the simulation adds, scenarios (tabs),
 helpers (Anzeige), physics, reuse, risks. Folder names are suggestions.
@@ -131,6 +224,10 @@ One apparatus kit of steel rails; the tabs swap the track (one WebGL load).
 - **Helpers**: momentum and energy bars per ball, contact force.
 - **Physics**: Hertz contact (F ∝ δ^1.5) with tiny substeps; the real cradle's slow drift to "all swing together"
   comes out of it. Getting it right is the effort.
+- Plan: `roadmap_plans/cradle_plan.md` (2026-12-10): automatic Zeitlupe at each impact (≈ 10⁴ slower), a scope of
+  the contact forces, tabs Kugelstoßpendel, Zeitlupe (Berührend | Mit Spalt), Andere Kugel (incl. lead), Abklingen
+  only if the physics shows the drift; questions for Carlo in its §9. Built 2026-12-10 with all recommendations; the
+  physics shows the drift (half the energy swings together after ≈ 22 impacts), so Abklingen is the fourth tab.
 
 #### 3.5b Luftkissenbahn (Stöße) — `air-track/`
 - **Shot**: gliders on a long steel profile; modest.
@@ -353,7 +450,8 @@ One page, two kits that make the same kind of picture: white grains on black.
 - **Physics**: conductors' surface charge (boundary elements, axisymmetric), charging current from the belt, leakage;
   breakdown where the field exceeds ≈ 3 MV/m, the spark's path from a stochastic dielectric-breakdown model (honest as
   a model of the branching, stated on the page). M–L, mostly the spark.
-- **Colour**: sparks are white-violet; white with a faint violet edge may be honest enough (decide on screenshots).
+- **Colour**: sparks are white-violet; the glow rule (section 5, 2026-12-10) allows the violet. How much of it shows
+  beside the white core: decide on screenshots.
 
 #### 3.21 Fadenstrahlrohr (e/m) und Elektronenstrahlröhre — `electron-beam/`
 - **Shot**: a glass sphere between two large Helmholtz rings in the dark; a thin glowing beam leaves the gun and bends
@@ -364,7 +462,7 @@ One page, two kits that make the same kind of picture: white grains on black.
 - **Tabs**: Kreisbahn, Schraubenbahn, e/m messen, Braunsche Röhre.
 - **Physics**: relativistic-correct (it doesn't matter at 300 V, but costs nothing) motion in E and B, RK4; the glow
   where the beam ionises the gas. S–M. The highest picture-per-effort here.
-- **Colour**: the real fine-beam tube glows blue-violet (hydrogen): needs Carlo's decision, like the Otto flame.
+- **Colour**: the real fine-beam tube glows blue-violet (hydrogen): allowed by the glow rule (section 5, 2026-12-10).
 
 #### 3.22 Elektromotor und Generator — `motor/`
 Plan: `roadmap_plans/motor_plan.md` (2026-12-04). **Written 2026-12-05** (`design_notes.md` §15): four tabs
@@ -398,7 +496,7 @@ shoes (radial field) or flat poles; dark copper.
   are tuned.
 - **Tabs**: Schwingkreis (LC with damping), Gekoppelte Kreise, Tesla-Transformator.
 - **Physics**: lumped coupled RLC circuits (true), the spark gap as a switch; the streamers as in 3.20 (a model). M–L.
-- **Colour**: streamers are violet: Carlo's decision; grey-white with a violet edge as in 3.20.
+- **Colour**: streamers are violet: allowed by the glow rule (section 5), tuned on screenshots as in 3.20.
 
 #### 3.25 Hertzscher Dipol und Lecher-Leitung — `dipole/`
 Plan: `roadmap_plans/dipole_plan.md` (2026-12-04). **Written 2026-12-06** (`design_notes.md` §17): all the plan's
@@ -416,6 +514,288 @@ field lines (with the reflector the field has no stream function). On the start 
   short or open end. S–M physics, the field-line drawing is the work.
 
 
+### Optik (added 2026-12-10)
+
+Three things recur here. **The beam must be seen**: in the hall a fog machine makes it visible, and the simulation does
+the same (scattering along the beam, `LightShaft`), so the beam's brightness is the light's intensity. **Glass** (lenses,
+prisms, blocks) uses the lesson of the Galton-Brett and Newtons Eimer: no environment reflections, only the light's
+highlights and the edges. **Colour from physics**: a wavelength becomes a colour through the CIE matching functions
+(white light as a sum over the spectrum), so fringes, spectra and the rainbow have their true colours (section 1).
+Lasers: HeNe 633 nm red (the accent), green and blue as switches.
+
+#### 3.26 Brechung, Totalreflexion, Lichtleiter, Luftspiegelung — `refraction/`
+- **Shot**: a red laser beam in fog meets a glass half-cylinder on an optical disc with a degree ring; turned past the
+  critical angle, the refracted beam fades and the reflected one takes all the light.
+- **Adds**: the angle as a slider, Snell's law read off the ring; the brightness of the reflected and transmitted
+  beams by Fresnel's equations (true), so total reflection arrives gradually, not with a switch; a beam bent round a
+  curve by total reflection, leaking where the bend gets too tight.
+- **Tabs**: Brechung (air → glass, glass → air, water); Totalreflexion (critical angle 41,8° for glass); Lichtleiter (a
+  bent glass rod, a fibre with a sharp bend); Luftspiegelung (a tank of sugar solution with a density gradient: the
+  laser curves down through it, the classic demonstration of a mirage).
+- **Helpers**: the normal, the angles with their labels, Fresnel's shares as numbers, the wavefronts (to show why
+  the beam bends).
+- **Physics**: ray tracing with Fresnel coefficients (both polarisations); the gradient tank by the ray equation
+  through n(y). S–M.
+
+#### 3.27 Linsen, Abbildung, Abbildungsfehler — `lenses/`
+- **Shot**: on an optical bench, a lit arrow slide, a lens and a screen; a bundle of rays visible in the fog
+  converges; the image on the screen sharpens as the screen slides into place.
+- **Adds**: the image computed by tracing many rays through the real surfaces, so it blurs honestly out of focus and
+  shows the real aberrations: the edge rays focusing short (spherical), coloured fringes in white light (chromatic,
+  colours allowed), the stop making it sharper and darker.
+- **Tabs**: Sammellinse (object distance as slider, image real/virtual); Abbildungsfehler; Fernrohr (two lenses, the
+  angle magnified); Mikroskop.
+- **Helpers**: the three construction rays (Mittelpunktstrahl, Parallelstrahl, Brennpunktstrahl), focal points,
+  the lens equation with the current numbers.
+- **Physics**: sequential ray tracing through spherical surfaces with the glass's dispersion (Sellmeier); the
+  screen's image as a Monte Carlo of rays from each object point. M. Teaching-heavy; the picture is quieter.
+
+#### 3.28 Prisma, Spektrum, Regenbogen — `spectrum/`
+- **Shot**: a white beam enters a flint-glass prism and fans out into a spectrum on a dark screen; in the rainbow
+  tab a sunlit curtain of falling drops in a shaft of light, the bow standing in it, and a dimmer second one outside.
+- **Adds**: Newton's experiments (one colour picked out by a slit does not split again; a second prism recombines);
+  why a rainbow is at 42° and the second at 51°, with Alexander's dark band between; **the bow moves with the
+  camera**: it is not a thing in the room but a direction, which only a free camera can show.
+- **Tabs**: Prisma (glass type as switch); Newtons Versuche; Ein Tropfen (a large glass sphere as the drop, rays
+  traced through it, the minimum deviation building up the bow); Regenbogen.
+- **Helpers**: rays of selected wavelengths through the drop, the angle of minimum deviation, the dispersion curve
+  n(λ).
+- **Physics**: Sellmeier for glass, the refractive index of water; Descartes' rays with Fresnel weights for the bow's
+  brightness (Airy's supernumerary bows as an option); colours by CIE. M.
+- **Colour**: the page's purpose; allowed (Carlo, 2026-12-10).
+
+#### 3.29 Beugung und Interferenz am Laser — `diffraction/`
+- **Shot**: a red laser in the dark, its beam fanning out behind a slit into a row of spots on a screen metres away;
+  a slide changer clicks to a double slit, a grating, a pinhole, a hair.
+- **Adds**: slit width and spacing as sliders (the pattern breathing as they change); the **phasor chain** for a point
+  on the screen as a helper (the arrows from all parts of the slit adding up, curling closed at a minimum); other
+  wavelengths and white light (the grating's spectra, colours allowed); Babinet (hair and slit give the same pattern).
+- **Tabs**: Einzelspalt; Doppelspalt; Gitter (lines per mm; white light); Lochblende (Airy rings); Haar (Babinet);
+  Nahfeld (the screen moved close: Fresnel's pattern, the Poisson spot behind a disc).
+- **Helpers**: the intensity curve over the screen, path differences, the phasor chain (Cornu's spiral in the near
+  field), a magnified close view of the slit ("1000-fach vergrößert").
+- **Physics**: Fraunhofer in closed form, Fresnel by Fresnel integrals (exact for slits and edges), the round apertures
+  numerically; the beam's Gaussian profile; speckle on the screen as an option. S–M. Pairs with the Wellenwanne (3.11)
+  and the quantum Doppelspalt (3.36).
+
+#### 3.30 Michelson-Interferometer — `michelson/`
+- **Shot**: on a black optical table, a laser, a beam splitter and two mirrors; on the screen a set of red rings that
+  spring out of the centre one by one as a micrometer screw moves a mirror.
+- **Adds**: the arms' path difference as a helper (magnified, stated), fringes counted into λ; a gas cell filled
+  slowly (the refractive index of air); white light, coloured fringes only at zero path difference (coherence
+  length); a tilted mirror giving straight fringes. A sentence on LIGO (the same instrument, 4 km arms).
+- **Tabs**: Ringe; Wellenlänge messen; Brechzahl von Luft; Weißes Licht.
+- **Helpers**: the two beams in different greys, the path difference, the phase at the screen's centre.
+- **Physics**: two-beam interference of spherical waves from the two mirror images (exact for the rings), a spectrum
+  for the source's coherence. S–M.
+
+#### 3.31 Polarisation, Brewster, Spannungsoptik — `polarisation/`
+- **Shot**: a loaded plastic hook between crossed polarisers in white light, its stress showing as bands of colour
+  that crowd and shift as the weight grows.
+- **Adds**: the field vector as a slowed arrow along the beam; Malus' cos²; the three-polariser surprise (crossed: dark;
+  a third one between at 45°: light again); the reflected beam vanishing at Brewster's angle (56° for glass); sugar
+  solution turning the plane of polarisation, in white light a coloured helix along the tube.
+- **Tabs**: Polarisatoren; Brewster-Winkel; Optische Aktivität; Spannungsoptik (a disc pressed across its diameter, a
+  hook, a beam with a notch).
+- **Helpers**: the E vector and its components through each polariser, the transmission curve.
+- **Physics**: Jones calculus (exact); the disc's stress field in closed form, the other parts' precomputed (FE offline,
+  stored as textures); the colours from the retardation integrated over the spectrum. M.
+
+#### 3.32 Seifenhaut und Newtonsche Ringe — `thin-films/`
+- **Shot**: a vertical soap film in a wire ring under white light: bands of colour sink slowly as it drains, the top
+  turns black just before it bursts.
+- **Adds**: the thickness as a helper (a profile beside the film), the colour as a function of thickness, why the
+  thinnest film is black (the phase jump at the front face); Newton's rings between a lens and a plate, in white and in
+  laser light.
+- **Tabs**: Seifenhaut; Newtonsche Ringe; Keil (two glass plates with a hair: straight fringes, the hair's thickness).
+- **Physics**: thin-film interference exact (with the phase jumps, both polarisations at the angle); the drainage as a
+  simple thinning model of the thickness profile (honest only qualitatively, stated; the swirls of a real film would
+  be faked, so none). S–M.
+
+#### 3.33 Lichtgeschwindigkeit — `speed-of-light/`
+- **Shot**: Fizeau's toothed wheel spinning in a beam: the returning light vanishes at one speed and comes back at
+  twice that; the lecture's modern version, a light pulse along a long corridor and two traces on the oscilloscope.
+- **Adds**: the pulse itself, slowed by about 10⁸ (stated, as on the Dipol page), running out and back while the wheel
+  turns on by a tooth; the delay on the scope as the mirror moves away.
+- **Tabs**: Zahnrad (Fizeau); Lichtpuls; Drehspiegel (Foucault's method).
+- **Physics**: S (kinematics); the look and the slowdown are the work. Reuses the bench oscilloscope.
+
+
+### Atom- und Quantenphysik (added 2026-12-10)
+
+**Honest about quanta**: where an outcome is random (a hit on a screen, a spin up or down), it is drawn from the
+quantum mechanical probability, as the Galton-Brett draws from the binomial; **no paths are drawn between source and
+screen** where quantum mechanics has none (unlike the Galton-Brett's hops). Glowing tubes and phosphor screens are the
+pictures; their colours are a decision per page (section 5).
+
+#### 3.34 Franck-Hertz-Versuch — `franck-hertz/`
+- **Shot**: a neon tube in the dark; as the voltage rises, an orange-red glowing layer appears at the grid, moves
+  towards the cathode, a second appears, a third; the current's curve with its dips writes itself on the scope.
+- **Adds**: the electrons themselves, slowed, gaining energy in the field and losing ≈ 19 eV at an exciting collision:
+  the glow layers are where they get there; the dips in the current spaced by the excitation energy; the mercury tube
+  as a second tab (in its oven, the light ultraviolet and invisible, only the curve).
+- **Tabs**: Neon (the layers); Quecksilber (4,9 eV, the curve); Gegenspannung (the dips deepen).
+- **Helpers**: a few electrons' kinetic energy as bars, the energy scale along the tube, the level diagram with the
+  transition lighting up per emitted photon.
+- **Physics**: a 1D Monte Carlo of electrons in the gas with elastic and inelastic cross sections (simplified levels,
+  stated), the field from the voltages; the glow from the excitations' places. M.
+- **Colour**: neon's orange-red glow (585–640 nm): allowed (section 5, 2026-12-10).
+
+#### 3.35 Elektronenbeugungsröhre — `electron-diffraction/`
+- **Shot**: a glass bulb with an electron gun; two rings glow on the phosphor screen and shrink as the voltage rises.
+- **Adds**: de Broglie's λ = h/√(2meU) as the voltage changes (19 pm at 4 kV); the two rings from the two lattice
+  spacings of graphite (0,213 and 0,123 nm), the crystallites and the Bragg condition as a helper; a magnet beside the
+  bulb shifts the rings (they are electrons, not light).
+- **Tabs**: Beugungsringe; Wellenlänge messen; Magnet.
+- **Physics**: ring angles from Bragg with the relativistic λ (exact), intensities from the structure factor, the
+  screen's hits as statistics. S–M. Reuses the tube and gun of 3.21.
+- **Colour**: the phosphor's green: allowed (section 5, 2026-12-10).
+
+#### 3.36 Doppelspalt, Teilchen für Teilchen — `single-particles/`
+- **Shot**: single dots light up one by one on a dark screen, seemingly at random; after thousands, the fringes of
+  the double slit stand in them.
+- **Adds**: one particle in the apparatus at a time (the rate stated); the pattern growing out of chance, the quantum
+  twin of the Galton-Brett; a "welcher Weg" detector at the slits that destroys the fringes; electrons (Jönsson,
+  Tonomura's biprism) or photons (an image intensifier) as a switch.
+- **Tabs**: Teilchen für Teilchen; Ein Spalt zu (no fringes, not half of them); Welcher Weg; Elektronen am Biprisma.
+- **Helpers**: the probability |ψ|² over the screen, the counts per column (a histogram, as the Galton-Brett's
+  Zählung).
+- **Physics**: hits sampled from the exact diffraction pattern (Fraunhofer / Fresnel for the biprism), the which-way
+  case as the incoherent sum. S: the cheapest page on this list, and among the most important.
+
+#### 3.37 Stern-Gerlach-Versuch — `stern-gerlach/`
+- **Shot**: a beam of silver atoms from an oven passes a sharp-edged magnet and lands on a glass plate: the deposit
+  grows into two lobes, not one smear (Stern and Gerlach's postcard shape).
+- **Adds**: the classical expectation (a continuous smear) as a switch; magnets in series (z, then x, then z again:
+  the first answer is forgotten), the outcome probabilities as counts.
+- **Tabs**: Silberstrahl; Klassisch erwartet; Hintereinander.
+- **Helpers**: the field gradient, the force on an atom, the spin's direction drawn only where it is measured.
+- **Physics**: the oven's velocity distribution, the force μ∇B in the real magnet's field (a 2D field computed
+  offline), outcomes by the Born rule; the deposit as a growing density. M.
+
+#### 3.38 Photoeffekt — `photoeffect/`
+- **Shot**: a zinc plate on an electroscope; the ultraviolet lamp switched on, the leaf falls; a glass plate in the
+  beam, the leaf stays.
+- **Adds**: electrons leaving the plate as dots (slowed); only negative charge is lost; the vacuum photocell with a
+  counter-voltage: the stopping voltage for each line of a mercury lamp, the line U₀(f) with slope h/e.
+- **Tabs**: Zinkplatte; Gegenfeldmethode (lines chosen with filters, colours allowed); h bestimmen.
+- **Physics**: S: work function, photon energies, the photocell's current against the counter-voltage.
+
+#### 3.39 Spektrallampen, Balmer-Serie, Natriumflamme — `spectral-lines/`
+- **Shot**: a row of glowing discharge tubes (hydrogen, helium, neon, sodium, mercury) and, through a grating, each
+  one's lines on a dark scale; the second shot: a sodium flame casting a black shadow in sodium light.
+- **Adds**: the lines at their true wavelengths and strengths; hydrogen's Balmer lines with the level diagram and the
+  Rydberg formula; absorption: the flame dark in its own light, transparent in white light (Fraunhofer's lines).
+- **Tabs**: Spektrallampen; Wasserstoff (Balmer); Absorption (Natriumflamme); Sonnenspektrum (the dark lines).
+- **Physics**: line lists with relative intensities (NIST), the grating's dispersion and resolution, colours by CIE.
+  S–M.
+- **Colour**: spectra: allowed; the tubes' glow is the sum of their lines.
+
+#### 3.40 Röntgenröhre und Bragg-Spektrometer — `x-ray/`
+- **Shot**: an X-ray tube's anode glowing faintly, a crystal on a turntable, a counter swinging at twice its angle;
+  the spectrum written on the scope; a fluorescent screen showing the shadow of a hand-sized object.
+- **Adds**: the spectrum's two parts (bremsstrahlung with the Duane–Hunt limit, the Kα and Kβ lines); the limit
+  moving with the voltage while the lines stay; Moseley across anode materials; absorption edges of filters.
+- **Tabs**: Spektrum; Grenzwellenlänge (h from it); Anodenmaterial; Durchleuchtung.
+- **Physics**: Kramers' law for the continuum, tabulated line energies and absorption coefficients, Bragg's law
+  for the crystal, counting statistics. M. Pairs with 3.35 and 3.48 (Bragg).
+
+
+### Kern- und Teilchenphysik (added 2026-12-10)
+
+#### 3.41 Nebelkammer — `cloud-chamber/`
+- **Shot**: a black chamber floor lit from the side; white tracks condense out of nothing and drift away: short thick
+  alpha tracks from a source, long thin wiggly betas, and every few seconds a straight muon from the sky crossing the
+  whole chamber.
+- **Adds**: what each track is (a helper labels them); range → energy; a magnet bending the tracks (charge sign,
+  momentum); sources as a switch; Zeitraffer to collect many tracks in one picture; the background without any source
+  (cosmic rays, radon in the air).
+- **Tabs**: Hintergrund; Alphastrahler (Am-241: 5,5 MeV, ≈ 4 cm in air); Betastrahler (Sr-90); Magnetfeld;
+  Langzeitbelichtung.
+- **Helpers**: track labels, a ruler for the range, the curvature's radius and the momentum from it.
+- **Physics**: Monte Carlo transport: alphas by the Bragg curve and range tables, electrons with multiple scattering
+  (Highland) and delta rays, cosmic muons ≈ 1 per cm² and minute with their cos² angular distribution; the droplets'
+  growth and fading as a visual model (stated). M.
+- **Reuse**: the snow's particle look, the light shaft. The strongest noir candidate of all fields.
+
+#### 3.42 Rutherford-Streuung (und Potentialberg) — `rutherford/`
+- **Shot**: a steel ball rolled at a black hill shaped like 1/r, curving away on a hyperbola (the lecture's mechanical
+  model); in the vacuum chamber a counter on a swivel arm, clicking rarely at large angles.
+- **Adds**: the trajectories near a gold nucleus, magnified ("10¹⁴-fach vergrößert"), with the impact parameter as a
+  slider; counts against angle following 1/sin⁴(θ/2); the Thomson atom's expectation (no backscatter) as a switch.
+  Links to Streuvorgänge (VL 9) and the Kugelstoßpendel (3.5).
+- **Tabs**: Potentialberg; Streukammer; Stoßparameter; Thomson oder Rutherford.
+- **Physics**: Coulomb hyperbolae (exact), impact parameters sampled uniformly over the foil, multiple scattering in
+  the foil, counting statistics; the ball on the hill as a rolling-ball model (its own equation, the page says how it
+  differs). S–M.
+
+#### 3.43 Zerfall und Zählstatistik — `decay/`
+- **Shot**: a Geiger-Müller tube in front of a source, its clicks (sound) and a counter; the histogram of counts per
+  interval building up on the scope.
+- **Adds**: Poisson statistics (√N), the counter's dead time; half-life measured with a short-lived source (Ba-137m,
+  2,55 min) in Zeitraffer; absorption by sheets of aluminium and lead (exponential), 1/r².
+- **Tabs**: Zählstatistik; Halbwertszeit; Absorption; Abstandsgesetz.
+- **Physics**: exact Poisson processes, tabulated absorption coefficients. S. Sound wanted (section 5). Could join the
+  field Statistische Physik on the start page with the Galton-Brett (Carlo's choice).
+
+#### 3.44 Kettenreaktion (Mausefallen-Modell) — `chain-reaction/`
+- **Shot**: a box floored with hundreds of cocked mousetraps, each carrying two balls; one ball dropped in, and in
+  slow motion the avalanche of flying balls fills the box.
+- **Adds**: the multiplication factor k as the density of traps (k < 1: it dies out; k > 1: it runs away);
+  generations counted; the count of sprung traps against time on the scope (exponential, then saturated).
+- **Tabs**: Kettenreaktion; Unterkritisch; Kritisch.
+- **Physics**: ballistic balls (no ball–ball collisions, or few), traps triggered by a hit within their reach;
+  honest as the mechanical model it is, the page says what it models. M. Spectacular, with steel balls and steel
+  traps under the spot.
+
+#### 3.45 Funkenkammer (kosmische Myonen) — `spark-chamber/`
+- **Shot**: a stack of metal plates in the dark; a muon passes, the coincidence fires, and a line of white sparks
+  crackles along its path through the gaps.
+- **Adds**: the muons' rate and their directions (cos²θ); the coincidence logic shown; the muon's slowed passage before
+  the sparks (it crossed in nanoseconds); muon decay in a stopping tab (lifetime 2,2 µs, time dilation as the
+  reason they reach the ground).
+- **Tabs**: Myonen; Winkelverteilung; Lebensdauer.
+- **Physics**: muon flux and spectrum at sea level (tabulated), straight tracks with small scattering, sparks as in
+  3.20 (a model, stated). M. Sound: the crackle.
+
+
+### Festkörperphysik (added 2026-12-10)
+
+#### 3.46 Supraleiter: Meißner-Effekt und Flussverankerung — `superconductor/`
+- **Shot**: a dark ceramic pellet in a dish of boiling liquid nitrogen, white mist pouring over the rim; a magnet
+  floats above it, and turned over it hangs below it.
+- **Adds**: the field lines pushed out of the superconductor (helper); warming past T_c (92 K) and the magnet dropping;
+  pinning: the magnet held at any height and angle, and a superconductor gliding round a magnetic track.
+- **Tabs**: Schweben (Meißner); Verankert; Erwärmen; Magnetbahn.
+- **Physics**: the ideal diamagnet by image dipoles (exact for the plane), pinning by the frozen-image model (Kordyuk,
+  1998: a published, simple model, stated). M. The mist is the look's work.
+
+#### 3.47 Ferromagnetismus: Curie-Rad, Hysterese, Barkhausen — `ferromagnetism/`
+- **Shot**: a nickel wheel beside a magnet, one spot of its rim heated by a flame: past the Curie point (358 °C) that
+  part lets go, and the wheel turns by itself, on and on (a flame as accent, section 5).
+- **Adds**: the magnetisation against temperature; the hysteresis loop on the scope as the coil's current is swept;
+  domains flipping (a Kerr-microscope close view) with the Barkhausen clicks as sound.
+- **Tabs**: Curie-Rad; Hysterese (soft and hard iron); Weisssche Bezirke und Barkhausen-Sprünge.
+- **Physics**: the wheel's torque from the magnetisation's temperature dependence (mean-field), heating and cooling
+  of the rim; the loop by a Preisach or Jiles–Atherton model; the domains by a 2D Ising-like model (a model, stated).
+  M.
+
+#### 3.48 Bragg-Reflexion am Mikrowellen-Kristall — `bragg/`
+- **Shot**: a cube lattice of steel balls in black foam, turning on a table between a microwave horn and a receiver;
+  the receiver's meter jumps at the Bragg angles.
+- **Adds**: the crystal model at a size you can walk round; lattice planes as helpers (which set reflects at this
+  angle); the reflections' angles against the wavelength (3 cm); the same law as the X-ray spectrometer (3.40).
+- **Tabs**: Bragg-Reflexion; Netzebenen; Gitterabstand.
+- **Physics**: kinematic scattering summed over the balls (exact in the Born approximation), the horn's pattern.
+  S–M. Reuses the Dipol's microwave look and the receiver's meter.
+
+#### 3.49 Hall-Effekt — `hall/`
+- **Shot**: a thin plate in a magnet's gap, a current through it; modest.
+- **Adds**: the carriers as dots drifting and being deflected until the Hall field balances them; n- and p-type
+  semiconductors giving opposite signs (the sign of the carriers), the carrier density from the voltage.
+- **Physics**: S (Drude). Low visual; maybe as a tab of the Fadenstrahlrohr (3.21) or the Elektromotor page.
+
+
 ## 4 Not recommended
 
 | Idea | Why not |
@@ -431,6 +811,12 @@ field lines (with the reflector the field has no stream function). On the start 
 | Pohl'sches Rad (was 3.9) | Taken off the list by Carlo, 2026-12-04. |
 | Kirchhoff, Netzwerke, Messinstrumente (Exp. 2) | Circuits have no apparatus to put under the spot; a circuit simulator does it better. |
 | Elektrolyse, Galvanische Elemente (Exp. 2) | Chemistry; slow, little to see in the noir look. |
+| Wave functions without an apparatus (particle in a box, tunnelling, the hydrogen orbitals as clouds) | Theory, not an experiment: nothing to put under the spot, and 2D plots do it better. Quantum mechanics enters through its experiments (3.34–3.39). |
+| Laser physics inside the laser (rate equations, inversion) | Diagrams, not a picture; the laser appears as a light source in 3.26–3.31. |
+| Particle accelerators and large detectors (LHC events) | No bench apparatus; event displays already exist and do it better. The lecture-size detectors are 3.41 and 3.45. |
+| Reactors, fission and fusion as animations | No lecture apparatus; animations of nuclei would not be "true physics" in this sense. The honest demonstration is the mousetrap model (3.44). |
+| Band structure, semiconductors' band diagrams | Diagrams. The visible effects are 3.49 (Hall) and, in optics, a light-emitting diode's colour (a possible tab of 3.39). |
+| Holography | Hard to make honest and readable (a reconstructed image is either computed physically, which is expensive, or faked). Maybe later as a tab of 3.30. |
 
 
 ## 5 Decisions (Carlo, 2026-11-28)
@@ -447,3 +833,16 @@ field lines (with the reflector the field has no stream function). On the start 
 - **Plots: in the scene, as an instrument** (Carlo, 2026-11-28, with the Stirling-Motor): an oscilloscope with a
   phosphor trace beside the apparatus, not an SVG on the page: more real and more impressive. The pattern for the
   gas model, the electrodynamics pages (voltages, currents, the Millikan histogram) and any later plot (`roadmap_plans/stirling_plan.md` §4.7).
+- **All fields of physics** (Carlo, 2026-12-10): the roadmap goes beyond Experimentalphysik 1 and 2, to optics,
+  atomic and quantum physics, nuclear and particle physics and solid-state physics (sections 2c–2f). Carlo may provide
+  the lecture plans for those semesters later; until then the Lecture column names the topic. On the start page each
+  field gets its own heading (`design_notes.md` §6), **after Elektrodynamik and before Statistische Physik** (Carlo,
+  2026-12-10): Mechanik, Thermodynamik, Elektrodynamik, Optik, Atom- und Quantenphysik, Kern- und Teilchenphysik,
+  Festkörperphysik, Statistische Physik. The numbers run on through the fields as now, so a new field's first page
+  takes the number before the Galton-Brett's, which moves up.
+- **Spectral colours in optics** (Carlo, 2026-12-10): rainbow colours are allowed for optical spectra (the prism,
+  the rainbow, white-light fringes, gratings, photoelasticity). They are computed from the wavelengths (CIE), not
+  painted.
+- **Glow colours** (Carlo, 2026-12-10): the glow of gas discharges and phosphors is allowed in its real colour (neon
+  in Franck-Hertz, the spectral lamps, the fine-beam tube's blue-violet, the green of a phosphor screen, sparks and
+  streamers). The scene around it stays grey; the brightness is tuned on screenshots.

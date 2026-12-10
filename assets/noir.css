@@ -489,6 +489,8 @@ h3 { font-size: 1.3rem; margin: 1.5rem 0 0.4rem; }
 .icon-button svg, .button svg { width: 1rem; height: 1rem; }
 .button:hover, .icon-button:hover { border-color: var(--paper); }
 .button[hidden], .icon-button[hidden] { display: none; }        /* a page hides a tab's buttons (Anwerfen, Anstoßen) */
+/* a button that can't act now (the Kugelstoßpendel's Loslassen while the balls swing) */
+.button:disabled, .button:disabled:hover { color: var(--grey-mid); border-color: var(--line); background: none; cursor: default; }
 .button.primary { border-color: var(--red); }
 .button.primary:hover { background: var(--red); }
 .icon-button[aria-pressed="true"] { background: var(--paper); color: var(--ink); border-color: var(--paper); }

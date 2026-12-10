@@ -3,8 +3,9 @@
 What was built and why: the decisions behind the site and its simulations, for anyone (or any Claude session) who
 extends it or adds the next simulation. **How to** set up, build and publish is in `README.md`.
 
-Built by Carlo (physics education group, Göttingen) with Claude, from 2026-11-18. Claude writes code and editor
-scripts; Carlo checks in the editor and decides the look.
+Built privately by Carlo von Carnap (who works in Physik und ihre Didaktik, Universität Göttingen) with Claude, from
+2026-11-18: not a project of the university or of the group. Claude writes all code and editor scripts (not a single
+line is written by hand); Carlo checks in the editor and decides the look.
 
 
 ## 1 Origin and status (2026-11-20)
@@ -20,7 +21,7 @@ untouched); its physics and view scripts were **copied**, not shared: a fix on o
 | Name | **Physikversuche** (until 2026-11-28 "Vorlesungsversuche": the roadmap goes beyond the lecture) |
 | Site | static, GitHub Pages, published on a `site-v*` tag (`.github/workflows/pages.yml`) |
 | Unity | one project `unity-simulations/` for all simulations, Unity 6000.6.4f1, URP, Web |
-| Simulations | `gyroscope/` (Vorlesungskreisel), `foucault/` (Foucault-Pendel, from 2026-11-24, section 11), `stirling/` (Stirling-Motor, from 2026-11-28, section 12), `combustion/` (Verbrennungsmotor, from 2026-11-29, section 13), `bucket/` (Newtons Eimer, from 2026-12-04, section 14), `motor/` (Elektromotor und Generator, from 2026-12-05, section 15), `galton/` (Galton-Brett, from 2026-12-05, section 16), `dipole/` (Hertzscher Dipol und Lecher-Leitung, from 2026-12-06, section 17) |
+| Simulations | `gyroscope/` (Vorlesungskreisel), `foucault/` (Foucault-Pendel, from 2026-11-24, section 11), `stirling/` (Stirling-Motor, from 2026-11-28, section 12), `combustion/` (Verbrennungsmotor, from 2026-11-29, section 13), `bucket/` (Newtons Eimer, from 2026-12-04, section 14), `motor/` (Elektromotor und Generator, from 2026-12-05, section 15), `galton/` (Galton-Brett, from 2026-12-05, section 16), `dipole/` (Hertzscher Dipol und Lecher-Leitung, from 2026-12-06, section 17), `cradle/` (Kugelstoßpendel, from 2026-12-10, section 18) |
 
 
 ## 2 Layout
@@ -51,6 +52,7 @@ unity-simulations/Assets/Bucket/        Newtons Eimer: the same parts (section 1
 unity-simulations/Assets/Motor/         Elektromotor und Generator: the same parts (section 15)
 unity-simulations/Assets/Galton/        Galton-Brett: the same parts; balls drawn instanced, no GameObject per ball (section 16)
 unity-simulations/Assets/Dipole/        Hertzscher Dipol und Lecher-Leitung: the same parts, the field drawn per pixel by its own shader (section 17)
+unity-simulations/Assets/Cradle/        Kugelstoßpendel: the same parts; the physics in two time scales with a Zeitlupe of its own (section 18)
 unity-simulations/Assets/WebGLTemplates/Noir   loading screen of the full-window version (<sim>/sim/index.html)
 assets/                     the site: noir.css (its colours include `--current`, the copper of the Strom dots and
                             the scope's current trace, since 2026-12-05), sim.js, fonts/ (Bebas Neue, Inter; SIL OFL), thumbs/ (start page)
@@ -362,6 +364,41 @@ paused`.
 The lamps, the ruler, the angle scale and the pilot lamp are not helpers (they stay with all switches off).
 
 
+### Kugelstoßpendel
+
+Same mechanics, `CradleBridge` (with `CradleViews`, `CradleSound` on `WebBridge`; `SimulationTime` on an object of its
+own, as on the Galton-Brett):
+
+| Command | Value | Effect |
+|---|---|---|
+| `ApplyPreset` | JSON, complete state `{balls, liftLeft, liftRight, angleDeg, contact: "touching" \| "gap", gapMm, oddMaterial: "steel" \| "aluminium" \| "carbide" \| "lead", oddPlace: "end" \| "middle", slowMotion, released, timeScale, paused, show}` (missing keys → defaults of `CradlePreset`) | a new row, lifted at once and held; `released`: swinging at once (Abklingen) |
+| `SetHelpers` | JSON, partial `{momentum, force, energy, labels}` | live |
+| `SetBalls` | number (2–7) | a new row; lifted again (drawn, 0.8 s) and held |
+| `SetLiftLeft`, `SetLiftRight` | number (the page 0–4; together at most the balls) | likewise |
+| `SetAngle` | number, ° (10–45) | likewise |
+| `SetContact` | `"touching"` / `"gap"` (1 mm) | likewise |
+| `SetOddMaterial`, `SetOddPlace` | `"steel"` / `"aluminium"` / `"carbide"` / `"lead"`; `"end"` (the left one) / `"middle"` | likewise |
+| `SetSlowMotion` | 0–1 | Zeitlupe beim Stoß, live |
+| `Release` | — | Loslassen (not `Start`: Unity calls that itself) |
+| `SetTimeScale` | number, the Tempo (0.05 … 10; the page 0.05 … 1, Abklingen up to 10) | live; *not* Unity's time scale |
+| `SetPaused`, `SetSound` | 0–1 | |
+| `SetView` | `"start"` / `"contact"` (also `"close"`) / `"scope"` | the camera glides to the struck contact (low, from the side) or the oscilloscope's screen and back |
+| `SetViewAt` | JSON `{"x","y","detail"}`: the canvas point, 0…1 from the bottom left | a double-click: the screen if it points there, else the contact nearest along the row; `detail` if it misses both |
+| `SetCamera` | JSON `{yaw, pitch, distance, x, y, z}` | a test hook for screenshots (any pose, offset from the view target); the page doesn't use it |
+| `Restart` | — | Neustart: the balls lifted again (drawn) and held |
+
+Simulation → page: `{source: "cradle", type: "ready" | "state", …}`; state ~10 Hz real time, also paused: `run, time (s since
+the release), stage ("rest" | "lifted" | "swinging" | "impact"), balls, liftLeft, liftRight, angleDeg, contact, oddMaterial,
+oddPlace, angles[] (°), velocities[] (m/s along the row), contactForces[] (N, per contact), slowdown (the Zeitlupe's
+factor: 1 = none, 8 · 10⁻⁵ = 12 500 × slower), slowMotion, lastImpact {valid, incomingSpeed, durationUs[] (per
+contact, its longest single contact), peakForceKn, maxCompressionUm, velocitiesAfter[] (of the incoming speed),
+energyLoss (share)} (the last finished impact), impact {the same, the one running now; valid false between impacts}, firstImpact {the
+same, the run's first finished impact}, impacts, energy,
+energyCommon, energyStart (J), momentum, timeScale, actualTimeScale, lagging, paused`. Balls are numbered from the left.
+
+The oscilloscope and the scale arcs are not helpers (they stay with all switches off); the arrows' labels follow the
+master switch only.
+
 ## 6 The site
 
 - **Plain static pages**, no framework and no build step: a few pages with sliders and text don't need one, and Carlo
@@ -413,8 +450,10 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
   only the chapter ("Bewegte Bezugssysteme", "Kreisprozesse", "Lorentzkraft und Induktion", "Messen und Statistik"),
   the field is the heading. The Galton-Brett (VL 2) went to its own field at the end as 07 (Carlo, 2026-12-05), not to
   Mechanik as 01 as its plan proposed: no renumbering. The Hertzscher Dipol (tag "Elektromagnetische Wellen") came in
-  as 07 after the Elektromotor (2026-12-06), the Galton-Brett became 08.
-  **The numbers run on through all fields** (01–08), in the lecture's order (Experimentalphysik 1, then 2); a new row
+  as 07 after the Elektromotor (2026-12-06), the Galton-Brett became 08. The Kugelstoßpendel (tag "Erhaltungssätze",
+  VL 4–6) came in as 01 under Mechanik (Carlo, 2026-12-10: in the lecture's order, before the Foucault-Pendel's VL 7);
+  every row after it moved up by one (02–09).
+  **The numbers run on through all fields** (01–09), in the lecture's order (Experimentalphysik 1, then 2); a new row
   goes to its place in its field and the rows after it are renumbered (section 8). A new field (Optik, …) gets its
   own heading. Careful: `.field` is taken by the control panel's rows (`sim.js`), hence `.topic`.
 - **Thumbnails** `assets/thumbs/<name>.svg`, 4:3: greyscale line drawings of the apparatus in its spot pool (written
@@ -429,12 +468,18 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
 - **Hidden buttons**: `.button` and `.icon-button` set `display`, which beat the `hidden` attribute, so a button hidden
   by a page stayed visible (the Stirling's Anwerfen in the wrong tab). Since 2026-12-05 `noir.css` has
   `.button[hidden], .icon-button[hidden] { display: none; }`.
+- **Footer and credit** (Carlo, 2026-12-10): every page's footer says `Carlo von Carnap (Physik und ihre Didaktik,
+  Universität Göttingen) · 100 % vibe-coded` (a non-breaking space in "100 %"). Until then it said only "Physik und
+  ihre Didaktik · Universität Göttingen", as if the group had made it: it is a private project, the group is only
+  where Carlo works, hence in brackets after his name. Unity's `companyName` is "Carlo von Carnap": in `sim.js`, in
+  each build profile's player settings and so in the generated `<sim>/sim/index.html`. A new simulation's page and
+  profile take both over.
 
 
 ## 7 Build and deploy
 
 - `SimBuild` builds a simulation's profile straight into its site folder (`../gyroscope/sim`, `../foucault/sim`,
-  `../stirling/sim`, `../combustion/sim`, `../bucket/sim`, `../motor/sim`, `../galton/sim`, `../dipole/sim`); the folder name gives
+  `../stirling/sim`, `../combustion/sim`, `../bucket/sim`, `../motor/sim`, `../galton/sim`, `../dipole/sim`, `../cradle/sim`); the folder name gives
   the file names the page loads (`sim.loader.js`, `sim.data.unityweb`, …). Profile *Web - Gyroscope - Release*:
   derived from the precession original's Pages profile (gzip **with decompression fallback**, because GitHub Pages
   sends no `Content-Encoding`), scene list = the gyroscope scene only, template Noir.
@@ -633,6 +678,19 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
   chrome rods in the spot, the plate (52/53/57, a large surface), the bench and the light (a spot of 34 at 3.4 m,
   64°), the lamps' glow (receiver rated 30 mW, Lecher 50 mW), the start views (Abstrahlung 2.4 m at FOV 60), the
   ruler's numbers, and the frame rate on a phone (with every helper on the plane evaluates Ψ about 13 times a pixel).
+
+- **Kugelstoßpendel** (section 18): written 2026-12-10 from `roadmap_plans/cradle_plan.md` with all its
+  recommendations (Carlo's answer the same day). Set up (*Cradle → Set up everything*) and built (*Cradle → Build web
+  version*) in batch mode with the editor closed; the tests pass in Unity and with `dotnet` (15). Seen only in a headless
+  Firefox (software WebGL, no MSAA there: the wires look dotted): every tab, the Zeitlupe, the close view, the
+  oscilloscope. Not yet seen in the editor, on a phone or by Carlo; the sound not heard. **Before the next `site-v*` tag**
+  commit the build (`cradle/sim/`): the start page already lists row 01. Fixed on the way (first headless screenshots):
+  the scale arcs showed their back face, lit brown by the warm rim light; the balls' highlights were blown discs (own
+  chrome 0.93, spot 9 → 5); the top bar bloomed (dark steel); a warm star at every contact (rim 1.4 → 0.8); the tiny
+  touches of the row counted as impacts. To look at first: the bloom on the balls in the pool (the plan's main risk), the
+  wires (0.6 mm; with MSAA in a real browser), the arrows' sizes in the start view, the energy bars' scale, the
+  oscilloscope's readability, the scale arcs' size (they reach beyond the frame at 50°), the snow standing still, the
+  sound.
 
 ## 11 The Foucault-Pendel: apparatus, physics, display (2026-11-24)
 
@@ -1062,3 +1120,75 @@ the state; not on the Lecher line), Zeitlupe (0,1 … 1 /s); the stage button "V
 the Lecher line, Carlo 2026-12-06: out of place there, the line has no field to see from above); HUD
 Frequenz, Wellenlänge, Zeitlupe ("8,7 · 10⁸-fach"), Sender; Lampe (mW, % of parallel), Drehung (with cos²), Abstand (in
 λ); Lampe, bis zum Spiegel (in λ), Spiegel; Lämpchen and Bügel (mW with their positions), Frequenz.
+
+
+## 18 Kugelstoßpendel: apparatus, physics, display (2026-12-10)
+
+Built from `roadmap_plans/cradle_plan.md` after Carlo's answers of 2026-12-10, all the plan's recommendations: **an
+automatic Zeitlupe at each impact** (a switch in every tab, on in Zeitlupe); **same-size balls of other materials**
+(aluminium, Hartmetall, lead; all grey); **one lead ball** as the inelastic case, no restitution slider; **the Abklingen
+tab only if the tests show the drift** (they do, below); a **linear contact law in the tests only**; **no magnified
+inset** of the contact; **the snow frozen** in the Zeitlupe; **no air track**; **sliders + Loslassen** (no dragging);
+**sound, off by default**; on the start page **Mechanik 01**, the rows after it renumbered. Dimensions estimated.
+
+Apparatus (`CradleSceneSetup`; y up, the row along x, the balls swinging in the x-y plane at z = 0): a black base plate
+62 × 40 cm on four cast-iron feet (a large surface in the spot stays black), two inverted-U ends of dark-steel tube (the
+plan's LectureSteel bloomed into a white streak on the top bar under the spot), the top bars along the row at z = ±15 cm with their axes at 53 cm, the pivot line; seven hooks, each a pivot turned about z by
+θ carrying its ball (Ø 40 mm, an icosphere of 5120 triangles in `CradleChrome`: the shared chrome's colour, smoothness
+0.93 instead of 0.85, so the spot's highlight is a small point; with 0.85 every ball in the pool was a blown white disc
+with a halo, the plan's "five white stars"), an eyelet and the bifilar V of two
+dark-steel wires 0.6 mm thick from clamps on the bars (rigid in the pivot's frame, so they never need updating); 2–7
+balls hang centred, pivots one diameter apart (touching) or 1 mm more (gaps). Behind the outer balls two black scale
+arcs (radius 42.6–46.2 cm about the outer hook, just beyond the ball's bottom; a tick every 5°, numbers every 10°) on
+posts, moved with the row. The bench oscilloscope (the Verbrennungsmotor's housing) stands on the right, turned to the
+start view.
+
+| Decision | Why |
+|---|---|
+| **Each ball a physical pendulum** (`CradleModel`): θᵢ about its own pivot line, I = m (L² + 2/5 R²), L = 40 cm; gravity, air drag (C_d 0.47) and the neighbours' contact forces along the line of centres as generalised torques; positions in 2D | The plan's §3. Contacts away from the bottom (two sides released, the decay) stay exact. |
+| **Hertz + Hunt–Crossley** (`ContactLaw`): F = (4/3) E* √R* δ^{3/2} (1 + α δ̇), α calibrated per pair so the restitution at 1 m/s is the material's (steel on steel **0.98**, Hartmetall 0.97, aluminium 0.85); one dimensionless collision calibrates α, since e depends on α v alone | Hunt–Crossley makes e fall with the speed (steel: 0.996 at 0.2 m/s), as for real balls. The plan named 0.95: with it a touching row lost 14 % of its energy per impact and swung together after 9 impacts, like Hutzler et al.'s sand-filled boules (Fig. 14: ≈ 10 collisions); hard chrome steel is less lossy. 0.98 gives the plan's "dozens of swings". |
+| **Lead: Thornton's elastic-plastic contact** (`ContactMemory`: the largest overlap, the dent δ_p, the unloading stiffness from the flattened radius R_p); yield pressure 60 MPa (hard lead, rate-hardened), tuned to e ≈ 0.2 | No fallback needed. At 1 m/s on steel: e = 0.19, 552 µs, 0.54 kN, 0.29 mm deep; the dent stays (the next contact begins δ_p later). |
+| **Two time scales in one RK4** with the step chosen before each step: 0.5 ms while all pairs are apart; an approaching pair at most half its time to contact (from the closing speed and acceleration); in contact 1/300 of the local period at the turning point (Hertz: dF/dδ where the contact's energy would stop it), up to 1/40 for touches below ≈ 1 cm/s; plastic memory updated only between steps | ≈ 300–500 steps per impact, ≈ 4000 steps per simulated second over the decay (8.7 ms CPU per simulated second in .NET); the gentle touches of a row swinging together would cost ten times more at 1/300. |
+| **The Zeitlupe** (`SlowMotion`): f = clamp(g / (|v| τ), 8 · 10⁻⁵, 1) over the pairs approaching or parting faster than a tenth of the release speed, f_min while a contact that began that fast presses; τ = 0.05 s; f falls at once and rises at most by e per τ | The gap shrinks exponentially in real time: the swing brakes over its last ≈ 5 cm, the contact runs 12 500 × slower (120 µs → 1.5 s), the run-up as smooth as the braking. With gaps each two-ball collision brakes anew: separate clacks. Real time is the Tempo's: at Tempo 0.5 all of it takes twice as long. The touches of a row already swinging together don't start it. |
+| **Impacts** (`CradleTally`): from the first contact closing faster than a tenth of the release speed (at least 2 cm/s; the touches of a row swinging together are not impacts: with 2 cm/s the headless check counted 525 in 100 s instead of ≈ 160) until no contact presses (> 1 N) for 0.1 s (with 20 ms the row, broken up after a few swings, gave two or three impacts per half swing); per contact its longest single contact, the peak force, the largest overlap, each ball's velocity as its last contact opened (later the swing changes it), the energy lost | With gaps the whole sequence of two-ball collisions is one impact. A storage record of all contact forces for the oscilloscope (`CradleRecord`, thinned when full). |
+| **Lifting is drawn** (0.8 s), every change of balls, angle, lift, contact or material builds a new row and lifts it; Loslassen releases | A held row: nothing swings until the red button, as in the lecture. Presets lift at once; Abklingen starts released. |
+| **The oscilloscope** (`CradleScope`): one trace per contact in lanes from the top, F₁₂ …; the time base from the expected duration at the trigger (Hertz's contact time, the pulse's way, the gaps' flights; 1-2-5 per division), widened if the impact runs longer; the force scale from the peak | Touching: overlapping humps along the row in ≈ 0.3 ms; gaps: four separate humps a millisecond apart. In the Zeitlupe the trace is written as slowly as the impact runs. |
+| **Helpers** (`CradleArrows`, `CradleEnergyBars`, Noir/Line on top): Impuls white at each ball (0.26 m per kg m/s, a little above the centre), Kraft red pairs at each contact (4 kN → 3 cm, the pair staggered ±3 mm about the line of centres, smaller heads; at the plan's 6 cm the arrows of two contacts crossed inside the ball between them), shown from 13 mm (forces 9 mm) and hidden below 9 mm (6 mm) (the Elektromotor's lesson); Energie: under each hook potential (grey) and kinetic (white), red between the hooks for the contact, the total at the right with a tick at the release's energy (scale: the release's energy 6.5 cm) | The plan's §4.5. The small residual velocities are in the HUD as numbers. |
+| **The snow's pace** = Tempo × Zeitlupe (capped at 2): it stops in the air during an impact | The plan's second picture: balls frozen mid-clack under hanging flakes. |
+| **Sound** (`CradleSound`): a synthesised clack per impact (loudness ∝ √speed), with gaps a rattle of one click per collision at their real spacing (at the Tempo), lead a dull knock; in the Zeitlupe one clack an octave and more lower | No `OnAudioFilterRead` on the Web. |
+| Light: one spot from above, slightly in front (5 at 1.7 m, 44°/20°; 9 blew the highlights out), rim light 0.8 below the horizon (1.4: a warm star at every contact, where two chrome spheres mirror it), ambient 0.05; camera 0.88 m at FOV 45 (the scenes' 60 made the row small), yaw −15°, pitch 11° | Plan §4.2. The bloom stars on the chrome are the main risk; first to look at. |
+
+Physics notes (tests in `Assets/Cradle/Tests/EditMode`, 15, also with `dotnet test` as in section 11; ≈ 2 s):
+- Two steel balls at 1.025 m/s: contact 120.1 µs (Hertz 120.1), δ_max 41.82 µm (Hertz 41.82), peak 4.13 kN, contact
+  radius 0.65 mm; momentum and energy through the impact to 10⁻⁶; halving the small step changes the outgoing
+  velocities by < 10⁻⁴. Aluminium–steel 120 µs, 2.1 kN; Hartmetall–steel 116 µs, 5.7 kN.
+- Free swing at 30°: the period 1.2914806 s, the physical pendulum's (elliptic integral) to 10⁻⁶.
+- Gaps (1 mm), e = 1: n in, n out for n = 1 … 4, residuals < 2 · 10⁻⁴; aluminium at the end bounces back with
+  −0.488 v and sends out 0.512 v, the two-ball formulas to 10⁻³; Hartmetall sends out 1.33, 0.44 and 0.14 v.
+- **Touching, Hertz, e = 1, one in**: v/v_in = −0.071, −0.030, −0.015, 0.127, 0.989 (the last ball 97.8 % of the energy;
+  the impact 304 µs). Herrmann & Seitz (1982) found balls 1–3 backward and ball 4 with about 12 % of the momentum
+  (as quoted by Hutzler et al. 2004); Hinch & Saint-Jean: two balls leave forward for N = 5. Two in: −0.11, −0.04, 0.21,
+  0.80, 1.14. Linear springs of the same contact time: −0.13, −0.08, −0.03, 0.30, 0.94 (88.8 %): the law decides.
+- **The decay** (touching, one ball at 30°, the calibrated damping, air drag): half the energy in the common swing
+  after 14 s (≈ 22 impacts), 84 % after 60 s, 93 % after 120 s; what is left is ≈ 1/5 of the energy, the common mode's
+  share at the start (Hutzler et al.'s measured θ_final = θ₀/N), less the air's. The energy falls by ≈ 6 % in the first
+  impact. So the Abklingen tab stays. Not compared with the lecture's cradle (no video).
+- Energy never grows (10 s with dissipation); the same settings give the same run, bit for bit.
+- The Zeitlupe: the first impact 5.2 s of real time after the release (0.35 s simulated), 12 500 × slower at the
+  slowest, 4.4 s real from its first contact to its end; a quarter swing later at real time again.
+
+Scene: `CradleScene.unity` started as a file copy of the Stirling's scene (own GUID), the build profile *Web - Cradle -
+Release* as a text copy of the Hertzscher Dipol's (scene list, template scene, product name "Kugelstoßpendel", new
+productGUID, version 1.0.0). Everything else comes from the menu steps (*Cradle → 1 Build apparatus* keeps only camera,
+key light, volume and snow). Own materials for the other balls (aluminium, Hartmetall, lead), the scale, the scope's
+screen, graticule and phosphor, the arrows, the bars and the label.
+
+The page (`cradle/`): tabs Kugelstoßpendel (one lifted, Impuls), Zeitlupe (Zeitlupe on, Impuls and Kraft, [Berührend |
+Mit Spalt]), Andere Kugel (aluminium at the end, Energie; [Aluminium | Stahl | Hartmetall | Blei], [Außen | Mitte]),
+Abklingen (released, 5×, Energie); *Versuch*: Links gehoben, Rechts gehoben (0–4), Kugeln im Gestell (2–7), Auslenkung
+(10–45°), Kontakt, Andere Kugel, Platz, Zeitlupe beim Stoß [Aus | Ein], as the tab needs; *Anzeige*: chips Impuls,
+Kraft, Energie; toolbar pause, Neustart (lifts again), Loslassen (red primary, greyed while the balls swing), Tempo
+0.05 … 1 (Abklingen up to 10), sound; the stage button "Stoß heranholen" (also a double-click, which also brings the
+oscilloscope's screen close); HUD per tab (Stöße, Nach dem Stoß in % of the incoming speed, Zeitlupe as "12 500-fach
+langsamer"; Stoßdauer, Größte Kraft, Größte Eindrückung; Energieverlust; Energie in % of the start, davon Gleichtakt,
+Zeit); a notice when the device can't keep the Tempo.
