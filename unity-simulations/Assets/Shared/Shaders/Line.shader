@@ -1,8 +1,10 @@
 // Unlit lines, ribbons and flat marks: colour × vertex colour (or the colour alone, for meshes without vertex colours:
-// the arrows' cylinder and cone), both faces, no depth write. Blend and
+// the arrows' cylinder and cone), both faces (or as the material's cull), no depth write. Blend and
 // depth test are the material's: additive (One One) for faint lines, opaque (One Zero) for marks; depth test Always
 // (8) for helpers drawn on top of the apparatus (Newtons Eimer: the forces on a parcel at the surface, which point into
 // the opaque ink, and the ideal parabola seen through it from the side). The colour may be HDR: above 1 it blooms.
+// Depth test Greater (5) with back faces culled (_Cull 2) draws only what lies behind other geometry: the Kreisel's
+// arrows inside the rod and behind the disk, dimmed.
 // First used by Newtons Eimer (BucketSceneSetup).
 Shader "Noir/Line" {
     Properties {
@@ -11,6 +13,7 @@ Shader "Noir/Line" {
         [Enum(UnityEngine.Rendering.BlendMode)] _SrcBlend ("Source blend", Float) = 1
         [Enum(UnityEngine.Rendering.BlendMode)] _DstBlend ("Destination blend", Float) = 1
         [Enum(UnityEngine.Rendering.CompareFunction)] _ZTest ("Depth test", Float) = 8
+        [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 0
     }
     SubShader {
         Tags { "RenderType" = "Transparent" "Queue" = "Transparent+100" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" }
@@ -20,7 +23,7 @@ Shader "Noir/Line" {
             Blend [_SrcBlend] [_DstBlend]
             ZWrite Off
             ZTest [_ZTest]
-            Cull Off
+            Cull [_Cull]
 
             HLSLPROGRAM
             #pragma vertex Vert

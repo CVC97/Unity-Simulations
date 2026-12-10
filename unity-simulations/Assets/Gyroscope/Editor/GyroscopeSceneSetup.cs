@@ -34,7 +34,8 @@ public static class GyroscopeSceneSetup {
     // the reflections for the metal (a small studio cubemap, dimmed): without any, steel and chrome mirror the black
     // stage and look black (there is no baked lighting with a reflection probe)
     private const string ReflectionCubemapPath = "Assets/Shared/Textures/studio_reflection.hdr";
-    // a short spike on top of the hub: the trail, the arrows and the precession cone's rim are at its tip
+    // a short spike on top of the hub: the trail and the precession cone's rim are at its tip; L⃗ and ω⃗ reach this far
+    // beyond their proportional length (VectorDisplay.lead)
     private const float SpikeLength = 0.06f;
     // the scale between the original toy top (camera 0.5 m) and this apparatus (camera 2 m): lights, snow, labels
     private const float SceneScale = 4f;
@@ -175,13 +176,19 @@ public static class GyroscopeSceneSetup {
         trail.numCapVertices = 2;
         trail.emitting = true;
 
-        // arrows (the original's emissive materials): thicker for the bigger scene; drawn from the spike's tip
+        // arrows (the original's emissive materials): thicker for the bigger scene; drawn from the pivot, so L⃗ and ω⃗
+        // run through the rod: a second, dimmed pass shows the part inside it or behind the disk
         foreach (VectorArrow3D arrow in gyroscope.GetComponentsInChildren<VectorArrow3D>(true)) {
             var a = new SerializedObject(arrow);
             a.FindProperty("shaftDiameter").floatValue = 0.002f * SceneScale;
             a.FindProperty("headDiameter").floatValue = 0.006f * SceneScale;
             a.FindProperty("headLength").floatValue = 0.012f * SceneScale;
             a.ApplyModifiedPropertiesWithoutUndo();
+            MeshRenderer Part(string name) => ((Transform)a.FindProperty(name).objectReferenceValue).GetComponent<MeshRenderer>();
+            Material visible = Part("shaft").sharedMaterials[0];                // the original's (a rerun keeps it first)
+            var both = new[] { visible, HiddenArrowMaterial(visible) };
+            Part("shaft").sharedMaterials = both;
+            Part("head").sharedMaterials = both;                                // VectorArrow3D copies the shaft's anyway
         }
         // L ≈ 1.3 kg·m²/s at 300 rpm → 0.36 m; ω ≈ 31 rad/s → 0.25 m; D ≈ 0.23 N·m (hanging, 15°) → 0.18 m
         var scales = new Vector3(0.28f, 0.008f, 0.8f);
@@ -189,7 +196,7 @@ public static class GyroscopeSceneSetup {
         vectors.FindProperty("scaleL").floatValue = scales.x;
         vectors.FindProperty("scaleOmega").floatValue = scales.y;
         vectors.FindProperty("scaleD").floatValue = scales.z;
-        vectors.FindProperty("anchorHeight").floatValue = h + SpikeLength;
+        vectors.FindProperty("lead").floatValue = h + SpikeLength;              // the part beyond the spike ∝ the vector
         vectors.ApplyModifiedPropertiesWithoutUndo();
         var rigSettings = new SerializedObject(rig.GetComponent<ApparatusRig>());
         rigSettings.FindProperty("vectorScales").vector3Value = scales;
@@ -463,6 +470,25 @@ public static class GyroscopeSceneSetup {
         Color hdr = color.linear * intensity;
         hdr.a = 1f;
         mat.SetColor("_BaseColor", hdr.gamma);
+        EditorUtility.SetDirty(mat);
+        return mat;
+    }
+
+    // an arrow's part hidden behind the apparatus (inside the rod, behind the disk): Noir/Line, additive, depth test
+    // Greater, front faces only (the arrow's own back faces would pass the test too). The arrow's hue at a fixed, low
+    // brightness: its own glow is ~5 (linear), so even a quarter of it bloomed like the arrow itself
+    private static Material HiddenArrowMaterial(Material visible) {
+        const float brightness = 0.3f;                                          // linear, of the brightest channel
+        Material mat = LoadOrCreate("LectureHidden" + visible.name, "Noir/Line");
+        Color glow = visible.GetColor("_EmissionColor").linear;
+        glow *= brightness / Mathf.Max(glow.maxColorComponent, 1e-4f);
+        glow.a = 1f;
+        mat.SetColor("_Color", glow.gamma);
+        mat.SetFloat("_VertexColors", 0f);
+        mat.SetFloat("_SrcBlend", (float)BlendMode.One);
+        mat.SetFloat("_DstBlend", (float)BlendMode.One);
+        mat.SetFloat("_ZTest", (float)CompareFunction.Greater);
+        mat.SetFloat("_Cull", (float)CullMode.Back);
         EditorUtility.SetDirty(mat);
         return mat;
     }

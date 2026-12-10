@@ -21,11 +21,16 @@ public class VectorDisplay : MonoBehaviour {
     [SerializeField] private float scaleOmega = 4e-4f;                      // m per rad/s
     [SerializeField] private float scaleD = 2.5f;                           // m per N·m
 
-    [Header("Anchor")]
-    // m along the figure axis from the pivot where the arrows start; 0 = at the pivot. The lecture
-    // gyroscope draws them from the spike on top of its long rod, where they would otherwise run hidden inside it.
-    // Taken from the model (not from a transform), so it never lags the pose by a frame.
-    [SerializeField] private float anchorHeight = 0f;
+    [Header("Lead")]
+    // m added to the L⃗ and ω⃗ arrows along their own direction. All arrows start at the pivot (all three vectors are
+    // taken about it, and ω⃗ is the instantaneous axis through it): only there does L⃗ stand on the axis of the force-free
+    // top's cones and ω⃗ on the line where they touch. The lecture gyroscope's rod reaches 0.81 m to the spike, though,
+    // and L⃗ is 0.36 m at 300 rpm; so the arrow runs through the rod (drawn dimmed where hidden) and only the part beyond
+    // the spike is proportional to the vector. D⃗ stands at right angles to the rod and needs no lead. 0 = proportional.
+    [SerializeField] private float lead = 0f;
+    // m of the proportional length over which the lead fades in: a nearly zero L⃗ (the hanging top swinging without
+    // spin) stays a short arrow instead of a rod-long one that flips round as L⃗ passes through zero
+    [SerializeField] private float leadRamp = 0.05f;
 
     private IGyroscopeModelSource controller;
 
@@ -38,10 +43,12 @@ public class VectorDisplay : MonoBehaviour {
     }
 
 
-    // general function to show or hide vectors
-    private void DrawOrHide(ArrowBase arrow, bool show, Vector3 vector, Vector3 pivot) {
-        if (show) {
-            arrow.Draw(pivot, vector);
+    // general function to show or hide vectors; a vector of (nearly) zero length stays hidden, lead or not
+    private void DrawOrHide(ArrowBase arrow, bool show, Vector3 vector, Vector3 pivot, float lead = 0f) {
+        float length = vector.magnitude;
+        if (show && length > 1e-5f) {
+            float l = length + lead * Mathf.Min(1f, length / leadRamp);
+            arrow.Draw(pivot, vector * (l / length));
         } else {
             arrow.Draw(pivot, Vector3.zero);
         }
@@ -60,11 +67,10 @@ public class VectorDisplay : MonoBehaviour {
             return;
         }
         Vector3 pivot = transform.position;                                 // Gyroscope sits exactly at the pivot point
-        if (anchorHeight != 0f) pivot += anchorHeight * PhysicsToUnity.Vector(model.AxisDirection);
 
         // draw the three arrows according to their respective boolean
-        DrawOrHide(arrowL, showL, scaleL * PhysicsToUnity.Vector(model.AngularMomentum), pivot);
-        DrawOrHide(arrowOmega, showOmega, scaleOmega * PhysicsToUnity.Vector(model.AngularVelocity), pivot);
+        DrawOrHide(arrowL, showL, scaleL * PhysicsToUnity.Vector(model.AngularMomentum), pivot, lead);
+        DrawOrHide(arrowOmega, showOmega, scaleOmega * PhysicsToUnity.Vector(model.AngularVelocity), pivot, lead);
         DrawOrHide(arrowD, showD, scaleD * PhysicsToUnity.Vector(model.Torque), pivot);
     }
 }

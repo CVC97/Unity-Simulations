@@ -18,8 +18,9 @@ public class VectorArrow3D : ArrowBase {
         // get the MeshRenderer of shaft and head (GetComponent on shaft/head)
         shaftRenderer = shaft.GetComponent<MeshRenderer>();
         headRenderer = head.GetComponent<MeshRenderer>();
-        // head uses the same material as the shaft (sharedMaterial)
-        headRenderer.sharedMaterial = shaftRenderer.sharedMaterial;                         // sharedMaterial: actual material, material: COPY per object
+        // head uses the same materials as the shaft (sharedMaterials: actual materials, materials: COPIES per object);
+        // a second one draws the mesh again, e.g. the Kreisel's dimmed pass for where the arrow is hidden
+        headRenderer.sharedMaterials = shaftRenderer.sharedMaterials;
     }
 
     public override void Draw(Vector3 origin, Vector3 vector) {
