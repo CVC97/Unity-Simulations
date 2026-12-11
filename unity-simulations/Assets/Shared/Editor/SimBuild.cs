@@ -7,11 +7,11 @@ using UnityEngine;
 // Web builds of the simulations, straight into the site (one folder per simulation, next to its page):
 //   Gyroscope → Build web version, Foucault → Build web version, Stirling → Build web version,
 //   Combustion → Build web version, Bucket → Build web version, Motor → Build web version,
-//   Galton → Build web version, Dipole → Build web version, Cradle → Build web version   (menu)
+//   Galton → Build web version, Dipole → Build web version, Cradle → Build web version, Ginix → Build web version   (menu)
 //   Unity -batchmode -nographics -projectPath unity-simulations -executeMethod SimBuild.BuildGyroscopeFromCommandLine -logFile build.log
 //   (SimBuild.BuildFoucaultFromCommandLine, SimBuild.BuildStirlingFromCommandLine, SimBuild.BuildCombustionFromCommandLine,
 //   SimBuild.BuildBucketFromCommandLine, SimBuild.BuildMotorFromCommandLine, SimBuild.BuildGaltonFromCommandLine,
-//   SimBuild.BuildDipoleFromCommandLine, SimBuild.BuildCradleFromCommandLine likewise)
+//   SimBuild.BuildDipoleFromCommandLine, SimBuild.BuildCradleFromCommandLine, SimBuild.BuildGinixFromCommandLine likewise)
 // Output ../<name>/sim/ (the folder name gives sim.loader.js, sim.data.unityweb, …, which the page loads). The
 // profile sets gzip with decompression fallback: GitHub Pages sends no Content-Encoding. Exits with 0 on success.
 public static class SimBuild {
@@ -33,6 +33,8 @@ public static class SimBuild {
     private const string DipoleOutput = "../dipole/sim";
     private const string CradleProfile = "Assets/Settings/Build Profiles/Web - Cradle - Release.asset";
     private const string CradleOutput = "../cradle/sim";
+    private const string GinixProfile = "Assets/Settings/Build Profiles/Web - Ginix - Release.asset";
+    private const string GinixOutput = "../ginix/sim";
 
 
     [MenuItem("Gyroscope/Build web version")]
@@ -96,6 +98,13 @@ public static class SimBuild {
 
     public static void BuildCradleFromCommandLine() {
         EditorApplication.Exit(Build(CradleProfile, CradleOutput) ? 0 : 1);
+    }
+
+    [MenuItem("Ginix/Build web version")]
+    public static void BuildGinixFromMenu() => Build(GinixProfile, GinixOutput);
+
+    public static void BuildGinixFromCommandLine() {
+        EditorApplication.Exit(Build(GinixProfile, GinixOutput) ? 0 : 1);
     }
 
 

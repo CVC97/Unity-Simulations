@@ -26,7 +26,7 @@ const STAGES = { rest: "in Ruhe", spinup: "Wasser holt auf", rigid: "starre Dreh
 // ---- helpers (what the simulation may draw) ----
 
 const HELPERS = {
-  flow:    { color: "var(--paper)", name: "Strömung", title: "Glitzerteilchen im Wasser und eine Farbspur" },
+  flow:    { color: "var(--paper)", name: "Strömung", title: "Glimmerplättchen im Wasser und eine Farbspur" },
   ideal:   { color: "var(--cone-precession)", name: "Ideale Parabel", title: "Die Parabel bei starrer Drehung und der Wasserstand in Ruhe" },
   cut:     { color: "var(--paper)", name: "Schnitt", title: "Die vordere Hälfte von Glas und Wasser weggeschnitten: das Profil der Oberfläche" },
   forces:  { color: "var(--vec-force)", name: "Kräfte", title: "Die Kräfte auf ein Wasserteilchen an der Oberfläche" },
@@ -117,8 +117,8 @@ const SCENARIOS = [
       geschleudert. Am Rand steigt es auf und strömt darüber langsam zur Achse zurück. Wie eine Eiskunstläuferin, die
       die Arme anzieht, dreht es sich dabei schneller: Von der Wand wandert eine Front nach innen, außen dreht das
       Wasser schon mit, innen noch nicht.</p>
-      <p>Die Pfeile zeigen die Geschwindigkeit entlang eines Radius, die Glitzerteilchen blitzen in der Front auf, wo
-      das Wasser geschert wird, die Farbspur wickelt sich zur Spirale. Bei 90 U/min erreicht die Front den Schwimmer
+      <p>Die Pfeile zeigen die Geschwindigkeit entlang eines Radius. Die Glimmerplättchen kippen in der Front, wo das
+      Wasser geschert wird, und schimmern dort hell und dunkel; die Farbspur wickelt sich zur Spirale. Bei 90 U/min erreicht die Front den Schwimmer
       nach etwa anderthalb Minuten, nach etwa vier dreht alles mit.</p>
       <p class="note"><span class="label-caps">Probieren Sie</span>Mit doppelter Drehzahl neu starten: Die Front
       kommt schneller. Und anhalten: Auch das Abbremsen beginnt am Boden.</p>`,

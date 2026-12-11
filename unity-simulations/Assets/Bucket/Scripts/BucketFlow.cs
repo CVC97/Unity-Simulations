@@ -1,16 +1,18 @@
 using UnityEngine;
 
 
-// The helper "Strömung" (bucket_plan.md §4.3, Carlo 2026-12-04: a rheoscopic liquid): silvery flakes suspended in the
-// ink, seen at the surface, and a dye line.
+// The helper "Strömung" (bucket_plan.md §4.3, Carlo 2026-12-04: a rheoscopic liquid): pearly platelets suspended in
+// the pearl-grey liquid (Carlo, 2026-12-11: a light liquid instead of black ink), seen at the surface, and a dye line.
 //  - The flakes turn with the liquid at their radius (ω(r) of the model). A flake is a tiny platelet; in a shear flow
-//    it tumbles (Jeffery's orbits, about once per 2π / shear) and glints as it turns: its brightness is a base share
-//    plus a glint that grows with the shear r dω/dr and flickers with its own tumbling phase. A liquid turning rigidly
-//    has no shear: an even, still sheen. The spin-up front, where the liquid shears most, becomes a bright ring moving
-//    in from the wall. Suspended, they keep their even spread (the slow radial flow of the interior is not followed).
-//  - The dye line: a radial row of drops, laid towards the camera at each Anlaufen / Anhalten (and at the start), carried
-//    with the liquid (ω and the interior's radial flow u at the surface), so it winds into a spiral where the liquid
-//    lags. Floating, it follows u: during the spin-up it drifts inwards.
+//    it tumbles (Jeffery's orbits, about once per 2π / shear): face-on it mirrors the light (lighter than the liquid),
+//    edge-on it lets the dark through (darker). Its tone is a faint fixed speckle plus a swing between the two that grows
+//    with the shear r dω/dr and turns with its own tumbling phase; drawn alpha-blended, white for the light side and
+//    black for the dark, with the tone's size as alpha. A liquid turning rigidly has no shear: an even, still sheen. The
+//    spin-up front, where the liquid shears most, becomes a shimmering ring of light and dark streaks moving in from the
+//    wall. Suspended, they keep their even spread (the slow radial flow of the interior is not followed).
+//  - The dye line: a radial row of dark drops, laid towards the camera at each Anlaufen / Anhalten (and at the start),
+//    carried with the liquid (ω and the interior's radial flow u at the surface), so it winds into a spiral where the
+//    liquid lags. Floating, it follows u: during the spin-up it drifts inwards.
 // Angles advance with the controller's shown time (slowed with the parts when the frames can't keep up). The particles
 // are set every frame in the Room's space (this object sits at the Room's origin). With the cut ("Schnitt", BucketCut)
 // those on the removed half, towards the camera, are not drawn.
@@ -23,10 +25,10 @@ public class BucketFlow : MonoBehaviour {
     [SerializeField] private float flakeSize = 0.0011f;
     [SerializeField] private float dyeSize = 0.0022f;
     [SerializeField] private float lift = 0.0008f;                              // m above the surface (no flicker with it)
-    [SerializeField] private float baseBrightness = 0.07f;
-    [SerializeField] private float glintBrightness = 0.6f;
-    [SerializeField] private float shearScale = 0.3f;                           // 1/s: the shear at which the glint is ¾ on
-    [SerializeField] private float dyeBrightness = 0.45f;
+    [SerializeField] private float baseTone = 0.12f;                            // the speckle at rest: alpha of a flake
+    [SerializeField] private float glintTone = 0.8f;                            // the swing in the shear, alpha at most
+    [SerializeField] private float shearScale = 0.3f;                           // 1/s: the shear at which the swing is ¾ on
+    [SerializeField] private float dyeTone = 0.8f;                              // the dye's darkness (alpha of black)
 
     private ParticleSystem system;
     private ParticleSystem.Particle[] particles;
@@ -49,7 +51,7 @@ public class BucketFlow : MonoBehaviour {
         for (int i = 0; i < flakes; i++) {
             flakeR[i] = radius * Mathf.Sqrt((float)random.NextDouble());        // even over the area
             flakeAngle[i] = 2 * Mathf.PI * (float)random.NextDouble();
-            flakeBase[i] = 0.35f + 0.65f * (float)random.NextDouble();
+            flakeBase[i] = 2f * (float)random.NextDouble() - 1f;                 // −1 … 1: darker or lighter
             flakePhase[i] = 2 * Mathf.PI * (float)random.NextDouble();
         }
         for (int i = 0; i < particles.Length; i++) {
@@ -77,10 +79,11 @@ public class BucketFlow : MonoBehaviour {
             flakeAngle[i] = Mathf.Repeat(flakeAngle[i] + (float)m.RateAt(r) * dt, 2 * Mathf.PI);
             float shear = Mathf.Abs((float)m.ShearAt(r));
             flakePhase[i] = Mathf.Repeat(flakePhase[i] + 2f * shear * dt, 2 * Mathf.PI);    // tumbling, twice a glint per turn
-            float glint = Tanh(shear / shearScale) * Mathf.Pow(0.5f + 0.5f * Mathf.Sin(flakePhase[i]), 4f);
-            float b = baseBrightness * flakeBase[i] + glintBrightness * glint;
+            float turn = Mathf.Sin(flakePhase[i]);
+            float glint = Tanh(shear / shearScale) * turn * Mathf.Abs(turn);    // face-on +1, edge-on −1
+            float tone = baseTone * flakeBase[i] + glintTone * glint;
             particles[i].position = new Vector3(r * Mathf.Cos(flakeAngle[i]), bottom + (float)m.HeightAt(r) + lift, r * Mathf.Sin(flakeAngle[i]));
-            particles[i].startColor = Grey(b);
+            particles[i].startColor = Tone(tone);
             particles[i].startSize = cutting && Removed(particles[i].position, towards) ? 0f : flakeSize;
         }
         float radius = (float)m.Radius - 0.001f;
@@ -91,7 +94,7 @@ public class BucketFlow : MonoBehaviour {
             r = dyeR[k];
             int i = flakes + k;
             particles[i].position = new Vector3(r * Mathf.Cos(dyeAngle[k]), bottom + (float)m.HeightAt(r) + 1.5f * lift, r * Mathf.Sin(dyeAngle[k]));
-            particles[i].startColor = Grey(dyeBrightness);
+            particles[i].startColor = Tone(-dyeTone);
             particles[i].startSize = cutting && Removed(particles[i].position, towards) ? 0f : dyeSize;
         }
         system.SetParticles(particles, particles.Length);
@@ -118,8 +121,10 @@ public class BucketFlow : MonoBehaviour {
         return (1f - e) / (1f + e);
     }
 
-    private static Color32 Grey(float brightness) {
-        byte v = (byte)Mathf.RoundToInt(255f * Mathf.Clamp01(brightness));
-        return new Color32(v, v, v, 255);
+    // > 0: white over the liquid, < 0: black, the size as alpha (the material blends by alpha)
+    private static Color32 Tone(float tone) {
+        byte v = tone > 0f ? (byte)255 : (byte)0;
+        byte a = (byte)Mathf.RoundToInt(255f * Mathf.Clamp01(Mathf.Abs(tone)));
+        return new Color32(v, v, v, a);
     }
 }

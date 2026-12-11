@@ -526,6 +526,10 @@ h3 { font-size: 1.3rem; margin: 1.5rem 0 0.4rem; }
 .field output small { color: var(--grey); }
 .field > input, .field > .segmented { grid-column: 1 / -1; }
 .field > .segmented { display: grid; grid-template-columns: 1fr 1fr; }
+/* more than two options wrap into rows: a line above each further row, none at the start of a row (the Kugelstoßpendel's
+   four materials, the Elektromotor's three circuits) */
+.field > .segmented button:nth-child(n+3) { border-top: 1px solid var(--line-strong); }
+.field > .segmented button:nth-child(2n+1) { border-left: none; }
 
 /* range: thin track, red fill up to the value (--fill, set by sim.js), square thumb */
 input[type="range"] {
@@ -644,6 +648,46 @@ input[type="range"]:focus-visible::-moz-range-thumb { outline: 2px solid var(--r
 .sim.is-full .stage { aspect-ratio: auto; flex: 1; min-height: 0; }
 .sim:fullscreen { background: var(--ink); }
 
+
+/* ---- inputs beyond sliders (the GINIX page, 2026-12-11): a material list, a number field, a file button, a group
+   folded away ("Mehr"); the same sharp, bordered look as the buttons ---- */
+.field > select, .field > .number { grid-column: 1 / -1; }
+select, input[type="number"] {
+	height: var(--control);
+	width: 100%;
+	padding: 0 0.6rem;
+	background: var(--grey-dark);
+	border: 1px solid var(--line-strong);
+	border-radius: 0;
+	color: var(--paper);
+	font: inherit;
+	font-size: 0.85rem;
+	font-variant-numeric: tabular-nums;
+}
+select:hover, input[type="number"]:hover, select:focus-visible, input[type="number"]:focus-visible { border-color: var(--grey); outline: none; }
+.number { display: flex; align-items: center; gap: 0.6rem; }
+.number input { flex: 1; }
+.number span { font-size: 0.85rem; color: var(--grey); }
+.field .hint { grid-column: 1 / -1; font-size: 0.75rem; color: var(--grey); margin: 0; }
+.subgroup { display: flex; flex-direction: column; gap: 1rem; padding-left: 0.75rem; border-left: 1px solid var(--line); }
+.subgroup-head { font-size: 0.85rem; color: var(--paper); display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+details.more { border-top: 1px solid var(--line); padding-top: 0.75rem; }
+details.more > summary {
+	cursor: pointer;
+	list-style: none;
+	font-size: 0.75rem;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	color: var(--grey);
+}
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary::before { content: "+ "; }
+details.more[open] > summary::before { content: "− "; }
+details.more[open] > summary { margin-bottom: 1rem; }
+details.more > .more-body { display: flex; flex-direction: column; gap: 1rem; }
+.toolbar .segmented button { height: calc(var(--control) - 2px); }
+/* a sub-headline under the title (GINIX: "Röntgenholographie") */
+.subhead { margin: -0.2rem 0 1.1rem; color: var(--grey); }
 
 /* ---- wide screens: panel beside the stage, as tall as the stage block (it scrolls inside) ---- */
 @media (min-width: 64rem) {

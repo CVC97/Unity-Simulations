@@ -480,6 +480,22 @@ public class NoirBuild {
         return mat;
     }
 
+    // alpha-blended with vertex colours (Newtons Eimer's flakes and dye, which must darken a light liquid as well as
+    // lighten it): as VertexAdditive, but over the scene by the vertex colour's alpha (URP's Alpha mode, no
+    // premultiply keyword for the validation to strip)
+    public Material VertexAlpha(string name, Color color, Texture2D texture) {
+        Material mat = VertexAdditive(name, color, texture);
+        mat.SetFloat("_Blend", 0f);
+        mat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+        mat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+        mat.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
+        mat.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
+        mat.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+        mat.DisableKeyword("_ALPHAMODULATE_ON");
+        EditorUtility.SetDirty(mat);
+        return mat;
+    }
+
     // additive with vertex colours (phosphor, motes, flames, arrows): a copy of the Kreisel's trail material (URP
     // Particles/Unlit), additive, both faces, no depth write; `color` may be HDR (above 1: it blooms)
     public Material VertexAdditive(string name, Color color, Texture2D texture) {

@@ -2,13 +2,13 @@ using UnityEngine;
 
 
 // The liquid's free surface (bucket_plan.md §4.1), the shot: a radial mesh (rings × segments) rebuilt from the model's
-// h(r) whenever the profile changed, the normals from dh/dr = r ω²/g. Dark and very glossy (BucketInk), so the spot
-// and the studio reflection mirror in it and open up as it curves. The liquid's side (a tube of height 1, scaled to the
+// h(r) whenever the profile changed, the normals from dh/dr = r ω²/g. A lit pearl grey, nearly matte (BucketInk, the
+// old name), so it darkens where it tilts away from the light and shows the curve. The liquid's side (a tube of height 1, scaled to the
 // rim's height) shows the column through the glass. Sits on the Surface object, under the Room at the axis, its
 // origin at the liquid's bottom; axisymmetric, so it doesn't turn with the bucket.
 // Cut ("Schnitt", BucketCut): only the half with local z ≥ 0 is drawn (BucketCut turns this object so that it is the
 // half away from the camera), the side wall likewise, and the section face closes it: in the local x-y plane, from the
-// bottom up to the profile h(|x|), facing the camera; plain dark grey (black ink in section would vanish on black).
+// bottom up to the profile h(|x|), facing the camera; an unlit grey a little darker than the lit surface.
 [RequireComponent(typeof(MeshFilter))]
 public class BucketSurface : MonoBehaviour {
     [SerializeField] private BucketController controller;

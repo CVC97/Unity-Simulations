@@ -21,7 +21,7 @@ untouched); its physics and view scripts were **copied**, not shared: a fix on o
 | Name | **Physikversuche** (until 2026-11-28 "Vorlesungsversuche": the roadmap goes beyond the lecture) |
 | Site | static, GitHub Pages, published on a `site-v*` tag (`.github/workflows/pages.yml`) |
 | Unity | one project `unity-simulations/` for all simulations, Unity 6000.6.4f1, URP, Web |
-| Simulations | `gyroscope/` (Vorlesungskreisel), `foucault/` (Foucault-Pendel, from 2026-11-24, section 11), `stirling/` (Stirling-Motor, from 2026-11-28, section 12), `combustion/` (Verbrennungsmotor, from 2026-11-29, section 13), `bucket/` (Newtons Eimer, from 2026-12-04, section 14), `motor/` (Elektromotor und Generator, from 2026-12-05, section 15), `galton/` (Galton-Brett, from 2026-12-05, section 16), `dipole/` (Hertzscher Dipol und Lecher-Leitung, from 2026-12-06, section 17), `cradle/` (Kugelstoßpendel, from 2026-12-10, section 18) |
+| Simulations | `gyroscope/` (Vorlesungskreisel), `foucault/` (Foucault-Pendel, from 2026-11-24, section 11), `stirling/` (Stirling-Motor, from 2026-11-28, section 12), `combustion/` (Verbrennungsmotor, from 2026-11-29, section 13), `bucket/` (Newtons Eimer, from 2026-12-04, section 14), `motor/` (Elektromotor und Generator, from 2026-12-05, section 15), `galton/` (Galton-Brett, from 2026-12-05, section 16), `dipole/` (Hertzscher Dipol und Lecher-Leitung, from 2026-12-06, section 17), `cradle/` (Kugelstoßpendel, from 2026-12-10, section 18), `ginix/` (GINIX-Experiment, Röntgenholographie, from 2026-12-11, section 19) |
 
 
 ## 2 Layout
@@ -53,6 +53,7 @@ unity-simulations/Assets/Motor/         Elektromotor und Generator: the same par
 unity-simulations/Assets/Galton/        Galton-Brett: the same parts; balls drawn instanced, no GameObject per ball (section 16)
 unity-simulations/Assets/Dipole/        Hertzscher Dipol und Lecher-Leitung: the same parts, the field drawn per pixel by its own shader (section 17)
 unity-simulations/Assets/Cradle/        Kugelstoßpendel: the same parts; the physics in two time scales with a Zeitlupe of its own (section 18)
+unity-simulations/Assets/Ginix/         GINIX-Experiment: the same parts; nothing moves in time, the pictures are computed on change in stepped jobs (section 19)
 unity-simulations/Assets/WebGLTemplates/Noir   loading screen of the full-window version (<sim>/sim/index.html)
 assets/                     the site: noir.css (its colours include `--current`, the copper of the Strom dots and
                             the scope's current trace, since 2026-12-05), sim.js, fonts/ (Bebas Neue, Inter; SIL OFL), thumbs/ (start page)
@@ -399,6 +400,39 @@ energyCommon, energyStart (J), momentum, timeScale, actualTimeScale, lagging, pa
 The oscilloscope and the scale arcs are not helpers (they stay with all switches off); the arrows' labels follow the
 master switch only.
 
+### GINIX-Experiment
+
+Same mechanics, `GinixBridge` (with `GinixViews` on `WebBridge`; the controller, the apparatus and the monitors on the
+Lab object; no `SimulationTime`, no sound, no pause, no Tempo: nothing runs in time). Lengths in metres from the source
+(the focus), the energy in keV.
+
+| Command | Value | Effect |
+|---|---|---|
+| `ApplyPreset` | JSON, complete state `{tab: "lattice" \| "object" \| "both" \| "carpet", energyKeV, source: "kb" \| "waveguide", sourceFwhmNm (0 = the estimate), detectorZ, lattice: {on, z, material, period, duty, thickness, inverse}, object: {on, z, image: "tiger" \| "custom", material, thickness, width, invert}, carpet: {mode: "object" \| "lattice", at: "object" \| "detector", from, to}, objectMonitor: "intensity" \| "phase", show}` (missing keys → defaults of `GinixPreset`) | the tab's setup; the stages glide there (the page's first preset: at once) |
+| `SetHelpers` | JSON, partial `{cone, carpetInBeam, labels}` | live |
+| `SetEnergy` | number, keV (5–20; the table's range) | recomputed |
+| `SetSource` | `"kb"` / `"waveguide"` | the waveguide drives into the focus or out; recomputed |
+| `SetDetectorZ` | number, m (5.13167–5.33167) | the detector and the tube's end follow; recomputed |
+| `SetLattice`, `SetObject`, `SetCarpet` | JSON, partial (the preset's sub-objects) | recomputed; the order is kept (the lattice at least 5 % before the object plane in Gitter and Gitter und Objekt, and in the carpet's object scan); in the carpet tab a change of the scanned element's `z` alone moves only the marker |
+| `SetObjectImage` | JSON `{size, data}`: base64 of size² grey bytes, row 0 at the top (16–1024; the page sends 512) | the viewer's picture, kept for the session; used with `object.image = "custom"` |
+| `SetObjectMonitor` | `"intensity"` / `"phase"` | the left monitor only, no recomputation |
+| `SetDragging` | 0–1 | while 1: a 256² preview (the carpet 96 × 256) at once per change; at 0 the full grid |
+| `SetView` | `"start"` / `"sample"` (also `"close"`) / `"monitors"` / `"screen0"` … `"screen2"` / `"detector"` | the camera glides there |
+| `SetViewAt` | JSON `{"x","y","detail"}`: the canvas point, 0…1 from the bottom left | a double-click: that screen, the detector, the stage nearest along the beam, else `detail` |
+| `SetCamera` | JSON `{yaw, pitch, distance, x, y, z}` | a test hook for screenshots (offset from the focus); the page doesn't use it |
+| `Restart` | — | the last preset again (the page's Neustart sends the tab's preset itself) |
+
+Simulation → page: `{source: "ginix", type: "ready" | "state", …}`; state after every finished computation and when
+"computing" changes (not at 10 Hz): `run, tab, energyKeV, wavelength, xraySource ("kb" | "waveguide"; `source` is the
+sender), sourceFwhm, latticeOn, objectOn, zL, zO, zD, latticeToObject, latticeToDetector, objectToDetector (each `{valid,
+M, zEff, fresnelPixel, fresnelFeature, zEffOverTalbot}`; `fresnelFeature` per lattice period, for O → D per object
+width / 30), talbot, latticePhase, latticeAbsorption, objectPhase, objectAbsorption, pixelAtObject, fieldOfView,
+sourceBlurAtObject, finestFringe, visibilityObject, visibilityDetector (−1: no lattice), carpetMode, carpetFrom, carpetTo,
+carpetOrders[], computing, preview, computeMs, customImage`.
+
+The monitors and the parameter screen are instruments (they stay with all switches off); the object monitor's
+Intensität | Phase is an instrument setting outside the master switch.
+
 ## 6 The site
 
 - **Plain static pages**, no framework and no build step: a few pages with sliders and text don't need one, and Carlo
@@ -452,7 +486,8 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
   Mechanik as 01 as its plan proposed: no renumbering. The Hertzscher Dipol (tag "Elektromagnetische Wellen") came in
   as 07 after the Elektromotor (2026-12-06), the Galton-Brett became 08. The Kugelstoßpendel (tag "Erhaltungssätze",
   VL 4–6) came in as 01 under Mechanik (Carlo, 2026-12-10: in the lecture's order, before the Foucault-Pendel's VL 7);
-  every row after it moved up by one (02–09).
+  every row after it moved up by one (02–09). The GINIX-Experiment (tag "Röntgenoptik") came in as 09 under the new
+  heading *Optik* (2026-12-11), between Elektrodynamik and Statistische Physik (roadmap §5); the Galton-Brett became 10.
   **The numbers run on through all fields** (01–09), in the lecture's order (Experimentalphysik 1, then 2); a new row
   goes to its place in its field and the rows after it are renumbered (section 8). A new field (Optik, …) gets its
   own heading. Careful: `.field` is taken by the control panel's rows (`sim.js`), hence `.topic`.
@@ -468,10 +503,10 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
 - **Hidden buttons**: `.button` and `.icon-button` set `display`, which beat the `hidden` attribute, so a button hidden
   by a page stayed visible (the Stirling's Anwerfen in the wrong tab). Since 2026-12-05 `noir.css` has
   `.button[hidden], .icon-button[hidden] { display: none; }`.
-- **Footer and credit** (Carlo, 2026-12-10): every page's footer says `Carlo von Carnap (Physik und ihre Didaktik,
-  Universität Göttingen) · 100 % vibe-coded` (a non-breaking space in "100 %"). Until then it said only "Physik und
-  ihre Didaktik · Universität Göttingen", as if the group had made it: it is a private project, the group is only
-  where Carlo works, hence in brackets after his name. Unity's `companyName` is "Carlo von Carnap": in `sim.js`, in
+- **Footer and credit** (Carlo, 2026-12-10): every page's footer says `Carlo von Carnap · Physik und ihre Didaktik,
+  Universität Göttingen · 100 % vibe-coded` (a non-breaking space in "100 %"; no brackets, Carlo). Until then it said
+  only "Physik und ihre Didaktik · Universität Göttingen", as if the group had made it: it is a private project, the
+  group is where Carlo works, so it follows his name. Unity's `companyName` is "Carlo von Carnap": in `sim.js`, in
   each build profile's player settings and so in the generated `<sim>/sim/index.html`. A new simulation's page and
   profile take both over.
 
@@ -479,7 +514,7 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
 ## 7 Build and deploy
 
 - `SimBuild` builds a simulation's profile straight into its site folder (`../gyroscope/sim`, `../foucault/sim`,
-  `../stirling/sim`, `../combustion/sim`, `../bucket/sim`, `../motor/sim`, `../galton/sim`, `../dipole/sim`, `../cradle/sim`); the folder name gives
+  `../stirling/sim`, `../combustion/sim`, `../bucket/sim`, `../motor/sim`, `../galton/sim`, `../dipole/sim`, `../cradle/sim`, `../ginix/sim`); the folder name gives
   the file names the page loads (`sim.loader.js`, `sim.data.unityweb`, …). Profile *Web - Gyroscope - Release*:
   derived from the precession original's Pages profile (gzip **with decompression fallback**, because GitHub Pages
   sends no `Content-Encoding`), scene list = the gyroscope scene only, template Noir.
@@ -606,6 +641,17 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
   5 cm and a strip of centimetre ticks) and **the cut** (the chip Schnitt, section 14); written, compiled outside
   Unity, set up and built in batch mode 2026-12-06 (tests pass), not yet seen: screenshots next. To look at first: the section's grey (0.045) and the cut edges (0.2), whether the
   clear glass still reads as glass (only highlights now), the scale strip, the flakes at the cut.
+  **Round 3, a light liquid** (Carlo, 2026-12-11, on a screenshot of Flüssigkeitsspiegel: "much better with a much
+  lighter looking fluid", grey, white or Sin City's yellow; chose **grey**): the liquid pearl grey, the flakes
+  alpha-blended light and dark, the dye dark, the section grey 0.3, the mirror lamp halved (section 14). The page's
+  description says what the liquid is (water with mica platelets, rheoscopic) instead of "mit Tinte geschwärzt", and
+  its scale as it is since round 2 (a ring every 5 cm, a centimetre scale), no longer rings a centimetre apart; the
+  Strömung chip and the Anlaufen text say "Glimmerplättchen" that shimmer light and dark. Set up, tested (12/12) and
+  built in batch mode 2026-12-11; two rounds of headless screenshots (every tab; Anlaufen and Parabel from above): the
+  paraboloid now reads as a shaded bowl, from above the spin-up's front as a raised ring with the speckle in the outer
+  band, the forces and the dashed ideal curve stay clear over the grey. To look at: whether the flakes show the front
+  at full resolution (headless, the bucket is ≈ 160 px across), the grey's brightness in the spot, the mirror tab's
+  lit surface, the velocity arrows (white on light grey).
 - **Elektromotor und Generator** (section 15): written 2026-12-05 from `roadmap_plans/motor_plan.md`. Set up (*Motor →
   Set up everything*) and built (*Motor → Build web version*) in batch mode with the editor closed; the tests pass in
   Unity and with `dotnet` (24). Seen only in a headless Firefox (software WebGL, a low frame rate): screenshots of every
@@ -691,6 +737,20 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
   wires (0.6 mm; with MSAA in a real browser), the arrows' sizes in the start view, the energy bars' scale, the
   oscilloscope's readability, the scale arcs' size (they reach beyond the frame at 50°), the snow standing still, the
   sound.
+
+- **GINIX-Experiment** (section 19): written 2026-12-11 from `roadmap_plans/ginix_plan.md` with the plan's
+  recommendations for its open questions (one carpet tab with the mode as a switch, no photon noise, one order only,
+  no sound) and the tiger's defaults tuned on images (below). Set up (*Ginix → Set up everything*) and built (*Ginix →
+  Build web version*) in batch mode with the editor closed; the tests pass in Unity and with `dotnet` (15). Seen only in
+  a headless Firefox (software WebGL): every tab, the close views, the upload, the drag preview (21 ms per step in
+  WebAssembly, the full picture 0.33–0.4 s). Not yet seen in the editor, on a phone or by Carlo. **Before the next
+  `site-v*` tag** commit the build (`ginix/sim/`): the start page already lists row 09. To look at first: the start view
+  (yaw 38°, 2.1 m; the stages are small in it, the desk's three screens in the foreground right), the monitors' white
+  (0.8) and the parameter screen's legibility (a single screen by double-click), the key light's pool (22°; it caught the
+  tank's end, then the tube's start, before it was narrowed), the bright point at the waveguide's holder, the carpet's
+  sheet in the beam (`GinixSheet` 0.55: faint, as true to its size), the tiger's look on the membrane in the close view,
+  the labels' overlap at the focus. Open from the plan: the real source sizes (300 nm and 20 nm are estimates), photon
+  noise (the waveguide's lower flux), a monospaced font for the parameter screen (now `<mspace>` on Liberation Sans).
 
 ## 11 The Foucault-Pendel: apparatus, physics, display (2026-11-24)
 
@@ -879,11 +939,11 @@ screen's arm at 0.56 m, the frosted screen Ø 24 mm on a rod whose length the co
 | **The frame switch** (the Foucault's pattern): everything but the camera and the helpers under the `Room` object, which the controller turns by −Ω_b t in the bucket's frame; the key light under the Room too | The bucket stands and the lab turns about it, lit as before; switching back freezes the room where it is (still a correct lab view, from another side). |
 | **Helpers in the plane facing the camera, drawn by `BucketLines` into meshes with `Noir/Line`** (a new shared shader: unlit, vertex colours or a plain colour, additive or opaque, depth test Always or LessEqual): the ideal paraboloid and rest level (dashed, on top), the actual profile, the velocity arrows along a radius (in the bucket's frame relative to it), the mirror's rays; the forces as `VectorArrow3D` on top with `VectorLabel`s | The forces point into the opaque ink and the parabola is seen through it from the side: drawn on top, like the lecture's chalk drawing. URP Unlit has no depth-test switch; one small shader covers all of them. |
 | **The forces** at a parcel 6 cm from the axis on the surface, per unit mass (0.6 cm per m/s²): G⃗ grey, F⃗_D (the pressure, ⊥ the surface) white; lab: F⃗_zp red (= their sum); bucket: F⃗_zf red, and F⃗_C red while the liquid moves relative to the bucket (shown above 2 % of g) | Lab and bucket frame tell the same balance in two ways; the Coriolis force appears whenever the rate is changed in the bucket's frame. |
-| **The flow (Carlo's choice: rheoscopic)** (`BucketFlow`): 4000 flakes at the surface turning with ω(r), each glinting with its own tumbling phase at twice the shear rate, the glint growing as tanh(shear / 0.3 s⁻¹); a dye line of 160 drops laid towards the camera at each Anlaufen / Anhalten, carried with ω and the interior's u | The spin-up front, where the liquid shears, becomes a bright ring moving in from the wall; rigid rotation an even, still sheen. The dye winds into a spiral. |
-| **The ink**: URP Lit, black (0.01), smoothness 0.95; the side wall a tube scaled to the rim's height | The shot is the surface: the spot and the studio cubemap mirror in it and open up as it curves. |
-| No snow | The flakes are this scene's particles; snow over the black liquid read as a second flow. |
+| **The flow (Carlo's choice: rheoscopic)** (`BucketFlow`): 7000 flakes (1.3 mm) at the surface turning with ω(r), each tumbling with its own phase at twice the shear rate; since 2026-12-11 alpha-blended (`NoirBuild.VertexAlpha`), white face-on and black edge-on, alpha a faint fixed speckle (0.05) plus a swing growing as tanh(shear / 0.3 s⁻¹) (up to 1); a dark dye line of 160 drops laid towards the camera at each Anlaufen / Anhalten, carried with ω and the interior's u | The spin-up front, where the liquid shears, becomes a shimmering band of light and dark platelets moving in from the wall; rigid rotation an even, still sheen. The dye winds into a spiral. (Additive white glints until 2026-12-11: they only work on black.) |
+| **The liquid: pearl grey** (Carlo, 2026-12-11; until then black ink): URP Lit, neutral 0.26, metallic 0, smoothness 0.35 (`BucketInk`, the old asset name); the side wall a tube scaled to the rim's height | A real rheoscopic liquid (mica platelets in water) is pearly grey, and so is mercury, the real liquid mirror; it stays in the collection's greys. The black ink, glossy, showed only highlights, so the paraboloid looked flat; lit and nearly matte, the surface darkens where it tilts from the key light and shows its curve (from above the front of the spin-up shows as a raised ring). The spot gives ≈ 2.9 × albedo on the flat surface: 0.26 stays below the bloom; white would have bloomed into a disc. At smoothness 0.55 the key light's highlight was a hot streak from the side and a white blob from above. The mirror tab's lamp at 2 (4 for the ink). |
+| No snow | The flakes are this scene's particles; snow over the liquid read as a second flow. |
 | **Clear glass** (Carlo, 2026-12-06): `BucketGlass` without environment reflections (the Galton-Brett's glass); the scale a ring every 5 cm plus a strip of centimetre ticks on one side, turning with the glass | The studio cubemap in the curved glass made a milky grey shell that hid the ink (from above a white inner wall), and the rings every centimetre all round made a cage. |
-| **The cut ("Schnitt", a helper chip; Carlo, 2026-12-06)** (`BucketCut` on the Room): the half of glass and liquid towards the camera cut away along the plane through the axis that faces the camera, the plane the guides, arrows and forces are drawn in; the halves of glass, floor, scale and rest mark (axisymmetric: they face the camera instead of turning) and their cut edges (light grey), half the surface and its side wall, a section face from the bottom to the profile (`BucketSurface.SetCut`; unlit dark grey 0.045: black ink in section vanished on black); the flakes and the dye on the removed half not drawn; the float whole | From the side the paraboloid hides inside the glass, only the rim line shows: a limit of the real experiment, which the textbook's cut-away drawing gets round. On in Parabel, Mitrotierend and Anlaufen; with the ideal parabola on, the dashed curve lies on the section's edge. |
+| **The cut ("Schnitt", a helper chip; Carlo, 2026-12-06)** (`BucketCut` on the Room): the half of glass and liquid towards the camera cut away along the plane through the axis that faces the camera, the plane the guides, arrows and forces are drawn in; the halves of glass, floor, scale and rest mark (axisymmetric: they face the camera instead of turning) and their cut edges (light grey), half the surface and its side wall, a section face from the bottom to the profile (`BucketSurface.SetCut`; unlit grey 0.3, a little darker than the lit surface, so the profile's edge reads; 0.045 for the black ink); the flakes and the dye on the removed half not drawn; the float whole | From the side the paraboloid hides inside the glass, only the rim line shows: a limit of the real experiment, which the textbook's cut-away drawing gets round. On in Parabel, Mitrotierend and Anlaufen; with the ideal parabola on, the dashed curve lies on the section's edge. |
 
 Physics notes (tests in `Assets/Bucket/Tests/EditMode`, 12, also with `dotnet test` as in section 11):
 - 90 rpm from rest: the front reaches the float after ≈ 100 s, all turns rigidly after ≈ 230 s; the centre sinks
@@ -1192,3 +1252,71 @@ Kraft, Energie; toolbar pause, Neustart (lifts again), Loslassen (red primary, g
 oscilloscope's screen close); HUD per tab (Stöße, Nach dem Stoß in % of the incoming speed, Zeitlupe as "12 500-fach
 langsamer"; Stoßdauer, Größte Kraft, Größte Eindrückung; Energieverlust; Energie in % of the start, davon Gleichtakt,
 Zeit); a notice when the device can't keep the Tempo.
+
+
+## 19 GINIX-Experiment: apparatus, physics, display (2026-12-11)
+
+Built from `roadmap_plans/ginix_plan.md` (Carlo's wish, roadmap 3.50; beyond the lecture): the holographic imaging
+endstation GINIX at P10, PETRA III, as **a visualisation, not a research tool**. Carlo's decisions (plan, top): the two
+planes' pictures on monitors in the scene, lattice and object each switchable and movable along the beam, the tiger
+(`~/Pictures/tiger_safe.png`, AI-generated, safe to publish) or one's own picture, materials and thicknesses adjustable,
+8 keV, KB focus or waveguide as a switch, the detector fixed (an input field within ± 0.1 m), a window of 2048² binned
+pixels, a parameter screen, the carpets as a tab; title "GINIX-Experiment", sub-headline "Röntgenholographie", tag
+"Röntgenoptik". The plan's open questions taken as recommended: **one tab "Talbot-Teppich"** with the mode as a switch,
+**no photon noise**, **only one order** (the lattice upstream), **no sound**; the source sizes are estimates (KB 300 nm,
+waveguide 20 nm FWHM). Dimensions estimated.
+
+Apparatus (`GinixSceneSetup`, `GinixLayout`; y up, the beam along +x at 1.4 m, the focus at x = 0, so x is the distance
+from the source): the KB mirrors' vacuum tank (Ø 45 cm, black: a large surface) with a snout to the exit window just
+upstream of the focus, the beam pipe from the dark; the waveguide on a vertical slide above the focus (driven in with
+the switch, ≈ 1 s); two dark-steel rails beside the beam from the focus to 4.7 m (the lattice's behind, the object's in
+front), each stage a carriage with a post and an arm reaching to the beam, the chip driven out sideways when switched
+off; the lattice a 6 mm silicon chip with the mesh in a 1.2 mm window (one period as a texture, repeated, mip-mapped),
+the object a 5 mm frame with a membrane carrying the picture at its real width; the flight tube (Ø 20 cm, matte) from
+6 cm behind the farther stage (at least 0.32 m) to the detector, on saddles that slide with it; the detector housing on
+its stand at 5.23 m; a desk with three 22-inch monitors in the start view's foreground right (placed by projecting the
+view: all three screens between the middle and the right edge, below the beam's line). No logos, the names only in the
+page's text; no snow.
+
+| Decision | Why |
+|---|---|
+| **The lattice: a port of the carpet repo** (`GinixLattice`: one period propagated with a periodic FFT, the separable mesh u = t_str + c S(x) S(y), the resolution as a filter per factor, the sampling rule n ≥ 2g/resolution in [2048, 16384], the visibility through a gap's middle, the Talbot positions) | Exact and cheap (1D FFTs); tested against `carpet.py`'s own numbers to 10⁻⁶ (visibilities at both geometries, 8 and 10 keV, three source sizes) and 10⁻⁷ (image pixels). |
+| **The object's path** (`GinixHologram`): u·o = u + u(o − 1); u alone to the detector exactly and periodically; u(o − 1) on a grid of 1024² over the window projected to the object plane, a zero-padded 2D FFT over z_eff(O → D); the detector records \|U_D\|² (exact, separable) + 2 Re(U_D* V) + \|V\|² (on the grid, blurred by the grid cell and the projected source) | The plan's §3. No seams from cutting the periodic lattice; the grid is padded (up to 2048, the object tapered across the outer half of the padding) only where the object reaches the window's edge. Tested against a brute-force propagation of u·o on the grid (10⁻⁵) with a whole number of periods in the window, where P[u] on the grid equals the 1D field (10⁻⁹). |
+| **Fresnel scaling checked independently**: source → plane 1 → plane 2 → detector in 1D with TF propagators against direct Fresnel integrals of the spherical wave | Both ways to 2 · 10⁻³ in intensity (a test, not the simulation). |
+| **The grid cell is the pixel** of the pictures (2 × 2 binned pixels: 60 µm at the detector); the visibilities on the parameter screen use the physical pixel 3.76 µm, as the carpet app reports them | 2048² would cost four times as much; the monitors show ≈ 600 px anyway. The numbers stay comparable with Carlo's app. |
+| **The object plane's intensity** = the lattice's exact (blurred) intensity × the pixel's mean of \|o\|²; the phase view shows **arg o, the object's own phase** (without the object: the lattice's field) | A pixel across a pure phase edge would otherwise darken (\|mean o\|² < 1): the carbon tiger has to stay invisible in its plane. arg(u·o) wrapped where the lattice's 0.84 π met the tiger's phase and read as noise. |
+| **Materials** (`GinixMaterials`, a generated C# table from xraylib 4.3, `Tools/make_materials.py`, 5–20 keV in 0.1 keV): Si, Au, Ta, W, Ni, C, polystyrene; log–log between table points | A C# table instead of the plan's text asset: the physics assembly runs without Unity in the tests. The page's energy slider moves in 0.1 keV, so the edges stay steps. |
+| **The tiger's defaults, tuned on images** (plan §9 recommended Ta 0.6 µm, 0.3 mm): **1 mm wide** in every tab; **Objekt: carbon 3.4 µm** (≈ 1 rad, 0.3 % absorbed); **Gitter und Objekt: tantalum 2 µm** (3.3 rad, 42 %) | 0.3 mm filled a sixth of the 1.77 mm field of view. Ta 0.6 µm absorbs 15 % and is plainly visible in its own plane, against the tab's lesson; carbon is invisible there and draws a sharp hologram. Behind the real lattice (0.84 π, visibility 0.9) a weak object vanished in its pattern; 2 µm of tantalum stands out on both monitors. |
+| **Event-driven, stepped computation** (`GinixController`): a change marks the pictures dirty; while a slider is held a 256² preview at once (21 ms in WebAssembly); otherwise the full grid as an enumerator run within 18 ms per frame, a newer change restarting it | WebGL has no threads; the full picture takes ≈ 0.35 s of CPU in WebAssembly (0.2 s in .NET), so a frame never stalls. The carpet likewise (384 × 512, 0.15 s). |
+| **The carpet tab** (`GinixCarpet`): the carpet repo's two modes, a column per position (four FFTs per column instead of eight: the filter is real and even, so every factor comes from S_f and (\|S\|²)_f); **a strip of four periods** across, resolved by the physical pixel; its 2D pattern at the marker on the right monitor; the preset the carpet notes' second geometry (lattice 1.733 m, the object plane scanned to 5.2 m: the first Talbot order at 2.761 m, as `carpet.py`) | The window holds 1178 periods per metre of z_L (2041 at 1.733 m), far too many to see; the strip is what a textbook carpet shows, and the monitors state it. |
+| **The carpet in the beam** (`GinixCarpetSheet`, `Noir/GinixSheet`): a sheet in the vertical plane through the axis, a column at each object position, spanning the cone; **stretched across** by the stated factor ("quer 510-fach gedehnt") | A departure from the plan's "true geometry": the strip is a wedge with its apex at the source, the same shape as the cone, so stretched it fills the cone exactly; unstretched it would be 80 µm wide. Along z it is true. |
+| **Monitors** (`GinixMonitors`, `Noir/GinixScreen`): R8 textures, the white at 0.8; contrast at the 0.5/99.5 % percentiles (the object plane's intensity from 0, so a phase object stays white); a scale bar drawn into the picture, its label and the captions in TMP beside it; the parameter screen (`GinixParameterScreen`) in two monospaced columns (`<mspace>`), a changed value brighter for 1.6 s | Plan §4.4–4.5; a white monitor is the failure mode (the Kreisel's disk). |
+| **Light**: a hard spot from above on the stages (22°, 6 at 1.6 m, from slightly downstream), a weaker one on the detector, a soft one on the desk; rim 1.1; camera FOV 45°, the near clip plane at 2 % of the distance to what it looks at | The first spot (34° from upstream) turned the tank's end into a white drum, the second (28°) the tube's start. The close views go down to millimetres in a 6 m scene. |
+
+Physics notes (tests in `Assets/Ginix/Tests/EditMode`, 15, also with `dotnet test` as in section 11; ≈ 3 s): the port
+against `carpet.py` (visibilities, image pixels, a profile, the Talbot positions); the four-FFT profile against the
+separable one and carpet columns against single positions; the half-Talbot image is the transmission shifted by g/2 in
+x and y; the geometry at the defaults (M = 34.9, z_eff = 0.1457 m, F = 0.0329 per pixel, the field of view 1.766 mm,
+z_T = 1.29 m, the lattice 0.84 π and 12 %); a bright fringe on the vacuum side of a weak phase edge; the two-step Fresnel
+scaling against direct integrals; the object's path against brute force; the intensity conserved (10⁻⁶ without the
+lattice; 2 · 10⁻³ with it, the band limit and the pixel-averaged edges); an empty beam flat, a lattice of no thickness
+nothing; the carbon tiger invisible in its plane (> 0.99) and in the hologram (contrast > 0.1), its phase −1 rad;
+xraylib's values and the Au L3 step; the FFT against the DFT.
+
+Scene: `GinixScene.unity` started as a file copy of the Dipol's scene (own GUID), the build profile *Web - Ginix -
+Release* as a text copy of the Dipol's (scene list, template scene, product name "GINIX-Experiment", new productGUID,
+version 1.0.0). Everything else comes from the menu steps (*Ginix → 1 Build apparatus* keeps only camera, key light,
+volume and the snow, which it switches off). The tiger as 1024² grey bytes (`Textures/tiger1024.bytes`, alpha on white,
+a TextAsset). `GinixViews` is re-added by *3 Use web bridge* on every run.
+
+The page (`ginix/`): tabs Gitter (the lattice alone, the object plane as a position), Objekt (the carbon tiger),
+Gitter und Objekt (the default), Talbot-Teppich; *Versuch*: Quelle [KB-Fokus | Wellenleiter], Energie (5–20 keV),
+*Gitter* (a switch in Gitter und Objekt, the position on a log scale 2 mm – 2.5 m; *Mehr*: Material, Periode,
+Stegbreite, Dicke, [Netz | Invers]), *Objekt* (the switch, the position 5 mm – 4.5 m, Bild [Tiger | Eigenes Bild …],
+Dicke, Breite; *Mehr*: Material, Invertieren), Detektor (a number field), in the carpet tab Es wandert [Objektebene |
+Gitter], Fest [Objektebene | Detektor], the interval (Von, Bis) and the marker; *Anzeige*: chips Strahlkegel, Teppich im
+Strahl, Beschriftung, the left monitor [Intensität | Phase]; toolbar Neustart and the views [Übersicht | Probe |
+Monitore]; a double-click brings close what it points at (one screen, a stage, the detector), the next goes back; HUD
+Quelle, Energie, Vergrößerung, Fresnelzahl or z_eff/z_T, Talbot-Abstand, Rechnung. The upload: the browser draws the
+picture letterboxed on white into 512², sends its grey values as base64; nothing leaves the viewer's computer (the page
+says so). New controls in `noir.css`: select, number field, the folded group *Mehr*, the sub-headline.

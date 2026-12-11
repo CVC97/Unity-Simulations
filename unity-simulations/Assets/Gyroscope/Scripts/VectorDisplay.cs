@@ -60,7 +60,11 @@ public class VectorDisplay : MonoBehaviour {
     }
 
 
-    void Update() {
+    // LateUpdate: after the controller's Update has set this frame's pose. The arrows hang under the Gyroscope object,
+    // which turns with the top; drawn before that, they were carried along by the frame's change of pose (up to ~2° at
+    // tempo 1, swelling and fading with φ̇ during the nutation): L⃗ seemed to wobble although the model keeps it fixed.
+    // The labels follow later still (VectorLabel, DefaultExecutionOrder 100).
+    void LateUpdate() {
         GyroscopeModel model = controller.Model;
         // no model (controllers Start() has not run yet)
         if (model == null) {

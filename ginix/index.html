@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GINIX-Experiment – Physikversuche</title>
+  <meta name="description" content="Interaktive Simulation der Röntgenholographie im Kegelstrahl, nach dem Instrument GINIX: Gitter und Objekt im Strahl, ihre Hologramme in der Objektebene und am Detektor, der Talbot-Teppich">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="preload" href="../assets/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/noir.css">
+  <script type="module" src="ginix.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../">Physikversuche</a>
+    <nav class="header-actions">
+      <a class="nav-link" href="../">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M20 12H5"/><path d="M11 6l-6 6 6 6"/></svg>
+        Alle Versuche
+      </a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>GINIX-Experiment</h1>
+    <p class="subhead label-caps">Röntgenholographie</p>
+    <p class="lead">
+      Röntgenlicht im Kegelstrahl: Ein Fokus, kleiner als ein Mikrometer, ist die Quelle, die Probe steht Millimeter
+      bis Zentimeter dahinter, der Detektor fünf Meter entfernt. Was er aufzeichnet, ist kein Schattenbild, sondern ein
+      Hologramm – vergrößert um das Verhältnis der Abstände.
+    </p>
+
+    <!-- the simulation block: scenario tabs, stage, toolbar | side panel; fullscreen as a whole (ginix.js) -->
+    <section class="sim" id="sim" aria-label="Simulation">
+      <div class="sim-main">
+        <div class="tabs" id="scenarios" role="tablist" aria-label="Versuch"></div>
+        <div class="stage" id="stage">
+          <canvas id="unity-canvas" tabindex="-1" aria-label="Simulation des Röntgenholographie-Experiments"></canvas>
+          <dl class="hud" id="hud" aria-label="Messwerte"></dl>
+          <div class="stage-tools">
+            <button type="button" class="icon-button" id="fullscreen" aria-label="Vollbild" title="Vollbild">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+            </button>
+          </div>
+          <p class="stage-notice" id="notice" role="status" hidden></p>
+          <div class="stage-loading" role="status" aria-live="polite">
+            <div class="bar" aria-hidden="true"><div class="fill"></div></div>
+            <span class="label-caps">Simulation lädt … <span class="percent">0 %</span></span>
+            <p class="error" hidden></p>
+          </div>
+        </div>
+        <div class="toolbar" id="toolbar" role="toolbar" aria-label="Ablauf"></div>
+      </div>
+      <aside class="sim-side" id="panel" aria-label="Einstellungen"></aside>
+    </section>
+
+    <section class="prose" id="scenario-text" aria-live="polite"></section>
+
+    <section class="prose section-rule">
+      <div class="split">
+        <h2>Der Versuch</h2>
+        <div class="split-left">
+        <p>
+          Vorbild ist das Instrument GINIX (Göttingen Instrument for Nano-Imaging with X-rays) an der Beamline P10 des
+          Speicherrings PETRA III bei DESY in Hamburg. Zwei gekreuzte Spiegel in einem Vakuumtank bündeln das Röntgenlicht
+          zu einem Fokus; wahlweise sitzt dort ein Wellenleiter, der die Quelle noch kleiner macht. Dahinter stehen auf
+          zwei Schienen ein Gitter aus Silizium und die Probe, danach führt ein Flugrohr fünf Meter weit zum Detektor.
+          Die Bilder erscheinen auf den Monitoren; der Strahl selbst ist unsichtbar. Alle Maße sind geschätzt, die
+          Quellgrößen (300 nm für den Spiegelfokus, 20 nm für den Wellenleiter) ebenfalls.
+        </p>
+        <p>
+          Die Simulation rechnet die Wellenausbreitung exakt für dünne Objekte und einfarbiges Licht: vom Gitter zur
+          Objektebene, durch das Objekt und weiter zum Detektor, jeweils mit dem Fresnelschen Skalierungssatz, der den
+          Kegelstrahl auf einen Parallelstrahl über einen effektiven Abstand zurückführt. Das Gitter wird Periode für
+          Periode exakt gerechnet, das Objekt auf einem Gitter von 1024 × 1024 Punkten über das Sichtfeld. Pixel und
+          Quellgröße verschmieren die Bilder, wie am echten Detektor. Die Brechzahlen der Materialien stammen aus der
+          Bibliothek xraylib.
+        </p>
+        <h3>Was die Monitore zeigen</h3>
+        <p>
+          Links die Objektebene: die Intensität direkt hinter dem Objekt, so fein aufgelöst, wie der Detektor sie
+          sieht – oder die Phase, die das Objekt der Welle aufprägt. In der Mitte das Hologramm am Detektor, geteilt
+          durch den leeren Strahl, wie es an der Beamline angezeigt wird. Rechts alle Parameter und was aus ihnen
+          folgt: Vergrößerungen, effektive Abstände, Fresnelzahlen.
+        </p>
+        </div>
+        <div class="split-right">
+        <h3>Eigenes Bild</h3>
+        <p>
+          Unter „Objekt“ können Sie ein eigenes Bild als Probe laden (PNG oder JPEG). Schwarz wird zur vollen Dicke des
+          gewählten Materials, Weiß zu keinem Material; durchsichtige Stellen gelten als weiß. Das Bild wird nur in
+          Ihrem Browser verarbeitet und nirgendwohin übertragen; es bleibt bis zum Neuladen der Seite.
+        </p>
+        <h3>Bedienung</h3>
+        <p>
+          Ziehen dreht die Ansicht, nach einem Klick in die Simulation zoomt das Mausrad; auf dem Touchscreen ein bzw.
+          zwei Finger. Ein Doppelklick holt heran, worauf er zeigt – Gitter, Probe, Monitore oder Detektor –, der
+          nächste führt zurück. Während ein Regler gezogen wird, rechnet die Simulation grob vor; losgelassen, rechnet
+          sie das volle Bild. Esc beendet das Vollbild.
+        </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Carlo von Carnap · Physik und ihre Didaktik, Universität Göttingen · 100&nbsp;% vibe-coded</span>
+    <a class="nav-link" href="../">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M20 12H5"/><path d="M11 6l-6 6 6 6"/></svg>
+      Alle Versuche
+    </a>
+  </footer>
+</body>
+</html>

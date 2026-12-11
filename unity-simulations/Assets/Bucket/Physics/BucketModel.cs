@@ -5,7 +5,7 @@ using System;
 public class BucketParameters {
     public double Radius = 0.10;                    // inside the glass
     public double FillDepth = 0.12;                 // the liquid at rest
-    public double Viscosity = 1.0e-6;               // m²/s: ink is water
+    public double Viscosity = 1.0e-6;               // m²/s: the liquid is water
     public double? RadialViscosity = null;          // the radial diffusion's (null: Viscosity; 0: Wedemeyer's inviscid interior)
     public double Gravity = 9.81;
     public int Intervals = 160;                     // radial grid: nodes r_i = i R / Intervals, i = 0 … Intervals

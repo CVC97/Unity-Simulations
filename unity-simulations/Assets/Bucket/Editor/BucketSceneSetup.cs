@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 
 
-// Newtons Eimer (bucket_plan.md): a glass of dark ink on a turntable, driven by a belt from a motor, noir.
+// Newtons Eimer (bucket_plan.md): a glass of pearl-grey liquid on a turntable, driven by a belt from a motor, noir.
 // BucketScene.unity started as a file copy of StirlingScene.unity (camera with rim light, key light, volume, snow); the
 // steps below take out the Stirling-Motor and build the bucket from primitives and generated meshes (NoirBuild). They
 // stay rerunnable and overwrite manual changes to what they touch, so tune the values here:
@@ -139,13 +139,14 @@ public static class BucketSceneSetup {
         glass.SetFloat("_EnvironmentReflections", 0f);
         glass.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
         EditorUtility.SetDirty(glass);
-        Material ink = Ink(b);
+        Material liquidMaterial = Liquid(b);
         // faint, and only the front halves (seen through the glass, the back halves doubled the rings into a cage)
         Material graduation = b.Unlit("BucketGraduation", new Color(0.11f, 0.11f, 0.115f), false);   // Carlo's screenshots, 2026-12-05: still a cage at 0.2
-        // the cut (Schnitt): the glass's cut edges a little lighter than the scale, the liquid's section a dark grey
-        // (black ink in section would vanish on the black stage)
+        // the cut (Schnitt): the glass's cut edges a little lighter than the scale; the liquid's section unlit, a
+        // grey a little darker than the lit surface, so the profile's edge reads against it (until 2026-12-11 a dark
+        // grey 0.045 for the black ink)
         Material cutEdge = b.Unlit("BucketCutEdge", new Color(0.2f, 0.2f, 0.205f), true);
-        Material section = b.Unlit("BucketSection", new Color(0.045f, 0.045f, 0.047f), true);
+        Material section = b.Unlit("BucketSection", new Color(0.3f, 0.3f, 0.305f), true);
 
         Transform room = NoirBuild.NewRoot(scene, "Room").transform;
         b.CylinderY("Floor", room, 2 * FloorRadius, -0.001f, 0f, shared["LectureFloor"]);
@@ -239,11 +240,11 @@ public static class BucketSceneSetup {
         Transform surface = NoirBuild.Empty("Surface", room, new Vector3(0f, LiquidBottom, 0f));
         surface.gameObject.AddComponent<MeshFilter>();
         var surfaceRenderer = surface.gameObject.AddComponent<MeshRenderer>();
-        surfaceRenderer.sharedMaterial = ink;
+        surfaceRenderer.sharedMaterial = liquidMaterial;
         surfaceRenderer.shadowCastingMode = ShadowCastingMode.Off;
         Mesh sideWhole = b.StoreMesh(NoirBuild.Tube(radius - 0.0006f, radius - 0.0002f, 0f, 1f, 128, false), "LiquidSide");
         Mesh sideHalf = b.StoreMesh(NoirBuild.Tube(radius - 0.0006f, radius - 0.0002f, 0f, 1f, 64, false, Mathf.PI), "LiquidSideHalf");
-        Transform side = NoirBuild.AddMesh(NoirBuild.Empty("Side", surface, Vector3.zero), sideWhole, ink);
+        Transform side = NoirBuild.AddMesh(NoirBuild.Empty("Side", surface, Vector3.zero), sideWhole, liquidMaterial);
         side.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
         // the section face of the cut (BucketSurface builds its mesh)
         Transform sectionObject = NoirBuild.Empty("Section", surface, Vector3.zero);
@@ -290,14 +291,16 @@ public static class BucketSceneSetup {
         return true;
     }
 
-    // the ink: black and very glossy, so the spot and the studio mirror in it and open up as the surface curves
-    private static Material Ink(NoirBuild b) {
+    // the liquid: a pearl grey, as a real rheoscopic liquid (water with mica platelets) looks (Carlo, 2026-12-11; the
+    // asset keeps its old name). Until then black ink, glossy (0.85): it showed only highlights, so the paraboloid
+    // looked flat. Lit and nearly matte now, the surface darkens as it tilts away from the key light and so shows the
+    // curve; a neutral grey low enough that the spot (≈ 2.9 × albedo on the flat surface) stays below the bloom's
+    // threshold, and a soft sheen on top (0.35: at 0.55 the key light's highlight was a white blob from above)
+    private static Material Liquid(NoirBuild b) {
         Material mat = b.LoadOrCreate("BucketInk", "Universal Render Pipeline/Lit");
-        mat.SetColor("_BaseColor", new Color(0.01f, 0.01f, 0.011f));
+        mat.SetColor("_BaseColor", new Color(0.26f, 0.26f, 0.265f));
         mat.SetFloat("_Metallic", 0f);
-        // 0.85, not 0.95: at 0.95 the key light's highlight bloomed into a white blob over the forces (Carlo's
-        // screenshots, 2026-12-05); a little rougher, it spreads into a dimmer sheen that still shows the curvature
-        mat.SetFloat("_Smoothness", 0.85f);
+        mat.SetFloat("_Smoothness", 0.35f);
         mat.SetColor("_EmissionColor", Color.black);
         mat.DisableKeyword("_EMISSION");
         EditorUtility.SetDirty(mat);
@@ -325,7 +328,7 @@ public static class BucketSceneSetup {
         lampLight.spotAngle = 16f;
         lampLight.innerSpotAngle = 10f;
         lampLight.range = 2.5f;
-        lampLight.intensity = 4f;
+        lampLight.intensity = 2f;                                               // 4 for the black ink; on the grey liquid that would bloom
         lampLight.shadows = LightShadows.Soft;
         // the beam: an open cylinder from the lens to the glass's rim, faint (dust in the light)
         Transform beam = NoirBuild.Empty("Beam", lamp, new Vector3(0f, LampBottom, 0f));
@@ -485,7 +488,7 @@ public static class BucketSceneSetup {
         RenderSettings.customReflectionTexture = AssetDatabase.LoadAssetAtPath<Cubemap>(ReflectionCubemapPath);
         RenderSettings.reflectionIntensity = 0.55f;
 
-        // no snow: the flakes in the ink are the particles here, and snow over the black liquid read as a second flow
+        // no snow: the flakes in the liquid are the particles here, and snow over the liquid read as a second flow
         foreach (string name in new[] { "Snow", "Snow (fast)" }) {
             Transform snow = NoirEditor.FindInScene(scene, name);
             if (snow != null) snow.gameObject.SetActive(false);
@@ -512,8 +515,9 @@ public static class BucketSceneSetup {
         // the flakes and the dye: particles that only draw, under the Room (they turn with the liquid in its frame)
         Transform flowObject = NoirBuild.Empty("Flow", room, Vector3.zero);
         DrawOnlyParticles(flowObject.gameObject, 7200);
-        // × 1.5: the glints in the shear bloom a little (silvery), the even sheen stays below the threshold
-        flowObject.GetComponent<ParticleSystemRenderer>().sharedMaterial = b.VertexAdditive("BucketFlake", new Color(1.5f, 1.5f, 1.5f), b.DotTexture("FlakeDot"));
+        // alpha-blended (additive until 2026-12-11, glints on the black ink): white platelets lighten the grey liquid,
+        // black ones and the dye darken it
+        flowObject.GetComponent<ParticleSystemRenderer>().sharedMaterial = b.VertexAlpha("BucketFlake", Color.white, b.DotTexture("FlakeDot"));
         var flow = flowObject.gameObject.AddComponent<BucketFlow>();
         BucketCut cut = room.GetComponent<BucketCut>();
         NoirBuild.Set(flow, ("controller", controller), ("cut", cut));
@@ -522,8 +526,10 @@ public static class BucketSceneSetup {
         var flowSettings = new SerializedObject(flow);
         flowSettings.FindProperty("flakes").intValue = 7000;
         flowSettings.ApplyModifiedPropertiesWithoutUndo();
-        NoirBuild.SetFloats(flow, ("flakeSize", 0.0011f), ("dyeSize", 0.0022f), ("baseBrightness", 0.1f), ("glintBrightness", 1f),
-            ("dyeBrightness", 0.6f));
+        // on the grey liquid (2026-12-11): a speckle of 0.12 at rest blurred the still centre into the front, 1.1 mm flakes
+        // were single pixels from above
+        NoirBuild.SetFloats(flow, ("flakeSize", 0.0013f), ("dyeSize", 0.0022f), ("baseTone", 0.05f), ("glintTone", 1f),
+            ("dyeTone", 0.8f));
         flowObject.gameObject.SetActive(false);
 
         // the ideal paraboloid with the rest level and the actual profile, drawn on top

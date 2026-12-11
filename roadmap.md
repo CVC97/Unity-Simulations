@@ -16,7 +16,7 @@ later, then replace it with the VL numbers.
 |---|---|---|
 | Mechanik, Wärme, Statistik (Exp. 1) | 2 | 3.1–3.17 |
 | Elektrodynamik (Exp. 2) | 2b | 3.18–3.25 |
-| Optik | 2c | 3.26–3.33 |
+| Optik | 2c | 3.26–3.33, 3.50 |
 | Atom- und Quantenphysik | 2d | 3.34–3.40 |
 | Kern- und Teilchenphysik | 2e | 3.41–3.45 |
 | Festkörperphysik | 2f | 3.46–3.49 |
@@ -111,14 +111,15 @@ physics makes them (section 1). Ideas in section 3, from 3.26.
 
 | Prio | # | Experiment | Lecture | Visual | Teaching | Effort | Status |
 |---|---|---|---|---|---|---|---|
-| 1 | 3.29 | Beugung und Interferenz am Laser | Wellenoptik | ★★★ | ★★★ | S–M | idea |
-| 2 | 3.28 | Prisma, Spektrum, Regenbogen | Dispersion | ★★★ | ★★ | M | idea |
-| 3 | 3.26 | Brechung, Totalreflexion, Lichtleiter, Luftspiegelung | Geometrische Optik | ★★★ | ★★★ | S–M | idea |
-| 4 | 3.32 | Seifenhaut und Newtonsche Ringe | Interferenz an dünnen Schichten | ★★★ | ★★ | S–M | idea |
-| 5 | 3.30 | Michelson-Interferometer | Interferometrie, Kohärenz | ★★★ | ★★★ | S–M | idea |
-| 6 | 3.31 | Polarisation, Brewster, Spannungsoptik | Polarisation | ★★★ | ★★ | M | idea |
-| 7 | 3.27 | Linsen, Abbildung, Abbildungsfehler | Geometrische Optik | ★★ | ★★★ | M | idea |
-| 8 | 3.33 | Lichtgeschwindigkeit (Zahnrad, Lichtpuls) | Lichtgeschwindigkeit | ★★ | ★★ | S–M | idea |
+| 1 | 3.50 | GINIX: Röntgenholographie im Kegelstrahl (Carlo's wish, 2026-12-11) | Röntgenoptik, Holographie (beyond the lecture) | ★★★ | ★★ | M–L | **built** (2026-12-11, `ginix/`, design notes §19; seen headless only) |
+| 2 | 3.29 | Beugung und Interferenz am Laser | Wellenoptik | ★★★ | ★★★ | S–M | idea |
+| 3 | 3.28 | Prisma, Spektrum, Regenbogen | Dispersion | ★★★ | ★★ | M | idea |
+| 4 | 3.26 | Brechung, Totalreflexion, Lichtleiter, Luftspiegelung | Geometrische Optik | ★★★ | ★★★ | S–M | idea |
+| 5 | 3.32 | Seifenhaut und Newtonsche Ringe | Interferenz an dünnen Schichten | ★★★ | ★★ | S–M | idea |
+| 6 | 3.30 | Michelson-Interferometer | Interferometrie, Kohärenz | ★★★ | ★★★ | S–M | idea |
+| 7 | 3.31 | Polarisation, Brewster, Spannungsoptik | Polarisation | ★★★ | ★★ | M | idea |
+| 8 | 3.27 | Linsen, Abbildung, Abbildungsfehler | Geometrische Optik | ★★ | ★★★ | M | idea |
+| 9 | 3.33 | Lichtgeschwindigkeit (Zahnrad, Lichtpuls) | Lichtgeschwindigkeit | ★★ | ★★ | S–M | idea |
 
 
 ## 2d Overview: Atom- und Quantenphysik (Experimentalphysik 4)
@@ -173,6 +174,7 @@ The visual-first rule applied to every table (written 2026-12-10, a suggestion; 
 **Nebelkammer** (3.41), **Beugung und Interferenz am Laser** (3.29), **Torsionswellenmaschine** (3.10),
 **Doppelspalt, Teilchen für Teilchen** (3.36: small effort, and the quantum twin of the Galton-Brett),
 **Fadenstrahlrohr** (3.21), **Prisma und Regenbogen** (3.28), **Franck-Hertz** (3.34), **Supraleiter** (3.46).
+Apart from these, Carlo's own wish: **GINIX** (3.50).
 
 
 ## 3 The ideas, by field and in lecture order
@@ -521,7 +523,8 @@ the same (scattering along the beam, `LightShaft`), so the beam's brightness is 
 prisms, blocks) uses the lesson of the Galton-Brett and Newtons Eimer: no environment reflections, only the light's
 highlights and the edges. **Colour from physics**: a wavelength becomes a colour through the CIE matching functions
 (white light as a sum over the spectrum), so fringes, spectra and the rainbow have their true colours (section 1).
-Lasers: HeNe 633 nm red (the accent), green and blue as switches.
+Lasers: HeNe 633 nm red (the accent), green and blue as switches. The X-ray entry (3.50) is the exception: its beam
+is invisible, and its pictures are the holograms on two monitors.
 
 #### 3.26 Brechung, Totalreflexion, Lichtleiter, Luftspiegelung — `refraction/`
 - **Shot**: a red laser beam in fog meets a glass half-cylinder on an optical disc with a degree ring; turned past the
@@ -619,6 +622,66 @@ Lasers: HeNe 633 nm red (the accent), green and blue as switches.
   turns on by a tooth; the delay on the scope as the mirror moves away.
 - **Tabs**: Zahnrad (Fizeau); Lichtpuls; Drehspiegel (Foucault's method).
 - **Physics**: S (kinematics); the look and the slowdown are the work. Reuses the bench oscilloscope.
+
+
+#### 3.50 GINIX: Röntgenholographie im Kegelstrahl — `ginix/`
+Carlo's wish (2026-12-11): the holographic imaging endstation GINIX (Göttingen Instrument for Nano-Imaging with
+X-rays) at the P10 beamline of PETRA III, DESY Hamburg. A visualisation, pleasing to look at like the rest of the
+site, **not a research tool**. Source of the setup and the physics: Carlo's carpet repository
+(`~/Documents/Studium/XRay_Optics_PhD/carpet/`, its `README.md` and `design_notes.md`; a local note, not part of
+this repository). Carlo's decisions:
+- **No Talbot carpet**: only the holograms, at the **object plane** and at the **detector**.
+- They are shown on **two monitors** in the scene, in place of the bench oscilloscope the other pages use (the
+  instrument rule of section 5). Images in grey, as in the carpet app.
+- **Lattice and object can each be switched off**; when on, each moves along the beam (z).
+- **The object is `tiger_safe.png`** (Carlo's picture, a black-and-white tiger) by default; **uploading one's own
+  image** if it is not too complicated (see below).
+
+Added 2026-12-11 after Carlo's answers: the tiger is AI-generated (safe to publish); materials and thicknesses of
+object and lattice adjustable, the defaults chosen for the look; **8 keV** by default, adjustable; **KB focus or
+waveguide** as a switch; the **detector movable only a little** (to match the real distance); a **parameter screen**
+(setup, Fresnel numbers, magnifications); **the carpets as an extra tab** after all (proposed: one tab, §9 of the
+plan). Plan: `roadmap_plans/ginix_plan.md` (2026-12-11), which supersedes the first proposal below.
+**Built 2026-12-11** (`ginix/`, design notes §19): the plan's recommendations for its open questions (one carpet tab,
+no photon noise, one order, no sound); the tiger 1 mm wide, carbon in Objekt, tantalum in Gitter und Objekt (tuned on
+images). Start page: 09 under the new heading Optik.
+
+Details, the first proposal:
+- **Shot**: a long dark endstation: the focusing optics' vacuum tank, the sample stages in a pool of light, a
+  flight tube running 5 m into the dark to the detector, and beside it two monitors glowing with the holograms,
+  which change as the lattice or the tiger slides along the beam.
+- **Setup** (the carpet repo's defaults): 10 keV (λ = 0,124 nm; the notebook used 8 keV), a point source in the
+  focus (source size 0 by default, a slider for the real one), the detector at 5,23 m, pixel 3,76 µm with binning 8.
+  The lattice: a silicon mesh, period 10 µm, lines 1/3 of it, 8,5 µm thick (almost a pure phase grating, 3 %
+  absorption), at 9,07 mm. The object at 150 mm: magnification 35, the field of view there 1,8 mm, the
+  back-projected pixel 0,86 µm, Fresnel number 0,04 per pixel (deep in the holographic regime: rich fringes at every
+  edge of the tiger). The lattice's period appears as 0,17 mm at the object plane and 5,8 mm on the detector.
+- **The monitors**: *Objektebene*: the intensity just behind the object (the lattice's hologram as the object's
+  illumination, times the object's absorption), as the detector resolves it (the carpet repo's back-projected pixel).
+  A pure phase object is invisible there, which is a lesson in itself; a switch to its **phase** shows the tiger.
+  *Detektor*: the hologram of lattice and object, flat-field corrected as at the beamline.
+- **Physics**: two Fresnel-scaled propagations (source → lattice → object → detector, each a parallel-beam
+  propagation over z_eff = z₁(z₂ − z₁)/z₂ with the lengths scaled by M = z₂/z₁, as in the carpet repo §1). The lattice
+  field at the object plane comes from the carpet repo's exact separable unit-cell method; the object's part,
+  u (o − 1), has finite support and is propagated with a zero-padded 2D FFT; the detector field is the sum of both
+  (the periodic part exact, no seam artefacts: the carpet repo's first lesson). The object's grey value is a
+  thickness of a chosen material (δ, β tabulated with xraylib offline: no xraylib in Unity); the source size as a
+  Gaussian blur. Lattice before the object only (one ordering, as the carpet app's two-handle slider).
+- **Numerics on the Web**: a 2D FFT of 1024² in C# per change (measure: perhaps 0.1–0.2 s in WebAssembly), the
+  monitors updating when a slider moves, not every frame; if that is too slow while dragging, a coarser preview grid
+  during the drag or an FFT in fragment shaders (WebGL has no compute shaders). Tests against `carpet.py`'s numbers
+  (visibilities at the notebook geometry, its design notes §1).
+- **Upload**: a file field on the page; the browser reads the image, turns it grey and scales it (a canvas), and
+  sends it to the simulation; **nothing leaves the viewer's computer** (the page says so). S; the bridge's string
+  message carries a 512² image as base64 (≈ 350 kB), or a `.jslib` call passes the bytes directly.
+- **Tabs**: Gitter (lattice only); Objekt (the tiger only); Gitter und Objekt; Eigenes Bild (the upload).
+- **Helpers**: the beam cone (X-rays are invisible: a faint helper, not a fog beam), the planes' labels with their
+  distances and magnifications, a close view of the sample area with a stated magnification of lattice and tiger.
+- **Scale**: millimetres at the sample, metres to the detector: the z sliders on a log scale (as in the carpet app),
+  the camera's close view at the stages. No DESY or GINIX logos (names in the text only).
+- **Open for the plan**: the energy (8 or 10 keV); the object's material and thickness (a strong phase object gives
+  the richest holograms); KB focus or waveguide as the source (a switch with their source sizes?); a movable
+  detector; whether `tiger_safe.png` may be published on the site (its origin and licence).
 
 
 ### Atom- und Quantenphysik (added 2026-12-10)

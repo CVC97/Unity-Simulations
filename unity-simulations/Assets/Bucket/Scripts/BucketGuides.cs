@@ -3,7 +3,7 @@ using UnityEngine;
 
 
 // The helper "Ideale Parabel" (bucket_plan.md §5, the Parabel tab): in the plane through the axis that faces the
-// camera, drawn on top of everything (so it shows through the ink from the side, the lecture's view of the profile):
+// camera, drawn on top of everything (so it shows through the liquid from the side, the lecture's view of the profile):
 //  - dashed white: the steady paraboloid at the bucket's rate, z = H − Ω²R²/4g + Ω²r²/2g,
 //  - dashed grey: the rest level H (the centre sinks as far below it as the rim rises above it),
 //  - thin grey: the liquid's own surface in that plane (during spin-up or spin-down it is not the paraboloid).

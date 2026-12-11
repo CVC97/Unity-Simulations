@@ -3,7 +3,7 @@ using UnityEngine;
 
 // The helper "Kräfte" (bucket_plan.md §4.5, the Mitrotierend tab): the forces on a small parcel of liquid at the surface,
 // 6 cm from the axis in the plane facing the camera (to the right), per unit mass, drawn on top of everything (they
-// point into the ink).
+// point into the liquid).
 //  Lab's frame:    G⃗ (grey, down) and F⃗_D, the pressure of the liquid around it (white, perpendicular to the surface);
 //                  their sum is the centripetal force F⃗_zp = −m r ω² (red, towards the axis) that keeps it on its circle.
 //  Bucket's frame: G⃗, F⃗_D and the centrifugal force F⃗_zf = m r Ω_b² (red, outwards), and, while the liquid still moves
