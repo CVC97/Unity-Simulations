@@ -23,7 +23,8 @@ public class GinixObjectSettings {
     public bool on = true;
     public double z = 0.150;
     public string image = "tiger";                                              // "tiger" | "custom" (the viewer's upload)
-    public string material = "Ta";
+    public string material = "Ta";                                              // a key of the table, or "custom"
+    public double delta = 1e-6, beta = 1e-8;                                    // the custom material's (Carlo, 2026-12-11)
     public double thickness = 2e-6, width = 1e-3;
     public bool invert = false;
 }
@@ -139,6 +140,8 @@ public class GinixController : MonoBehaviour {
         Lattice.period = Math.Max(1e-6, Math.Min(100e-6, Lattice.period));
         Lattice.thickness = Math.Max(0, Lattice.thickness);
         Object.thickness = Math.Max(0, Object.thickness);
+        Object.delta = Math.Max(0, Math.Min(1e-2, Object.delta));
+        Object.beta = Math.Max(0, Math.Min(1e-2, Object.beta));
         Object.width = Math.Max(10e-6, Object.width);
         Carpet.to = Math.Min(Carpet.to, DetectorZ * 0.999);
         Changed(!scannedOnly);
@@ -184,6 +187,7 @@ public class GinixController : MonoBehaviour {
             LatticeOn = Lattice.on, LatticeZ = Lattice.z, LatticeMaterial = Lattice.material, Period = Lattice.period,
             Duty = Lattice.duty, LatticeThickness = Lattice.thickness, Inverse = Lattice.inverse,
             ObjectOn = Object.on && Tab != GinixTab.Carpet, ObjectZ = Object.z, ObjectMaterial = Object.material,
+            ObjectDelta = Object.delta, ObjectBeta = Object.beta,
             ObjectThickness = Object.thickness, ObjectWidth = Object.width, Invert = Object.invert, Image = Image,
         };
     }

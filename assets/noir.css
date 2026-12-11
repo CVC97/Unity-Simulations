@@ -669,8 +669,53 @@ select:hover, input[type="number"]:hover, select:focus-visible, input[type="numb
 .number input { flex: 1; }
 .number span { font-size: 0.85rem; color: var(--grey); }
 .field .hint { grid-column: 1 / -1; font-size: 0.75rem; color: var(--grey); margin: 0; }
-.subgroup { display: flex; flex-direction: column; gap: 1rem; padding-left: 0.75rem; border-left: 1px solid var(--line); }
-.subgroup-head { font-size: 0.85rem; color: var(--paper); display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+/* a parameter set as a card: its title as the heading of its settings (Carlo, 2026-12-11: the bare titles didn't read
+   as headings), a switch beside it; switched off, the settings are dimmed */
+.subgroup {
+	display: flex;
+	flex-direction: column;
+	gap: 0.9rem;
+	padding: 0.85rem 0.9rem 0.95rem;
+	border: 1px solid var(--line-strong);
+	background: #0a0a0a;
+}
+.subgroup-head {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 1rem;
+	margin: -0.85rem -0.9rem 0;
+	padding: 0.55rem 0.9rem;
+	border-bottom: 1px solid var(--line-strong);
+	background: var(--grey-dark);
+	font-size: 0.78rem;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+	color: var(--paper);
+}
+.subgroup-head > span:first-child { display: flex; align-items: center; gap: 0.6rem; }
+.subgroup-head > span:first-child::before { content: ""; width: 2px; height: 0.9rem; background: var(--red); }
+.subgroup.off > :not(.subgroup-head) { opacity: 0.35; pointer-events: none; }
+.subgroup .hint { margin: 0; font-size: 0.75rem; color: var(--grey); }
+/* a value with its number field (exact input) and unit; the slider below */
+.value-field { align-items: center; }
+.value-box { display: flex; align-items: baseline; gap: 0.4rem; }
+.value-input {
+	width: 5.6rem;
+	height: 1.75rem;
+	padding: 0 0.45rem;
+	background: var(--ink);
+	border: 1px solid var(--line-strong);
+	border-radius: 0;
+	color: var(--paper);
+	font: inherit;
+	font-size: 0.85rem;
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+}
+.value-input:hover, .value-input:focus-visible { border-color: var(--grey); outline: none; }
+.value-box .unit { min-width: 1.9rem; font-size: 0.8rem; color: var(--grey); }
+.value-field > input[type="range"], .value-field > .hint { grid-column: 1 / -1; }
 details.more { border-top: 1px solid var(--line); padding-top: 0.75rem; }
 details.more > summary {
 	cursor: pointer;

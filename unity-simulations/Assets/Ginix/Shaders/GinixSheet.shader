@@ -1,9 +1,9 @@
-// The Talbot carpet laid into the beam (GINIX, the carpet tab's helper): a faint glowing sheet, its brightness the
-// carpet's grey (R8 texture), additive, both faces, no depth write, faded at the ends of the scan (UV u 0 … 1) and at
+// The Talbot carpet laid into the beam (GINIX, the carpet tab's helper): a faint glowing sheet in the carpet's colours
+// (inferno, an RGBA32 texture), additive, both faces, no depth write, faded at the ends of the scan (UV u 0 … 1) and at
 // grazing angles (the sheet seen edge-on vanishes, as the Dipol's field plane).
 Shader "Noir/GinixSheet" {
     Properties {
-        _MainTex ("Carpet (R)", 2D) = "black" {}
+        _MainTex ("Carpet (RGB)", 2D) = "black" {}
         [HDR] _Color ("Colour", Color) = (1, 1, 1, 1)
         _Intensity ("Intensity", Float) = 0.6
         _EndFade ("End fade (share of u)", Float) = 0.04
@@ -58,7 +58,7 @@ Shader "Noir/GinixSheet" {
             }
 
             half4 Frag(Varyings input) : SV_Target {
-                half g = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv).r;
+                half3 g = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv).rgb;
                 half ends = saturate(input.uv.x / max(_EndFade, 1e-3)) * saturate((1 - input.uv.x) / max(_EndFade, 1e-3));
                 half facing = pow(abs(dot(normalize(input.normalWS), normalize(input.viewDirWS))), _EdgeOn);
                 return half4(_Color.rgb * (g * _Intensity * ends * facing), 1);

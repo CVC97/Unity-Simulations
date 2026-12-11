@@ -61,6 +61,10 @@ public class GinixParameterScreen : MonoBehaviour {
         if (!carpet) {
             Head(l, "OBJEKT " + (s.ObjectOn ? $"{Material(s.ObjectMaterial)} · {GinixFormat.Length(s.ObjectThickness)}" : "· aus"));
             if (s.ObjectOn) {
+                if (s.ObjectCustom) {
+                    (double d, double b) = s.ObjectIndex;
+                    Row(l, "δ · β", "objIndex", GinixFormat.Number(d) + " · " + GinixFormat.Number(b), register);
+                }
                 Row(l, "Breite", "objWidth", GinixFormat.Length(s.ObjectWidth), register);
                 Row(l, "Phasenschub", "objPhase", GinixFormat.Num(g.ObjectPhase, 2) + " rad", register);
                 Row(l, "Absorption", "objAbs", GinixFormat.Percent(g.ObjectAbsorption), register);
@@ -117,6 +121,7 @@ public class GinixParameterScreen : MonoBehaviour {
     }
 
     private static string Material(string key) {
+        if (key == GinixSetup.CustomMaterial) return "eigenes Material";
         MaterialData m = GinixMaterials.Find(key);
         return m != null ? m.Name : key;
     }

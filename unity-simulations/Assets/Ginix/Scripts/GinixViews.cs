@@ -71,11 +71,19 @@ public class GinixViews : MonoBehaviour {
         Current = "sample";
     }
 
-    // straight at a screen (it faces −forward), a little from above
+    // straight at a screen (it faces −forward), a little from above; a drag then slides the view along the desk's row of
+    // screens instead of orbiting round them (Carlo, 2026-12-11: OrbitCamera's pan mode, as the Galton-Brett's close views)
     private void Facing(Transform screen, float distance) {
         Vector3 normal = -screen.forward;                                       // towards the viewer
         float yaw = Mathf.Atan2(-normal.x, -normal.z) * Mathf.Rad2Deg;
         Go(yaw, monitorsPitch, distance, screen.position);
+        Vector3 min = screens[0].position, max = min;
+        foreach (Transform t in screens) {
+            min = Vector3.Min(min, t.position);
+            max = Vector3.Max(max, t.position);
+        }
+        Vector3 margin = new Vector3(0.2f, 0.15f, 0.2f);
+        orbit.SetPan(min - margin - orbitTarget.position, max + margin - orbitTarget.position);
     }
 
     private void Go(float yaw, float pitch, float distance, Vector3 at) {
@@ -118,6 +126,7 @@ public class GinixViews : MonoBehaviour {
 
     // the near clip plane: a fiftieth of the distance to what the camera looks at
     void LateUpdate() {
+        GinixLabels.Suppressed = Current == "monitors" || Current.StartsWith("screen");
         float d = Vector3.Distance(cam.transform.position, lookAt);
         cam.nearClipPlane = Mathf.Clamp(0.02f * d, 0.0003f, 0.05f);
     }

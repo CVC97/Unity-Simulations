@@ -1,12 +1,14 @@
 // A monitor's picture (GINIX): a grey image from the red channel of an R8 texture, unlit, opaque. The brightest grey
 // stays below the bloom threshold (1): a white monitor is the failure mode (the Kreisel's disk, design notes §10).
-// _Black lifts the darkest grey a little (an LCD's black is not black), _Gamma shapes the mid tones.
+// _Black lifts the darkest grey a little (an LCD's black is not black), _Gamma shapes the mid tones. With _RGB = 1 the
+// texture's colours are shown instead (the carpet in inferno, an RGBA32 texture).
 Shader "Noir/GinixScreen" {
     Properties {
         _MainTex ("Picture (R)", 2D) = "black" {}
         _Brightness ("White level", Float) = 0.8
         _Black ("Black level", Float) = 0.012
         _Gamma ("Gamma", Float) = 1.0
+        _RGB ("Colour picture (0/1)", Float) = 0
     }
     SubShader {
         Tags { "RenderType" = "Opaque" "Queue" = "Geometry" "RenderPipeline" = "UniversalPipeline" }
@@ -28,6 +30,7 @@ Shader "Noir/GinixScreen" {
                 half _Brightness;
                 half _Black;
                 half _Gamma;
+                half _RGB;
             CBUFFER_END
 
             struct Attributes {
@@ -48,10 +51,10 @@ Shader "Noir/GinixScreen" {
             }
 
             half4 Frag(Varyings input) : SV_Target {
-                half g = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv).r;
+                half4 t = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv);
+                half3 g = lerp(t.rrr, t.rgb, _RGB);
                 g = pow(saturate(g), _Gamma);
-                half v = _Black + (_Brightness - _Black) * g;
-                return half4(v, v, v, 1);
+                return half4(_Black + (_Brightness - _Black) * g, 1);
             }
             ENDHLSL
         }

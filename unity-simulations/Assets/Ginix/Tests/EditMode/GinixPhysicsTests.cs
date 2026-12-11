@@ -460,6 +460,21 @@ public class GinixPhysicsTests {
         Assert.That(GinixMaterials.Find("PS"), Is.Not.Null);
     }
 
+    // a custom material with tantalum's δ and β gives tantalum's hologram; δ and β stay as given at another energy
+    [Test]
+    public void CustomMaterialIsItsDeltaAndBeta() {
+        var ta = new GinixSetup { LatticeOn = false, Image = Tiger(64) };
+        (double delta, double beta) = ta.ObjectIndex;
+        GinixSetup custom = ta.Clone();
+        custom.ObjectMaterial = GinixSetup.CustomMaterial;
+        custom.ObjectDelta = delta;
+        custom.ObjectBeta = beta;
+        GinixHologramResult a = GinixHologram.Compute(ta, 128), b = GinixHologram.Compute(custom, 128);
+        for (int k = 0; k < a.Detector.Length; k++) Assert.That(b.Detector[k], Is.EqualTo(a.Detector[k]).Within(1e-7));
+        custom.EnergyKeV = 12;
+        Assert.That(custom.ObjectIndex, Is.EqualTo((delta, beta)));
+    }
+
     [Test]
     public void FftMatchesTheDefinition() {
         const int n = 64;

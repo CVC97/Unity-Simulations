@@ -455,7 +455,7 @@ public static class GinixSceneSetup {
         orbit.FindProperty("pitch").floatValue = CameraPitch;
         orbit.FindProperty("distance").floatValue = CameraDistance;
         orbit.FindProperty("minDistance").floatValue = 0.004f;
-        orbit.FindProperty("maxDistance").floatValue = 8f;
+        orbit.FindProperty("maxDistance").floatValue = 14f;                   // the whole hutch from afar (Carlo, 2026-12-11)
         orbit.FindProperty("minPitch").floatValue = -8f;
         orbit.FindProperty("maxPitch").floatValue = 85f;
         orbit.ApplyModifiedPropertiesWithoutUndo();

@@ -14,6 +14,9 @@ public class GinixLabels : MonoBehaviour {
 
     private TextMeshPro latticeText, objectText, detectorText;
 
+    // set by GinixViews while the monitors are looked at: the labels are drawn on top and would cover the screens
+    public static bool Suppressed;
+
     void Awake() {
         latticeText = lattice.GetComponentInChildren<TextMeshPro>(true);
         objectText = objectPlane.GetComponentInChildren<TextMeshPro>(true);
@@ -21,7 +24,11 @@ public class GinixLabels : MonoBehaviour {
     }
 
     void LateUpdate() {
-        bool latticeOn = controller.Lattice.on;
+        bool shown = !Suppressed;
+        focus.gameObject.SetActive(shown);
+        objectPlane.gameObject.SetActive(shown);
+        detector.gameObject.SetActive(shown);
+        bool latticeOn = controller.Lattice.on && shown;
         lattice.gameObject.SetActive(latticeOn);
         latticeText.text = "Gitter  " + GinixFormat.Position(controller.Lattice.z);
         objectText.text = (controller.Object.on && controller.Tab != GinixTab.Carpet ? "Objekt  " : "Objektebene  ") + GinixFormat.Position(controller.Object.z);

@@ -23,7 +23,8 @@ public sealed class GinixSetup {
 
     public bool ObjectOn = true;
     public double ObjectZ = 0.150;
-    public string ObjectMaterial = "Ta";
+    public string ObjectMaterial = "Ta";                                        // a key of the table, or "custom"
+    public double ObjectDelta = 1e-6, ObjectBeta = 1e-8;                        // the custom material's n = 1 − δ + iβ (any energy)
     public double ObjectThickness = 0.6e-6, ObjectWidth = 0.3e-3;
     public bool Invert;
     public GinixImage Image;
@@ -46,7 +47,12 @@ public sealed class GinixSetup {
         };
     }
 
-    public (double delta, double beta) ObjectIndex => GinixMaterials.Index(ObjectMaterial, EnergyKeV);
+    public const string CustomMaterial = "custom";
+    public bool ObjectCustom => ObjectMaterial == CustomMaterial;
+
+    // the object's δ and β: from the table at the energy, or the viewer's own (kept as they are when the energy changes)
+    public (double delta, double beta) ObjectIndex =>
+        ObjectCustom ? (ObjectDelta, ObjectBeta) : GinixMaterials.Index(ObjectMaterial, EnergyKeV);
 }
 
 

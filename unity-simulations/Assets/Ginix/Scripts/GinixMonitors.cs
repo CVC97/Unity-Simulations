@@ -20,15 +20,23 @@ public class GinixMonitors : MonoBehaviour {
     [SerializeField] private Color titleColor = new Color(0.82f, 0.83f, 0.85f);
     [SerializeField] private Color textColor = new Color(0.55f, 0.56f, 0.58f);
 
-    private Texture2D objectTexture, detectorTexture;
+    private Texture2D objectTexture, detectorTexture, carpetTexture;          // the carpet in colour: RGBA32
     private readonly byte[] buffer = new byte[TextureSize * TextureSize];
+    private readonly bool[] overlay = new bool[TextureSize * TextureSize];     // the carpet's plot and lines: grey, not inferno
+    private byte[] colour;
+    private Material objectMaterial;
     private float sinceRefresh;
     private bool wasComputing;
 
     void Awake() {
         objectTexture = MakeTexture("ObjectPlane");
         detectorTexture = MakeTexture("Detector");
-        objectImage.material.SetTexture("_MainTex", objectTexture);
+        carpetTexture = new Texture2D(TextureSize, TextureSize, TextureFormat.RGBA32, true) {
+            name = "Carpet", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 4,
+        };
+        colour = new byte[4 * TextureSize * TextureSize];
+        objectMaterial = objectImage.material;
+        objectMaterial.SetTexture("_MainTex", objectTexture);
         detectorImage.material.SetTexture("_MainTex", detectorTexture);
     }
 
@@ -66,6 +74,8 @@ public class GinixMonitors : MonoBehaviour {
         GinixHologramResult r = controller.Hologram;
         GinixSetup s = controller.Shown;
         if (r == null || s == null) return;
+        objectMaterial.SetTexture("_MainTex", objectTexture);
+        objectMaterial.SetFloat("_RGB", 0f);
         bool phase = controller.ObjectMonitor == "phase";
         if (phase) {
             Range(r.ObjectPhase, 0.5, 99.5, 0.2, out double a, out double b);
@@ -90,7 +100,9 @@ public class GinixMonitors : MonoBehaviour {
         if (c != null) {
             DrawCarpet(c);
             objectScale.text = "";
-            objectTexture.Apply(true);
+            carpetTexture.Apply(true);
+            objectMaterial.SetTexture("_MainTex", carpetTexture);
+            objectMaterial.SetFloat("_RGB", 1f);
         }
         if (controller.Strip != null) {
             float[] strip = controller.Strip;
@@ -113,6 +125,7 @@ public class GinixMonitors : MonoBehaviour {
         const int n = TextureSize;
         const int plotTop = 290, plotBottom = 24, carpetBottom = 316;
         Array.Clear(buffer, 0, buffer.Length);
+        Array.Clear(overlay, 0, overlay.Length);
         Range(c.Carpet, 0.5, 99.5, 0.02, out double a, out double b);
         double scale = 1 / (b - a);
         for (int y = carpetBottom; y < n; y++) {
@@ -125,11 +138,11 @@ public class GinixMonitors : MonoBehaviour {
             }
         }
         // the plot's frame: a base line and ticks at 0, ½, 1
-        for (int x = 0; x < n; x++) buffer[plotBottom * n + x] = 70;
+        for (int x = 0; x < n; x++) Set(x, plotBottom, 70);
         foreach (double t in new[] { 0.0, 0.5, 1.0 }) {
             int y = plotBottom + (int)(t * (plotTop - plotBottom));
-            for (int x = 0; x < 18; x++) buffer[y * n + x] = 140;
-            for (int x = 18; x < n; x += 12) buffer[y * n + x] = 45;
+            for (int x = 0; x < 18; x++) Set(x, y, 140);
+            for (int x = 18; x < n; x += 12) Set(x, y, 45);
         }
         // the orders
         for (int k = 0; k < c.OrderPositions.Length; k++) {
@@ -160,7 +173,20 @@ public class GinixMonitors : MonoBehaviour {
                 Set(mx + 1, y, v);
             }
         }
-        objectTexture.SetPixelData(buffer, 0);
+        // the carpet's pixels through inferno (as in Carlo's carpet app), the plot and the lines grey
+        for (int i = 0; i < buffer.Length; i++) {
+            int k = 4 * i;
+            if (!overlay[i] && i / n >= carpetBottom) {
+                int g = 3 * buffer[i];
+                colour[k] = GinixInferno.Rgb[g];
+                colour[k + 1] = GinixInferno.Rgb[g + 1];
+                colour[k + 2] = GinixInferno.Rgb[g + 2];
+            } else {
+                colour[k] = colour[k + 1] = colour[k + 2] = buffer[i];
+            }
+            colour[k + 3] = 255;
+        }
+        carpetTexture.SetPixelData(colour, 0);
     }
 
     // the texture column of a position in the scan (the columns' positions are monotonic, not evenly spaced in z)
@@ -179,6 +205,7 @@ public class GinixMonitors : MonoBehaviour {
     private void Set(int x, int y, byte v) {
         if (x < 0 || y < 0 || x >= TextureSize || y >= TextureSize) return;
         buffer[y * TextureSize + x] = v;
+        overlay[y * TextureSize + x] = true;
     }
 
 

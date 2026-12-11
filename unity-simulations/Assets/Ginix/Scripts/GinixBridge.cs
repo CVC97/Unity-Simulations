@@ -48,6 +48,7 @@ public class GinixStateMessage {
     public double zL, zO, zD;
     public GinixPairState latticeToObject = new GinixPairState(), latticeToDetector = new GinixPairState(), objectToDetector = new GinixPairState();
     public double talbot, latticePhase, latticeAbsorption, objectPhase, objectAbsorption;
+    public double objectDelta, objectBeta;                                      // the object's at the energy (or the custom ones)
     public double pixelAtObject, fieldOfView, sourceBlurAtObject, finestFringe;
     public double visibilityObject = -1, visibilityDetector = -1;               // the lattice's (−1: none)
     public string carpetMode;
@@ -200,6 +201,11 @@ public class GinixBridge : MonoBehaviour {
 
 
     void Start() {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // Unity's player takes every key on the page by default, so the panel's number fields got no input (Carlo,
+        // 2026-12-11); now it hears keys only while the canvas has the focus
+        WebGLInput.captureAllKeyboardInput = false;
+#endif
         Post(JsonUtility.ToJson(new GinixReadyMessage()));
     }
 
@@ -234,6 +240,7 @@ public class GinixBridge : MonoBehaviour {
         state.latticeAbsorption = g.LatticeAbsorption;
         state.objectPhase = g.ObjectPhase;
         state.objectAbsorption = g.ObjectAbsorption;
+        (state.objectDelta, state.objectBeta) = s.ObjectIndex;
         state.pixelAtObject = g.PixelAtObject;
         state.fieldOfView = g.FieldOfViewObject;
         state.sourceBlurAtObject = g.SourceBlurObjectAtObject;

@@ -36,21 +36,27 @@ public class GinixCarpetSheet : MonoBehaviour {
     private void Build(GinixCarpetResult c) {
         int cols = c.Columns, rows = c.Rows;
         if (texture == null || texture.width != cols || texture.height != rows) {
-            texture = new Texture2D(cols, rows, TextureFormat.R8, true) { name = "CarpetSheet", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear };
+            texture = new Texture2D(cols, rows, TextureFormat.RGBA32, true) { name = "CarpetSheet", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear };
             GetComponent<MeshRenderer>().material.SetTexture("_MainTex", texture);
         }
-        // contrast as on the monitor (percentiles), row 0 at the top → the texture's top
+        // contrast as on the monitor (percentiles), in inferno; row 0 at the top → the texture's top
         var sorted = new float[c.Carpet.Length];
         int count = 0;
         foreach (float v in c.Carpet) if (!float.IsNaN(v)) sorted[count++] = v;
         Array.Sort(sorted, 0, count);
         float a = count > 0 ? sorted[(int)(0.005 * (count - 1))] : 0, b = count > 0 ? sorted[(int)(0.995 * (count - 1))] : 1;
         float scale = 1f / Mathf.Max(1e-6f, b - a);
-        var bytes = new byte[cols * rows];
+        var bytes = new byte[4 * cols * rows];
         for (int r = 0; r < rows; r++) {
             for (int col = 0; col < cols; col++) {
                 float v = c.Carpet[r * cols + col];
-                bytes[(rows - 1 - r) * cols + col] = float.IsNaN(v) ? (byte)0 : (byte)(255 * Mathf.Clamp01((v - a) * scale));
+                int k = 4 * ((rows - 1 - r) * cols + col);
+                if (float.IsNaN(v)) continue;                                   // black: adds nothing
+                int g = 3 * (int)(255 * Mathf.Clamp01((v - a) * scale));
+                bytes[k] = GinixInferno.Rgb[g];
+                bytes[k + 1] = GinixInferno.Rgb[g + 1];
+                bytes[k + 2] = GinixInferno.Rgb[g + 2];
+                bytes[k + 3] = 255;
             }
         }
         texture.SetPixelData(bytes, 0);

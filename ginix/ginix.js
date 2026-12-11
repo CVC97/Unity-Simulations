@@ -1,7 +1,7 @@
 // GINIX-Experiment – the page around the simulation: scenarios, controls, readouts, texts, the upload of one's own
 // picture. The simulation (Unity, build in sim/) takes commands of GinixBridge (unity-simulations/Assets/Ginix/Scripts)
 // and reports its state after every computation; see the contract in ../design_notes.md.
-import { loadSimulation, fullscreen, slider, segmented, switchButton, chip, iconButton, icon, section, el,
+import { loadSimulation, fullscreen, segmented, switchButton, chip, iconButton, icon, section, el,
          scenarioText } from "../assets/sim.js";
 
 const sim = loadSimulation(document.getElementById("stage"), { buildUrl: "sim", name: "sim" });
@@ -37,7 +37,10 @@ const MATERIALS = [
   ["Si", "Silizium"], ["Au", "Gold"], ["Ta", "Tantal"], ["W", "Wolfram"], ["Ni", "Nickel"], ["C", "Kohlenstoff"],
   ["PS", "Polystyrol"],
 ];
-const materialName = (key) => (MATERIALS.find(([k]) => k === key) ?? [key, key])[1];
+const CUSTOM = ["custom", "Eigenes (δ, β)"];                      // the object's own n = 1 − δ + iβ (Carlo, 2026-12-11)
+const materialName = (key) => (key === CUSTOM[0] ? "eigenes Material" : (MATERIALS.find(([k]) => k === key) ?? [key, key])[1]);
+// decimals for three significant digits
+const sigDigits = (x) => Math.max(0, 2 - Math.floor(Math.log10(Math.max(Math.abs(x), 1e-9))));
 
 
 // ---- helpers (what the simulation may draw) ----
@@ -57,7 +60,7 @@ const ALL_OFF = Object.fromEntries(Object.keys(HELPERS).map((k) => [k, false]));
 const BASE = {
   tab: "both", energyKeV: 8, source: "kb", detectorZ: DETECTOR,
   lattice: { on: true, z: 0.009071, material: "Si", period: 10e-6, duty: 1 / 3, thickness: 8.5e-6, inverse: false },
-  object: { on: true, z: 0.15, image: "tiger", material: "Ta", thickness: 2e-6, width: 1e-3, invert: false },
+  object: { on: true, z: 0.15, image: "tiger", material: "Ta", delta: 1e-6, beta: 1e-8, thickness: 2e-6, width: 1e-3, invert: false },
   carpet: { mode: "object", at: "object", from: 1.733, to: 5.2 },
   objectMonitor: "intensity",
 };
@@ -67,7 +70,7 @@ const SCENARIOS = [
     id: "lattice",
     title: "Gitter",
     preset: { tab: "lattice", object: { on: false } },
-    controls: ["source", "energy", "lattice", "objectPlane", "detector"],
+    controls: ["beam", "lattice", "objectPlane", "detector"],
     helpers: ["cone", "labels"],
     show: { labels: true },
     hud: "lattice",
@@ -87,7 +90,7 @@ const SCENARIOS = [
     id: "object",
     title: "Objekt",
     preset: { tab: "object", lattice: { on: false }, object: { material: "C", thickness: 3.4e-6 } },
-    controls: ["source", "energy", "object", "detector"],
+    controls: ["beam", "object", "detector"],
     helpers: ["cone", "labels"],
     show: { labels: true },
     hud: "object",
@@ -107,7 +110,7 @@ const SCENARIOS = [
     id: "both",
     title: "Gitter und Objekt",
     preset: { tab: "both" },
-    controls: ["source", "energy", "lattice", "object", "detector"],
+    controls: ["beam", "lattice", "object", "detector"],
     helpers: ["cone", "labels"],
     show: { labels: true },
     hud: "both",
@@ -125,7 +128,7 @@ const SCENARIOS = [
     id: "carpet",
     title: "Talbot-Teppich",
     preset: { tab: "carpet", lattice: { z: 1.733 }, object: { on: false, z: 3.467 }, carpet: { mode: "object", at: "object", from: 1.733, to: 5.2 } },
-    controls: ["source", "energy", "carpet", "lattice", "detector"],
+    controls: ["beam", "carpet", "lattice", "detector"],
     helpers: ["carpetInBeam", "cone", "labels"],
     show: { carpetInBeam: true, labels: true },
     hud: "carpet",
@@ -186,6 +189,7 @@ function applyScenario(next) {
   [...tabs.children].forEach((tab) => tab.setAttribute("aria-selected", tab.dataset.id === next.id));
   textBox.replaceChildren(scenarioText(next.text));
   setView("start", false);
+  labelCloseView();
   buildHud();
   renderPanel();
 }
@@ -198,13 +202,20 @@ tabs.append(...SCENARIOS.map((s) => el("button", {
   onclick: () => { if (s !== scenario) applyScenario(s); },
 }, s.title)));
 
-// the views: Übersicht, Probe (the stages close), Monitore; a double-click brings close what it points at
-const VIEWS = [["start", "Übersicht"], ["sample", "Probe"], ["monitors", "Monitore"]];
+// the views: Übersicht, the stage close up (Gitter in the tabs where the lattice is what matters, else Objekt; Carlo,
+// 2026-12-11: not "Probe"), Monitore; a double-click brings close what it points at
+const VIEWS = [["start", "Übersicht"], ["sample", "Objekt"], ["monitors", "Monitore"]];
 const viewButtons = VIEWS.map(([id, label]) => el("button", { type: "button", "aria-pressed": id === view,
   onclick: () => setView(id === view && id !== "start" ? "start" : id) }, label));
 const viewGroup = el("div", { class: "segmented", role: "group", "aria-label": "Ansicht" }, ...viewButtons);
-viewButtons[1].title = "Gitter und Probe aus der Nähe (Doppelklick auf eine Stufe)";
-viewButtons[2].title = "Die drei Monitore (Doppelklick auf die Monitore)";
+viewButtons[2].title = "Die drei Monitore; Ziehen verschiebt die Ansicht längs der Monitore (Doppelklick: einer allein)";
+
+// the close view's button names what it brings close
+function labelCloseView() {
+  const lattice = scenario.id === "lattice" || scenario.id === "carpet";
+  viewButtons[1].textContent = lattice ? "Gitter" : "Objekt";
+  viewButtons[1].title = `${lattice ? "Das Gitter" : "Das Objekt auf seiner Membran"} aus der Nähe (Doppelklick auf eine Stufe)`;
+}
 
 function setView(next, send = true) {
   view = next;
@@ -241,19 +252,54 @@ window.addEventListener("pointerup", () => {
 
 
 // ---- side panel (again on every scenario change) ----
+// Each parameter set is a card with its title (Strahl, Gitter, Objekt, Detektor; Carlo, 2026-12-11: the titles have to
+// read as the headings of their settings), every value a slider with a number field beside it for exact input.
 
 const log10 = Math.log10;
+let fieldIds = 0;
 
-// a slider on a log scale (positions from millimetres to metres, as in the carpet app)
-function logSlider({ label, range, value, onInput }) {
-  const row = slider({ label, min: log10(range[0]), max: log10(range[1]), step: 0.001, value: log10(value),
-                       format: (v) => position(10 ** v), onInput: (v) => onInput(10 ** v) });
-  row.set = (z) => {
-    row.input.value = log10(z);
-    row.querySelector("output").textContent = position(z);
-    row.input.style.setProperty("--fill", `${100 * (log10(z) - log10(range[0])) / (log10(range[1]) - log10(range[0]))}%`);
+// a value: label, a number field with its unit, a slider below (on a log scale for positions, as in the carpet app).
+// scale: shown = value × scale (m → mm, m → µm); digits(shown): decimals in the field. onInput(value) may return the
+// value it settled on (kept in order, clamped), which the row then shows.
+function valueField({ label, min, max, step, value, unit, scale = 1, digits = () => 2, log = false, slider: withSlider = true, hint, onInput }) {
+  const id = `value-${++fieldIds}`;
+  const toRange = (v) => (log ? log10(v) : v), fromRange = (x) => (log ? 10 ** x : x);
+  const range = withSlider ? el("input", { type: "range", id, min: toRange(min), max: toRange(max), step: log ? 0.001 : step }) : null;
+  const text = el("input", { type: "text", inputmode: "decimal", class: "value-input", id: withSlider ? null : id,
+                             "aria-label": `${label} in ${unit}`, spellcheck: "false", autocomplete: "off" });
+  let current = value;
+  const show = (v) => {
+    current = v;
+    const shown = v * scale;
+    text.value = num(shown, digits(shown));
+    if (range) {
+      range.value = toRange(v);
+      range.style.setProperty("--fill", `${100 * (toRange(v) - toRange(min)) / (toRange(max) - toRange(min))}%`);
+    }
   };
+  const commit = (v) => show(onInput(v) ?? v);
+  range?.addEventListener("input", () => commit(fromRange(+range.value)));
+  text.addEventListener("change", () => {
+    const v = parseFloat(text.value.replace(/\s/g, "").replace(",", ".")) / scale;
+    if (!isFinite(v)) { show(current); return; }
+    commit(Math.min(max, Math.max(min, v)));
+  });
+  text.addEventListener("keydown", (e) => { if (e.key === "Enter") text.blur(); });
+  text.addEventListener("focus", () => text.select());
+  const row = el("div", { class: "field value-field" },
+    el("label", { for: id }, label),
+    el("span", { class: "value-box" }, text, el("span", { class: "unit" }, unit)),
+    range, hint ? el("p", { class: "hint" }, hint) : null);
+  row.set = show;
+  show(value);
   return row;
+}
+
+// decimals for a position in mm: finer close to the source
+const mmDigits = (mm) => (mm < 100 ? 3 : mm < 1000 ? 2 : 1);
+
+function positionField({ label, range, value, onInput }) {
+  return valueField({ label, min: range[0], max: range[1], value, unit: "mm", scale: 1000, digits: mmDigits, log: true, onInput });
 }
 
 function select({ label, options, value, onChange }) {
@@ -262,19 +308,20 @@ function select({ label, options, value, onChange }) {
   return el("div", { class: "field" }, el("label", {}, label), el("span"), box);
 }
 
-function numberField({ label, min, max, step, value, unit, hint, onChange }) {
-  const input = el("input", { type: "number", min, max, step, value, inputmode: "decimal" });
-  input.addEventListener("change", () => {
-    const v = Math.min(max, Math.max(min, parseFloat(String(input.value).replace(",", ".")) || value));
-    input.value = v;
-    onChange(v);
-  });
-  return el("div", { class: "field" }, el("label", {}, label), el("span"),
-            el("div", { class: "number" }, input, el("span", {}, unit)), hint ? el("p", { class: "hint" }, hint) : null);
+// a card: the parameter set's title (and its switch), its settings below; switched off, the settings are dimmed
+function group(title, toggle, ...rows) {
+  const card = el("div", { class: "subgroup" }, el("div", { class: "subgroup-head" }, el("span", {}, title), toggle?.button), ...rows);
+  if (toggle) card.classList.toggle("off", !toggle.on);
+  card.setOff = (off) => card.classList.toggle("off", off);
+  return card;
 }
 
-function group(title, extra, ...rows) {
-  return el("div", { class: "subgroup" }, el("div", { class: "subgroup-head" }, el("span", {}, title), extra), ...rows);
+// the card's switch: built before the card, so its change can dim the card
+function cardSwitch(on, onChange) {
+  const t = { on };
+  t.button = switchButton({ label: "", checked: on, onChange: (v) => { t.on = v; t.card?.setOff(!v); onChange(v); } });
+  t.button.setAttribute("aria-label", "Ein / Aus");
+  return t;
 }
 
 function more(...rows) {
@@ -293,40 +340,43 @@ function renderPanel() {
   // and for the carpet's object scan
   const keepOrder = () => (L.on && (scenario.id === "both" || scenario.id === "lattice")) || (carpet && C.mode === "object");
 
-  const latticeGroup = () => {
-    latticeSlider = logSlider({ label: carpet ? "Position des Gitters" : "Position", range: LATTICE_RANGE, value: L.z,
+  const latticePosition = () => {
+    latticeSlider = positionField({ label: "Position", range: LATTICE_RANGE, value: L.z,
       onInput: (z) => {
         if (keepOrder()) z = Math.min(z, values.object.z / ORDER_GAP);
         L.z = z;
-        latticeSlider.set(z);
         sendLattice({ z });
+        return z;
       } });
-    const rows = [latticeSlider,
-      more(
-        select({ label: "Material", options: MATERIALS, value: L.material, onChange: (v) => { L.material = v; sendLattice({ material: v }); } }),
-        slider({ label: "Periode", min: 2, max: 40, step: 0.5, value: L.period * 1e6, format: (v) => `${num(v, 1)} µm`,
-                 onInput: (v) => { L.period = v * 1e-6; sendLattice({ period: L.period }); } }),
-        slider({ label: "Stegbreite", min: 10, max: 90, step: 1, value: Math.round(L.duty * 100), format: (v) => `${num(v)} % der Periode`,
-                 onInput: (v) => { L.duty = v / 100; sendLattice({ duty: L.duty }); } }),
-        slider({ label: "Dicke", min: 0.5, max: 30, step: 0.5, value: L.thickness * 1e6, format: (v) => `${num(v, 1)} µm`,
-                 onInput: (v) => { L.thickness = v * 1e-6; sendLattice({ thickness: L.thickness }); } }),
-        segmented({ label: "Form", value: L.inverse ? "inverse" : "mesh",
-                    options: [{ value: "mesh", label: "Netz" }, { value: "inverse", label: "Invers" }],
-                    onChange: (v) => { L.inverse = v === "inverse"; sendLattice({ inverse: L.inverse }); } })),
-    ];
-    const toggle = scenario.id === "both"
-      ? switchButton({ label: "", checked: L.on, onChange: (on) => { L.on = on; sendLattice({ on }); } })
-      : null;
-    return group("Gitter", toggle, ...rows);
+    return latticeSlider;
   };
 
-  const objectRows = () => {
-    objectSlider = logSlider({ label: "Position", range: OBJECT_RANGE, value: O.z,
+  const latticeGroup = () => {
+    const toggle = scenario.id === "both" ? cardSwitch(L.on, (on) => { L.on = on; sendLattice({ on }); }) : null;
+    const card = group("Gitter", toggle,
+      latticePosition(),
+      more(
+        select({ label: "Material", options: MATERIALS, value: L.material, onChange: (v) => { L.material = v; sendLattice({ material: v }); } }),
+        valueField({ label: "Periode", min: 1e-6, max: 100e-6, step: 0.5e-6, value: L.period, unit: "µm", scale: 1e6, digits: () => 2,
+                     onInput: (v) => { L.period = v; sendLattice({ period: v }); } }),
+        valueField({ label: "Stegbreite (der Periode)", min: 0.05, max: 0.95, step: 0.01, value: L.duty, unit: "%", scale: 100, digits: () => 1,
+                     onInput: (v) => { L.duty = v; sendLattice({ duty: v }); } }),
+        valueField({ label: "Dicke", min: 0, max: 50e-6, step: 0.5e-6, value: L.thickness, unit: "µm", scale: 1e6, digits: () => 2,
+                     onInput: (v) => { L.thickness = v; sendLattice({ thickness: v }); } }),
+        segmented({ label: "Form", value: L.inverse ? "inverse" : "mesh",
+                    options: [{ value: "mesh", label: "Netz" }, { value: "inverse", label: "Invers" }],
+                    onChange: (v) => { L.inverse = v === "inverse"; sendLattice({ inverse: L.inverse }); } })));
+    if (toggle) toggle.card = card;
+    return card;
+  };
+
+  const objectPosition = (label = "Position") => {
+    objectSlider = positionField({ label, range: OBJECT_RANGE, value: O.z,
       onInput: (z) => {
         if (keepOrder()) z = Math.max(z, values.lattice.z * ORDER_GAP);
         O.z = z;
-        objectSlider.set(z);
         sendObject({ z });
+        return z;
       } });
     return objectSlider;
   };
@@ -335,7 +385,7 @@ function renderPanel() {
     const file = el("input", { type: "file", accept: "image/png,image/jpeg", hidden: true });
     file.addEventListener("change", () => { if (file.files[0]) loadPicture(file.files[0]); });
     const control = segmented({ label: "Bild", value: O.image,
-      options: [{ value: "tiger", label: "Tiger" }, { value: "custom", label: "Eigenes Bild …" }],
+      options: [{ value: "tiger", label: "Tiger" }, { value: "custom", label: "Eigenes Bild" }],
       onChange: (v) => {
         if (v === "custom") {
           if (!customImage || O.image === "custom") file.click();   // a click on the chosen one loads another
@@ -344,50 +394,67 @@ function renderPanel() {
         O.image = v;
         sendObject({ image: v });
       } });
-    control.append(file, el("p", { class: "hint" }, "Ihr Bild bleibt in Ihrem Browser."));
+    control.append(file, el("p", { class: "hint" }, "PNG oder JPEG; Ihr Bild bleibt in Ihrem Browser."));
     imageControl = control;
     return control;
   };
 
   const objectGroup = () => {
-    const toggle = scenario.id === "both"
-      ? switchButton({ label: "", checked: O.on, onChange: (on) => { O.on = on; sendObject({ on }); } })
-      : null;
-    return group("Objekt", toggle,
-      objectRows(),
+    const toggle = scenario.id === "both" ? cardSwitch(O.on, (on) => { O.on = on; sendObject({ on }); }) : null;
+    const card = group("Objekt", toggle,
+      objectPosition(),
       imageChoice(),
-      slider({ label: "Dicke", min: 0.1, max: 10, step: 0.1, value: O.thickness * 1e6, format: (v) => `${num(v, 1)} µm ${materialName(O.material)}`,
-               onInput: (v) => { O.thickness = v * 1e-6; sendObject({ thickness: O.thickness }); } }),
-      slider({ label: "Breite", min: 0.1, max: 2, step: 0.05, value: O.width * 1e3, format: (v) => `${num(v, 2)} mm`,
-               onInput: (v) => { O.width = v * 1e-3; sendObject({ width: O.width }); } }),
+      select({ label: "Material", options: [...MATERIALS, CUSTOM], value: O.material, onChange: (v) => {
+        O.material = v;
+        if (v === CUSTOM[0]) {
+          // start from what the object was made of, at this energy
+          if (lastState?.objectDelta > 0) { O.delta = lastState.objectDelta; O.beta = lastState.objectBeta; }
+          sendObject({ material: v, delta: O.delta, beta: O.beta });
+        } else {
+          sendObject({ material: v });
+        }
+        renderPanel();
+      } }),
+      O.material === CUSTOM[0] ? valueField({ label: "δ", min: 1e-8, max: 1e-3, value: O.delta, unit: "· 10⁻⁶", scale: 1e6,
+        digits: sigDigits, log: true, onInput: (v) => { O.delta = v; sendObject({ delta: v }); } }) : null,
+      O.material === CUSTOM[0] ? valueField({ label: "β", min: 1e-11, max: 1e-4, value: O.beta, unit: "· 10⁻⁸", scale: 1e8,
+        digits: sigDigits, log: true, hint: "n = 1 − δ + iβ, fest bei jeder Energie. Zum Vergleich bei 8\u00a0keV: Tantal δ\u00a0=\u00a040\u00a0·\u00a010⁻⁶, β\u00a0=\u00a0340\u00a0·\u00a010⁻⁸; Kohlenstoff δ\u00a0=\u00a07,2\u00a0·\u00a010⁻⁶, β\u00a0=\u00a01,2\u00a0·\u00a010⁻⁸.",
+        onInput: (v) => { O.beta = v; sendObject({ beta: v }); } }) : null,
+      valueField({ label: O.material === CUSTOM[0] ? "Dicke" : `Dicke (${materialName(O.material)})`, min: 0.01e-6, max: 20e-6, step: 0.1e-6, value: O.thickness, unit: "µm",
+                   scale: 1e6, digits: () => 2, onInput: (v) => { O.thickness = v; sendObject({ thickness: v }); } }),
+      valueField({ label: "Breite", min: 0.05e-3, max: 2e-3, step: 0.05e-3, value: O.width, unit: "mm", scale: 1e3, digits: () => 3,
+                   onInput: (v) => { O.width = v; sendObject({ width: v }); } }),
       more(
-        select({ label: "Material", options: MATERIALS, value: O.material, onChange: (v) => { O.material = v; sendObject({ material: v }); renderPanel(); } }),
         switchButton({ label: "Invertieren (Weiß ist Material)", checked: O.invert, onChange: (on) => { O.invert = on; sendObject({ invert: on }); } })));
+    if (toggle) toggle.card = card;
+    return card;
   };
 
   const controls = {
-    source: () => segmented({ label: "Quelle", value: values.source,
-      options: [{ value: "kb", label: "KB-Fokus" }, { value: "waveguide", label: "Wellenleiter" }],
-      onChange: (v) => { values.source = v; sim.send("SetSource", v); } }),
-    energy: () => slider({ label: "Energie", min: 5, max: 20, step: 0.1, value: values.energyKeV,
-      format: (v) => `${num(v, 1)} keV`, onInput: (v) => { values.energyKeV = v; sim.send("SetEnergy", v); } }),
+    beam: () => group("Strahl", null,
+      segmented({ label: "Quelle", value: values.source,
+        options: [{ value: "kb", label: "KB-Fokus" }, { value: "waveguide", label: "Wellenleiter" }],
+        onChange: (v) => { values.source = v; sim.send("SetSource", v); } }),
+      valueField({ label: "Energie", min: 5, max: 20, step: 0.1, value: values.energyKeV, unit: "keV", digits: () => 2,
+        onInput: (v) => { values.energyKeV = v; sim.send("SetEnergy", v); } })),
     lattice: latticeGroup,
     object: objectGroup,
-    objectPlane: () => group("Objektebene", null, objectRows(),
+    objectPlane: () => group("Objektebene", null, objectPosition(),
       el("p", { class: "hint" }, "Wo der linke Monitor hinschaut; das Objekt ist ausgefahren.")),
-    detector: () => numberField({ label: "Detektor", min: DETECTOR - 0.1, max: DETECTOR + 0.1, step: 0.001, value: values.detectorZ,
-      unit: "m", hint: "Der Detektor steht fest; das Feld gleicht nur den Abstand an.",
-      onChange: (v) => { values.detectorZ = v; sim.send("SetDetectorZ", v); } }),
+    detector: () => group("Detektor", null,
+      valueField({ label: "Abstand", min: DETECTOR - 0.1, max: DETECTOR + 0.1, value: values.detectorZ, unit: "m", digits: () => 5,
+        slider: false, hint: "Der Detektor steht fest; das Feld gleicht nur den Abstand an den des echten Versuchs an.",
+        onInput: (v) => { values.detectorZ = v; sim.send("SetDetectorZ", v); } })),
     carpet: () => {
       const objectScan = C.mode === "object";
       const plane = objectScan ? null : C.at === "detector" ? values.detectorZ : O.z;
       const upper = objectScan ? values.detectorZ * 0.999 : plane * 0.999;
-      const lower = objectScan ? values.lattice.z : LATTICE_RANGE[0];
-      const fromSlider = logSlider({ label: "Von", range: [Math.max(0.002, lower), upper], value: Math.max(lower, Math.min(C.from, upper)),
-        onInput: (z) => { C.from = Math.min(z, C.to * 0.98); fromSlider.set(C.from); sim.send("SetCarpet", { from: C.from }); } });
-      const toSlider = logSlider({ label: "Bis", range: [Math.max(0.002, lower), upper], value: Math.max(lower, Math.min(C.to, upper)),
-        onInput: (z) => { C.to = Math.max(z, C.from * 1.02); toSlider.set(C.to); sim.send("SetCarpet", { to: C.to }); } });
-      const rows = [
+      const lower = Math.max(0.002, objectScan ? values.lattice.z : LATTICE_RANGE[0]);
+      const fromField = positionField({ label: "Von", range: [lower, upper], value: Math.max(lower, Math.min(C.from, upper)),
+        onInput: (z) => { C.from = Math.min(z, C.to * 0.98); sim.send("SetCarpet", { from: C.from }); return C.from; } });
+      const toField = positionField({ label: "Bis", range: [lower, upper], value: Math.max(lower, Math.min(C.to, upper)),
+        onInput: (z) => { C.to = Math.max(z, C.from * 1.02); sim.send("SetCarpet", { to: C.to }); return C.to; } });
+      const cards = [group("Teppich", null,
         segmented({ label: "Es wandert", value: C.mode,
           options: [{ value: "object", label: "Objektebene" }, { value: "lattice", label: "Gitter" }],
           onChange: (v) => {
@@ -397,23 +464,21 @@ function renderPanel() {
             sim.send("SetCarpet", { mode: v, from: C.from, to: C.to });
             renderPanel();
           } }),
-      ];
-      if (!objectScan) {
-        rows.push(segmented({ label: "Fest", value: C.at,
+        objectScan ? null : segmented({ label: "Fest", value: C.at,
           options: [{ value: "object", label: "Objektebene" }, { value: "detector", label: "Detektor" }],
           onChange: (v) => {
             C.at = v;
             C.to = Math.min(C.to, (v === "detector" ? values.detectorZ : values.object.z) * 0.95);
             sim.send("SetCarpet", { at: v, to: C.to });
             renderPanel();
-          } }));
-      }
-      rows.push(group(objectScan ? "Bereich der Objektebene" : "Bereich des Gitters", null, fromSlider, toSlider));
+          } }),
+        el("p", { class: "hint" }, objectScan ? "Bereich der Objektebene:" : "Bereich des Gitters:"),
+        fromField, toField)];
       // the scanned element's position is the marker; the object plane is fixed in the lattice scan at the object
       if (objectScan || C.at === "object") {
-        rows.push(group(objectScan ? "Objektebene (Marke)" : "Objektebene", null, objectRows()));
+        cards.push(group(objectScan ? "Objektebene (Marke)" : "Objektebene", null, objectPosition()));
       }
-      return el("div", { class: "panel-section" }, ...rows);
+      return el("div", { class: "panel-section" }, ...cards);
     },
   };
   const experiment = section("Versuch", null, ...scenario.controls.map((c) => controls[c]()));

@@ -408,7 +408,7 @@ Lab object; no `SimulationTime`, no sound, no pause, no Tempo: nothing runs in t
 
 | Command | Value | Effect |
 |---|---|---|
-| `ApplyPreset` | JSON, complete state `{tab: "lattice" \| "object" \| "both" \| "carpet", energyKeV, source: "kb" \| "waveguide", sourceFwhmNm (0 = the estimate), detectorZ, lattice: {on, z, material, period, duty, thickness, inverse}, object: {on, z, image: "tiger" \| "custom", material, thickness, width, invert}, carpet: {mode: "object" \| "lattice", at: "object" \| "detector", from, to}, objectMonitor: "intensity" \| "phase", show}` (missing keys → defaults of `GinixPreset`) | the tab's setup; the stages glide there (the page's first preset: at once) |
+| `ApplyPreset` | JSON, complete state `{tab: "lattice" \| "object" \| "both" \| "carpet", energyKeV, source: "kb" \| "waveguide", sourceFwhmNm (0 = the estimate), detectorZ, lattice: {on, z, material, period, duty, thickness, inverse}, object: {on, z, image: "tiger" \| "custom", material (a table key or "custom"), delta, beta (the custom material's), thickness, width, invert}, carpet: {mode: "object" \| "lattice", at: "object" \| "detector", from, to}, objectMonitor: "intensity" \| "phase", show}` (missing keys → defaults of `GinixPreset`) | the tab's setup; the stages glide there (the page's first preset: at once) |
 | `SetHelpers` | JSON, partial `{cone, carpetInBeam, labels}` | live |
 | `SetEnergy` | number, keV (5–20; the table's range) | recomputed |
 | `SetSource` | `"kb"` / `"waveguide"` | the waveguide drives into the focus or out; recomputed |
@@ -417,7 +417,7 @@ Lab object; no `SimulationTime`, no sound, no pause, no Tempo: nothing runs in t
 | `SetObjectImage` | JSON `{size, data}`: base64 of size² grey bytes, row 0 at the top (16–1024; the page sends 512) | the viewer's picture, kept for the session; used with `object.image = "custom"` |
 | `SetObjectMonitor` | `"intensity"` / `"phase"` | the left monitor only, no recomputation |
 | `SetDragging` | 0–1 | while 1: a 256² preview (the carpet 96 × 256) at once per change; at 0 the full grid |
-| `SetView` | `"start"` / `"sample"` (also `"close"`) / `"monitors"` / `"screen0"` … `"screen2"` / `"detector"` | the camera glides there |
+| `SetView` | `"start"` / `"sample"` (also `"close"`; the object's stage, the lattice's in Gitter and Talbot-Teppich) / `"monitors"` / `"screen0"` … `"screen2"` / `"detector"` | the camera glides there; in front of the monitors a drag pans along them |
 | `SetViewAt` | JSON `{"x","y","detail"}`: the canvas point, 0…1 from the bottom left | a double-click: that screen, the detector, the stage nearest along the beam, else `detail` |
 | `SetCamera` | JSON `{yaw, pitch, distance, x, y, z}` | a test hook for screenshots (offset from the focus); the page doesn't use it |
 | `Restart` | — | the last preset again (the page's Neustart sends the tab's preset itself) |
@@ -426,7 +426,7 @@ Simulation → page: `{source: "ginix", type: "ready" | "state", …}`; state af
 "computing" changes (not at 10 Hz): `run, tab, energyKeV, wavelength, xraySource ("kb" | "waveguide"; `source` is the
 sender), sourceFwhm, latticeOn, objectOn, zL, zO, zD, latticeToObject, latticeToDetector, objectToDetector (each `{valid,
 M, zEff, fresnelPixel, fresnelFeature, zEffOverTalbot}`; `fresnelFeature` per lattice period, for O → D per object
-width / 30), talbot, latticePhase, latticeAbsorption, objectPhase, objectAbsorption, pixelAtObject, fieldOfView,
+width / 30), talbot, latticePhase, latticeAbsorption, objectPhase, objectAbsorption, objectDelta, objectBeta (in use: the table's at the energy, or the custom ones), pixelAtObject, fieldOfView,
 sourceBlurAtObject, finestFringe, visibilityObject, visibilityDetector (−1: no lattice), carpetMode, carpetFrom, carpetTo,
 carpetOrders[], computing, preview, computeMs, customImage`.
 
@@ -547,6 +547,10 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
   (views, sound, `SimulationTime`) may have a method named like a bridge command, or the page's command runs it too.
   This squared the Tempo on five pages until 2026-12-06 (section 10).
 - Batch mode needs the editor closed for that project (lock file).
+- **Text fields on a page**: Unity's Web player takes every key on the page by default (`WebGLInput.captureAllKeyboardInput`),
+  so typing into an input reached nothing (the GINIX page's number fields, 2026-12-11). `GinixBridge.Start` turns it off:
+  Unity then hears keys only while the canvas has the focus. A page with inputs needs the same. A test that sets
+  `input.value` from script doesn't notice; type with real key events (Marionette's ElementSendKeys).
 - The TMP font assets get re-serialized by TextMeshPro now and then; don't commit those changes by accident.
 - **Static TextMeshPro objects: position a plain parent, not the text.** A setup script that set `localPosition` on a
   TMP text (a RectTransform) under a plain Transform kept only z when the scene was saved: the Foucault's O and W ended
@@ -741,7 +745,7 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
 - **GINIX-Experiment** (section 19): written 2026-12-11 from `roadmap_plans/ginix_plan.md` with the plan's
   recommendations for its open questions (one carpet tab with the mode as a switch, no photon noise, one order only,
   no sound) and the tiger's defaults tuned on images (below). Set up (*Ginix → Set up everything*) and built (*Ginix →
-  Build web version*) in batch mode with the editor closed; the tests pass in Unity and with `dotnet` (15). Seen only in
+  Build web version*) in batch mode with the editor closed; the tests pass in Unity and with `dotnet` (16). Seen only in
   a headless Firefox (software WebGL): every tab, the close views, the upload, the drag preview (21 ms per step in
   WebAssembly, the full picture 0.33–0.4 s). Not yet seen in the editor, on a phone or by Carlo. **Before the next
   `site-v*` tag** commit the build (`ginix/sim/`): the start page already lists row 09. To look at first: the start view
@@ -1293,7 +1297,24 @@ page's text; no snow.
 | **Monitors** (`GinixMonitors`, `Noir/GinixScreen`): R8 textures, the white at 0.8; contrast at the 0.5/99.5 % percentiles (the object plane's intensity from 0, so a phase object stays white); a scale bar drawn into the picture, its label and the captions in TMP beside it; the parameter screen (`GinixParameterScreen`) in two monospaced columns (`<mspace>`), a changed value brighter for 1.6 s | Plan §4.4–4.5; a white monitor is the failure mode (the Kreisel's disk). |
 | **Light**: a hard spot from above on the stages (22°, 6 at 1.6 m, from slightly downstream), a weaker one on the detector, a soft one on the desk; rim 1.1; camera FOV 45°, the near clip plane at 2 % of the distance to what it looks at | The first spot (34° from upstream) turned the tank's end into a white drum, the second (28°) the tube's start. The close views go down to millimetres in a 6 m scene. |
 
-Physics notes (tests in `Assets/Ginix/Tests/EditMode`, 15, also with `dotnet test` as in section 11; ≈ 3 s): the port
+**Round 1, Carlo's look** (2026-12-11, three screenshots; "Nice!"): in front of the monitors a drag now **pans along
+the row of screens** (`OrbitCamera.SetPan`, a box round the three screens) instead of orbiting; the toolbar's close view
+is named after what it brings close (**Objekt**, in Gitter and Talbot-Teppich **Gitter**; it was "Probe"); **the carpet
+in inferno**, as in Carlo's carpet app (`GinixInferno`, matplotlib's table, on the monitor through `_RGB` in
+`Noir/GinixScreen`, its plot, lines and marker grey; the sheet in the beam likewise: a colour accent Carlo asked for);
+"Eigenes Bild …" lost its dots (they wrapped under the button); the panel's parameter sets are **cards with a heading**
+(Strahl, Gitter, Objekt, Objektebene, Teppich, Detektor; the bare titles didn't read as headings of their settings),
+switched off they dim; **every value has a number field** beside its slider for exact input (positions in mm, the
+energy in keV, decimal comma); the camera zooms out to 14 m (was 8); the planes' labels hide while the monitors are
+looked at (drawn on top, they covered the screens).
+
+**Round 2** (Carlo, 2026-12-11): the number fields took no keys (above, section 9: Unity's keyboard capture, now off);
+the object's **Material** has **Eigenes (δ, β)**: δ and β typed or on log sliders (shown in 10⁻⁶ and 10⁻⁸), kept as they
+are at any energy, starting from the material chosen before at the current energy; the material moved out of *Mehr*
+into the object's card. The parameter screen shows δ · β for it. Tested (a custom material with tantalum's δ and β gives
+tantalum's hologram) and typed in a headless Firefox with real key events.
+
+Physics notes (tests in `Assets/Ginix/Tests/EditMode`, 16, also with `dotnet test` as in section 11; ≈ 3 s): the port
 against `carpet.py` (visibilities, image pixels, a profile, the Talbot positions); the four-FFT profile against the
 separable one and carpet columns against single positions; the half-Talbot image is the transmission shifted by g/2 in
 x and y; the geometry at the defaults (M = 34.9, z_eff = 0.1457 m, F = 0.0329 per pixel, the field of view 1.766 mm,
@@ -1315,7 +1336,7 @@ Gitter und Objekt (the default), Talbot-Teppich; *Versuch*: Quelle [KB-Fokus | W
 Stegbreite, Dicke, [Netz | Invers]), *Objekt* (the switch, the position 5 mm – 4.5 m, Bild [Tiger | Eigenes Bild …],
 Dicke, Breite; *Mehr*: Material, Invertieren), Detektor (a number field), in the carpet tab Es wandert [Objektebene |
 Gitter], Fest [Objektebene | Detektor], the interval (Von, Bis) and the marker; *Anzeige*: chips Strahlkegel, Teppich im
-Strahl, Beschriftung, the left monitor [Intensität | Phase]; toolbar Neustart and the views [Übersicht | Probe |
+Strahl, Beschriftung, the left monitor [Intensität | Phase]; toolbar Neustart and the views [Übersicht | Objekt (Gitter) |
 Monitore]; a double-click brings close what it points at (one screen, a stage, the detector), the next goes back; HUD
 Quelle, Energie, Vergrößerung, Fresnelzahl or z_eff/z_T, Talbot-Abstand, Rechnung. The upload: the browser draws the
 picture letterboxed on white into 512², sends its grey values as base64; nothing leaves the viewer's computer (the page
