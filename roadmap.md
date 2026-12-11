@@ -147,7 +147,7 @@ from 3.41.
 
 | Prio | # | Experiment | Lecture | Visual | Teaching | Effort | Status |
 |---|---|---|---|---|---|---|---|
-| 1 | 3.41 | Nebelkammer | Strahlung und ihr Nachweis | ★★★ | ★★★ | M | idea |
+| 1 | 3.41 | Nebelkammer | Strahlung und ihr Nachweis | ★★★ | ★★★ | M | **built, not yet seen** (2026-12-11, `cloud-chamber/`, design notes §20; physics tested, the scene not yet set up or built) |
 | 2 | 3.42 | Rutherford-Streuung (und Potentialberg) | Atomkern, Streuung | ★★ | ★★★ | S–M | idea |
 | 3 | 3.45 | Funkenkammer (kosmische Myonen) | Teilchennachweis | ★★★ | ★★ | M | idea |
 | 4 | 3.43 | Zerfall und Zählstatistik (Geigerzähler) | Radioaktivität | ★★ | ★★★ | S | idea |
@@ -644,7 +644,8 @@ waveguide** as a switch; the **detector movable only a little** (to match the re
 plan). Plan: `roadmap_plans/ginix_plan.md` (2026-12-11), which supersedes the first proposal below.
 **Built 2026-12-11** (`ginix/`, design notes §19): the plan's recommendations for its open questions (one carpet tab,
 no photon noise, one order, no sound); the tiger 1 mm wide, carbon in Objekt, tantalum in Gitter und Objekt (tuned on
-images). Start page: 09 under the new heading Optik.
+images). Start page: 09 under the new heading Optik. Then (same day): the tabs Gitter and Objekt merged into "GINIX", and a first tab "Vom Schatten
+zum Hologramm" on a small bench of its own (Fresnel numbers only, an absorbing or a phase tiger; plan §10).
 
 Details, the first proposal:
 - **Shot**: a long dark endstation: the focusing optics' vacuum tank, the sample stages in a pool of light, a
@@ -780,6 +781,13 @@ pictures; their colours are a decision per page (section 5).
   (Highland) and delta rays, cosmic muons ≈ 1 per cm² and minute with their cos² angular distribution; the droplets'
   growth and fading as a visual model (stated). M.
 - **Reuse**: the snow's particle look, the light shaft. The strongest noir candidate of all fields.
+- Plan: `roadmap_plans/cloud_chamber_plan.md` (2026-12-11; the next simulation, Carlo): a large diffusion chamber,
+  tabs Hintergrund, Alphastrahler, Betastrahler, Thoron, Magnetfeld; long exposure as a switch; double-click measures a
+  track. One correction to the shot above: ≈ 34 muons per second cross the plate, but in a 1 cm layer most leave stubs;
+  a track longer than 5 cm only about once in 20 s.
+- **Built 2026-12-11** (`cloud-chamber/`, design notes §20) with the plan's recommendations for its §9 questions;
+  physics and tests done (14, `dotnet test`), the scene's setup and the build not yet run (the editor's menu steps),
+  so the look is untuned. Start page: 10 under the new heading Kern- und Teilchenphysik, the Galton-Brett 11.
 
 #### 3.42 Rutherford-Streuung (und Potentialberg) — `rutherford/`
 - **Shot**: a steel ball rolled at a black hill shaped like 1/r, curving away on a hyperbola (the lecture's mechanical

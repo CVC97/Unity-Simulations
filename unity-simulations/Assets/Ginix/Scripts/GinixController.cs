@@ -5,7 +5,7 @@ using UnityEngine;
 using Debug = UnityEngine.Debug;
 
 
-public enum GinixTab { Lattice, Object, Both, Carpet }
+public enum GinixTab { Lattice, Object, Both, Carpet, Fresnel }               // Fresnel: the bench (GinixBench), not the endstation
 
 
 // The page's settings for the lattice, the object and the carpet (partial JSON overwrites them; lengths in metres).
@@ -79,7 +79,8 @@ public class GinixController : MonoBehaviour {
     public int StripSize { get; private set; }
     public GinixGeometry Geometry { get; private set; }
     public GinixSetup Shown { get; private set; }                               // the setup of what the monitors show
-    public bool Computing => Tab == GinixTab.Carpet ? carpetJob != null || carpetDirty || stripDirty : holoJob != null || holoDirty;
+    public bool Computing => Tab == GinixTab.Fresnel ? false
+        : Tab == GinixTab.Carpet ? carpetJob != null || carpetDirty || stripDirty : holoJob != null || holoDirty;
     public bool Preview { get; private set; }
     public double ComputeMs { get; private set; }
     public int Results { get; private set; }                                    // +1 per finished computation (the bridge posts then)
@@ -200,6 +201,7 @@ public class GinixController : MonoBehaviour {
     // ---- the computation ----
 
     void Update() {
+        if (Tab == GinixTab.Fresnel) return;                                    // the bench computes its own pictures
         if (Tab == GinixTab.Carpet) UpdateCarpet(); else UpdateHologram();
     }
 

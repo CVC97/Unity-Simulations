@@ -19,9 +19,10 @@ galton/               Galton-Brett: index.html + galton.js (page), sim/ (web bui
 dipole/               Hertzscher Dipol und Lecher-Leitung: index.html + dipole.js (page), sim/ (web build, committed once built)
 cradle/               Kugelstoßpendel: index.html + cradle.js (page), sim/ (web build, committed once built)
 ginix/                GINIX-Experiment (Röntgenholographie): index.html + ginix.js (page), sim/ (web build, committed once built)
+cloud-chamber/        Nebelkammer: index.html + cloud-chamber.js (page), sim/ (web build, committed once built)
 unity-simulations/    the Unity project (Unity 6000.6.4f1, URP): Assets/Shared (noir), Assets/Gyroscope, Assets/Foucault,
                       Assets/Stirling, Assets/Combustion, Assets/Bucket, Assets/Motor, Assets/Galton, Assets/Dipole,
-                      Assets/Cradle, Assets/Ginix
+                      Assets/Cradle, Assets/Ginix, Assets/CloudChamber
 .github/workflows/    pages.yml: publishes the site on a site-v* tag
 ```
 
@@ -56,6 +57,7 @@ The page loads the committed build from `gyroscope/sim/`; after a new build, rel
 #        menu Dipole → Build web version      (→ dipole/sim/; likewise)
 #        menu Cradle → Build web version      (→ cradle/sim/; likewise)
 #        menu Ginix → Build web version       (→ ginix/sim/; likewise)
+#        menu Cloud → Build web version       (→ cloud-chamber/sim/; likewise)
 #   or, with the editor closed:
 #   ~/Unity/Hub/Editor/6000.6.4f1/Editor/Unity -batchmode -nographics -projectPath unity-simulations \
 #       -executeMethod SimBuild.BuildGyroscopeFromCommandLine -logFile build.log
@@ -69,7 +71,7 @@ Repository settings → Pages → Source: *GitHub Actions* (once).
 
 ## Rules
 
-- Scene changes go through the menus *Gyroscope → …*, *Foucault → …*, *Stirling → …*, *Combustion → …*, *Bucket → …*, *Motor → …*, *Galton → …*, *Dipole → …*, *Cradle → …* and *Ginix → …* (`Assets/<Name>/Editor/<Name>SceneSetup.cs`),
+- Scene changes go through the menus *Gyroscope → …*, *Foucault → …*, *Stirling → …*, *Combustion → …*, *Bucket → …*, *Motor → …*, *Galton → …*, *Dipole → …*, *Cradle → …*, *Ginix → …* and *Cloud → …* (`Assets/<Name>/Editor/<Name>SceneSetup.cs`; the Nebelkammer's is `Assets/CloudChamber/Editor/CloudChamberSceneSetup.cs`),
   not by hand; the steps are rerunnable and overwrite manual tweaks to what they touch.
 - Shared things (look, view scripts, editor helpers, the bridge plugin) live in `unity-simulations/Assets/Shared/`; a new
   simulation gets its own `Assets/<Name>/` and its own site folder `<name>/` (see design_notes.md, section 8).

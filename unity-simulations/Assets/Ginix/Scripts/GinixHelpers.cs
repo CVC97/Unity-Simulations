@@ -20,14 +20,17 @@ public class GinixHelpers : MonoBehaviour {
     [SerializeField] private GameObject cone;
     [SerializeField] private GinixCarpetSheet sheet;
     [SerializeField] private GinixLabels labels;
+    [SerializeField] private GameObject benchBeam;                              // the bench's parallel beam (the same chip)
     [SerializeField] private GinixHelperFlags show = new GinixHelperFlags();
 
     public GinixHelperFlags Show => show;
 
     void LateUpdate() {
-        SetActive(cone, show.cone);
+        bool bench = controller.Tab == GinixTab.Fresnel;
+        SetActive(cone, show.cone && !bench);
+        SetActive(benchBeam, show.cone && bench);
         SetActive(sheet.gameObject, show.carpetInBeam && controller.Tab == GinixTab.Carpet && controller.Carpet.mode != "lattice");
-        SetActive(labels.gameObject, show.labels);
+        SetActive(labels.gameObject, show.labels && !bench);
     }
 
     private static void SetActive(GameObject go, bool on) {

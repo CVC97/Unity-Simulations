@@ -21,7 +21,7 @@ untouched); its physics and view scripts were **copied**, not shared: a fix on o
 | Name | **Physikversuche** (until 2026-11-28 "Vorlesungsversuche": the roadmap goes beyond the lecture) |
 | Site | static, GitHub Pages, published on a `site-v*` tag (`.github/workflows/pages.yml`) |
 | Unity | one project `unity-simulations/` for all simulations, Unity 6000.6.4f1, URP, Web |
-| Simulations | `gyroscope/` (Vorlesungskreisel), `foucault/` (Foucault-Pendel, from 2026-11-24, section 11), `stirling/` (Stirling-Motor, from 2026-11-28, section 12), `combustion/` (Verbrennungsmotor, from 2026-11-29, section 13), `bucket/` (Newtons Eimer, from 2026-12-04, section 14), `motor/` (Elektromotor und Generator, from 2026-12-05, section 15), `galton/` (Galton-Brett, from 2026-12-05, section 16), `dipole/` (Hertzscher Dipol und Lecher-Leitung, from 2026-12-06, section 17), `cradle/` (Kugelstoßpendel, from 2026-12-10, section 18), `ginix/` (GINIX-Experiment, Röntgenholographie, from 2026-12-11, section 19) |
+| Simulations | `gyroscope/` (Vorlesungskreisel), `foucault/` (Foucault-Pendel, from 2026-11-24, section 11), `stirling/` (Stirling-Motor, from 2026-11-28, section 12), `combustion/` (Verbrennungsmotor, from 2026-11-29, section 13), `bucket/` (Newtons Eimer, from 2026-12-04, section 14), `motor/` (Elektromotor und Generator, from 2026-12-05, section 15), `galton/` (Galton-Brett, from 2026-12-05, section 16), `dipole/` (Hertzscher Dipol und Lecher-Leitung, from 2026-12-06, section 17), `cradle/` (Kugelstoßpendel, from 2026-12-10, section 18), `ginix/` (GINIX-Experiment, Röntgenholographie, from 2026-12-11, section 19), `cloud-chamber/` (Nebelkammer, from 2026-12-11, section 20) |
 
 
 ## 2 Layout
@@ -54,6 +54,7 @@ unity-simulations/Assets/Galton/        Galton-Brett: the same parts; balls draw
 unity-simulations/Assets/Dipole/        Hertzscher Dipol und Lecher-Leitung: the same parts, the field drawn per pixel by its own shader (section 17)
 unity-simulations/Assets/Cradle/        Kugelstoßpendel: the same parts; the physics in two time scales with a Zeitlupe of its own (section 18)
 unity-simulations/Assets/Ginix/         GINIX-Experiment: the same parts; nothing moves in time, the pictures are computed on change in stepped jobs (section 19)
+unity-simulations/Assets/CloudChamber/  Nebelkammer: the same parts; tens of thousands of droplets in one ring-buffer mesh, aged on the GPU (section 20)
 unity-simulations/Assets/WebGLTemplates/Noir   loading screen of the full-window version (<sim>/sim/index.html)
 assets/                     the site: noir.css (its colours include `--current`, the copper of the Strom dots and
                             the scope's current trace, since 2026-12-05), sim.js, fonts/ (Bebas Neue, Inter; SIL OFL), thumbs/ (start page)
@@ -408,8 +409,11 @@ Lab object; no `SimulationTime`, no sound, no pause, no Tempo: nothing runs in t
 
 | Command | Value | Effect |
 |---|---|---|
-| `ApplyPreset` | JSON, complete state `{tab: "lattice" \| "object" \| "both" \| "carpet", energyKeV, source: "kb" \| "waveguide", sourceFwhmNm (0 = the estimate), detectorZ, lattice: {on, z, material, period, duty, thickness, inverse}, object: {on, z, image: "tiger" \| "custom", material (a table key or "custom"), delta, beta (the custom material's), thickness, width, invert}, carpet: {mode: "object" \| "lattice", at: "object" \| "detector", from, to}, objectMonitor: "intensity" \| "phase", show}` (missing keys → defaults of `GinixPreset`) | the tab's setup; the stages glide there (the page's first preset: at once) |
-| `SetHelpers` | JSON, partial `{cone, carpetInBeam, labels}` | live |
+| `ApplyPreset` | JSON, complete state `{tab: "fresnel" \| "both" \| "carpet" (also "lattice", "object": no longer on the page), energyKeV, source: "kb" \| "waveguide", sourceFwhmNm (0 = the estimate), detectorZ, lattice: {on, z, material, period, duty, thickness, inverse}, object: {on, z, image: "tiger" \| "custom", material (a table key or "custom"), delta, beta (the custom material's), thickness, width, invert}, carpet: {mode: "object" \| "lattice", at: "object" \| "detector", from, to}, objectMonitor: "intensity" \| "phase", bench: {fresnel, kind: "absorbing" \| "phase", strength}, show}` (missing keys → defaults of `GinixPreset`) | the tab's setup; the stages glide there (the page's first preset: at once) |
+| `SetHelpers` | JSON, partial `{cone, carpetInBeam, labels}` | live; on the bench `cone` is its parallel beam |
+| `SetFresnel` | number, the bench's Fresnel number F = w²/(λz) (0.1 … 10⁶; 10⁶ = contact) | the bench's picture now (512² while dragging or driving, 1024² at rest); the detector glides there |
+| `SetBenchObject` | JSON, partial `{kind: "absorbing" \| "phase", strength}` (absorbed share 0–1, or the phase in rad, 0–2π) | the bench's object anew |
+| `SetDrive` | 0–1 | Fahren / Anhalten: F falls by 0.55 decades per second to 0.1 |
 | `SetEnergy` | number, keV (5–20; the table's range) | recomputed |
 | `SetSource` | `"kb"` / `"waveguide"` | the waveguide drives into the focus or out; recomputed |
 | `SetDetectorZ` | number, m (5.13167–5.33167) | the detector and the tube's end follow; recomputed |
@@ -428,10 +432,44 @@ sender), sourceFwhm, latticeOn, objectOn, zL, zO, zD, latticeToObject, latticeTo
 M, zEff, fresnelPixel, fresnelFeature, zEffOverTalbot}`; `fresnelFeature` per lattice period, for O → D per object
 width / 30), talbot, latticePhase, latticeAbsorption, objectPhase, objectAbsorption, objectDelta, objectBeta (in use: the table's at the energy, or the custom ones), pixelAtObject, fieldOfView,
 sourceBlurAtObject, finestFringe, visibilityObject, visibilityDetector (−1: no lattice), carpetMode, carpetFrom, carpetTo,
-carpetOrders[], computing, preview, computeMs, customImage`.
+carpetOrders[], computing, preview, computeMs, customImage, bench {fresnel, regime ("contact" | "edges" | "holographic" |
+"farField"), kind, strength, driving, windowWidth (in object widths)}`; on the bench a state after every new picture (at most
+ten a second), with `tab: "fresnel"` and the endstation's fields left as they were.
 
 The monitors and the parameter screen are instruments (they stay with all switches off); the object monitor's
 Intensität | Phase is an instrument setting outside the master switch.
+
+### Nebelkammer
+
+Same mechanics, `CloudBridge` (with `CloudViews` on `WebBridge`; `SimulationTime` on an object of its own; no sound).
+Keyboard capture off (section 9), as on the GINIX page.
+
+| Command | Value | Effect |
+|---|---|---|
+| `ApplyPreset` | JSON, complete state `{tab, source: "none" \| "am241" \| "ra226" \| "sr90" \| "thoron", sourceIn, absorber: "none" \| "paper" \| "aluminium", field (T at the source, signed, + = up; 0 = no magnet), exposure: "live" \| "long", timeScale, paused, show}` (missing keys → defaults of `CloudPreset`) | the chamber cleared (droplets, exposure, counts, measurement), the holder in or out at once; the time runs on |
+| `SetHelpers` | JSON, partial `{labels, ruler, paths, field}` | live |
+| `SetSource` | as `source` | the holder shows for am241, ra226, sr90; the mantle for thoron |
+| `SetSourceIn` | 0–1 | Quelle einsetzen / entfernen: the rod slides (0.2 m/s); the source acts once it is in, stops at once when pulled |
+| `SetAbsorber` | as `absorber` | the sheet round the source's tip |
+| `SetField` | number, T (the page 0.02–0.2, signed) | the magnet's map scaled to it |
+| `SetExposure` | `"live"` / `"long"` | Langzeit: the picture on the plate collects from now; back to live clears it |
+| `SetTimeScale` | number, the Tempo (0.05 … 20; the page 0.1 … 1, Langzeit up to 20) | live; *not* Unity's time scale |
+| `SetPaused` | 0–1 | freezes the droplets too (their clock is the simulation's) |
+| `PickAt` | JSON `{"x","y"}`: the canvas point, 0…1 from the bottom left | a double-click: measures the track nearest within ≈ 2 % of the canvas height (it turns red and stays), else clears; a state follows at once |
+| `SetView` | `"start"` / `"source"` (also `"close"`) / `"top"` | the camera glides there |
+| `SetCamera` | JSON `{yaw, pitch, distance, x, y, z}` | a test hook for screenshots (offset from the plate's centre); the page doesn't use it |
+| `Restart` | — | Neustart: the chamber cleared |
+
+Simulation → page: `{source: "cloud", type: "ready" | "state", …}`; state ~10 Hz real time, also paused: `run, time, tab,
+emitter (the chamber's source setting; "source" is the sender), sourceIn (wanted), sourceActive (in place and acting),
+absorber, field, exposure, exposureTime (s simulated), ratesPerMinute {alpha, electron, muon} (tracks with ≥ 1 mm in the
+layer, over the last simulated minute), counts {…} (since Neustart), tracksAlive, droplets, picked {valid, kind ("alpha"
+| "electron" | "positron" | "muon"), label (α, β⁻, e⁻, e⁺, μ), emitter, lengthCm, whole, energyMeV (−1: not measurable),
+radiusCm, momentumMeV (−1: no field), charge (from the curl; 0: no field), fieldT, trueEnergyMeV (the simulation's own,
+to compare)}, timeScale, actualTimeScale, lagging, paused`.
+
+The plate, the hood, the holder, the mantle and the light are not helpers; the measured track (red, its fitted circle)
+is the measurement's, not a helper.
 
 ## 6 The site
 
@@ -488,6 +526,8 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
   VL 4–6) came in as 01 under Mechanik (Carlo, 2026-12-10: in the lecture's order, before the Foucault-Pendel's VL 7);
   every row after it moved up by one (02–09). The GINIX-Experiment (tag "Röntgenoptik") came in as 09 under the new
   heading *Optik* (2026-12-11), between Elektrodynamik and Statistische Physik (roadmap §5); the Galton-Brett became 10.
+  The Nebelkammer (tag "Strahlung und ihr Nachweis") came in as 10 under the new heading *Kern- und Teilchenphysik*
+  (2026-12-11), after Optik; the Galton-Brett became 11.
   **The numbers run on through all fields** (01–09), in the lecture's order (Experimentalphysik 1, then 2); a new row
   goes to its place in its field and the rows after it are renumbered (section 8). A new field (Optik, …) gets its
   own heading. Careful: `.field` is taken by the control panel's rows (`sim.js`), hence `.topic`.
@@ -514,7 +554,7 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
 ## 7 Build and deploy
 
 - `SimBuild` builds a simulation's profile straight into its site folder (`../gyroscope/sim`, `../foucault/sim`,
-  `../stirling/sim`, `../combustion/sim`, `../bucket/sim`, `../motor/sim`, `../galton/sim`, `../dipole/sim`, `../cradle/sim`, `../ginix/sim`); the folder name gives
+  `../stirling/sim`, `../combustion/sim`, `../bucket/sim`, `../motor/sim`, `../galton/sim`, `../dipole/sim`, `../cradle/sim`, `../ginix/sim`, `../cloud-chamber/sim`); the folder name gives
   the file names the page loads (`sim.loader.js`, `sim.data.unityweb`, …). Profile *Web - Gyroscope - Release*:
   derived from the precession original's Pages profile (gzip **with decompression fallback**, because GitHub Pages
   sends no `Content-Encoding`), scene list = the gyroscope scene only, template Noir.
@@ -551,6 +591,9 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
   so typing into an input reached nothing (the GINIX page's number fields, 2026-12-11). `GinixBridge.Start` turns it off:
   Unity then hears keys only while the canvas has the focus. A page with inputs needs the same. A test that sets
   `input.value` from script doesn't notice; type with real key events (Marionette's ElementSendKeys).
+- **NaN in a shader becomes a white blob**: bloom spreads one NaN pixel over the whole screen. `pow(0, 0)` is NaN on
+  the GPU: `Noir/LightShaft` with `_FadePower` 0 on a mesh without UVs (the GINIX bench's beam, 2026-12-11) did it.
+  The shader now clamps v away from 0. Guard every `pow`, `log`, `sqrt` and division in a shader the same way.
 - The TMP font assets get re-serialized by TextMeshPro now and then; don't commit those changes by accident.
 - **Static TextMeshPro objects: position a plain parent, not the text.** A setup script that set `localPosition` on a
   TMP text (a RectTransform) under a plain Transform kept only z when the scene was saved: the Foucault's O and W ended
@@ -745,7 +788,7 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
 - **GINIX-Experiment** (section 19): written 2026-12-11 from `roadmap_plans/ginix_plan.md` with the plan's
   recommendations for its open questions (one carpet tab with the mode as a switch, no photon noise, one order only,
   no sound) and the tiger's defaults tuned on images (below). Set up (*Ginix → Set up everything*) and built (*Ginix →
-  Build web version*) in batch mode with the editor closed; the tests pass in Unity and with `dotnet` (16). Seen only in
+  Build web version*) in batch mode with the editor closed; the tests pass in Unity and with `dotnet` (18). Seen only in
   a headless Firefox (software WebGL): every tab, the close views, the upload, the drag preview (21 ms per step in
   WebAssembly, the full picture 0.33–0.4 s). Not yet seen in the editor, on a phone or by Carlo. **Before the next
   `site-v*` tag** commit the build (`ginix/sim/`): the start page already lists row 09. To look at first: the start view
@@ -755,6 +798,20 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
   sheet in the beam (`GinixSheet` 0.55: faint, as true to its size), the tiger's look on the membrane in the close view,
   the labels' overlap at the focus. Open from the plan: the real source sizes (300 nm and 20 nm are estimates), photon
   noise (the waveguide's lower flux), a monospaced font for the parameter screen (now `<mspace>` on Liberation Sans).
+
+- **Nebelkammer** (section 20): written 2026-12-11 from `roadmap_plans/cloud_chamber_plan.md` with all the
+  recommendations of its §9 (taken as they stand, the questions not asked: Carlo asked for the plan to be implemented).
+  The physics and its tests pass with `dotnet` (14, ≈ 11 s); the runtime scripts and the setup compile against the
+  project's assemblies (C# 9, outside Unity). **Not yet set up, built, run in Unity or seen at all**: the editor was not
+  started (batch mode only when Carlo says it's closed). Next: *Cloud → Set up everything*, the EditMode tests in
+  Unity, *Cloud → Build web version*, then the headless check. The shaders (`Noir/CloudDroplet`, `CloudStamp`,
+  `CloudPhoto`) have never been compiled. **Before the next `site-v*` tag** commit the build (`cloud-chamber/sim/`):
+  the start page already lists row 10. To look at first: the mush (the droplets' `_Gain` 0.5, the alpha fan's core, the
+  bloom threshold), whether tracks read as fine lines or as noise (the droplets' size 0.34 mm, density 6/cm for a muon),
+  the band of light's height, the forward scattering (`_ForwardScatter` 0.6: brighter when looking towards the strip),
+  the glass's reflection of the strip, the long exposure's brightness (`stampBrightness`, `_Exposure`) and orientation
+  on the plate (the stamp shader's y flip), picking (the threshold), the rates (below) against videos, the frame rate
+  with ≈ 30 000 droplets alive (Am-241).
 
 ## 11 The Foucault-Pendel: apparatus, physics, display (2026-11-24)
 
@@ -1314,7 +1371,26 @@ are at any energy, starting from the material chosen before at the current energ
 into the object's card. The parameter screen shows δ · β for it. Tested (a custom material with tantalum's δ and β gives
 tantalum's hologram) and typed in a headless Firefox with real key events.
 
-Physics notes (tests in `Assets/Ginix/Tests/EditMode`, 16, also with `dotnet test` as in section 11; ≈ 3 s): the port
+**Round 3: "Vom Schatten zum Hologramm"** (Carlo, 2026-12-11; plan §10): the tabs Gitter and Objekt alone are gone (the
+switches in the experiment's tab, now named **GINIX**, do it; their texts merged into its text). A **first tab of its own,
+the default**: the artificial tiger, **absorbing or a pure phase object** (a strength slider), in a plane wave, the
+detector at a **Fresnel number** F = w²/(λz) only (no metres; w the picture's width). `GinixFresnel`: the object's
+spectrum once per object, one inverse FFT per F (512² while dragging or driving: 12–27 ms in WebAssembly; 1024² at rest:
+≈ 80–110 ms); the picture in the middle quarter of the grid, the window its middle half; components that would leave the
+window are cut smoothly (on the periodic grid they would wrap round). **Below F = 4 the window grows as √(4/F)** (the
+picture resampled, one FFT more): at a fixed window the far field was a blob with a cross from the square cut-off. What
+the far field shows is honest and was not the plan's "diffraction pattern": with the plane wave as reference, a small
+object makes **in-line (Gabor) rings**, its diffraction pattern only their envelope; the text says so. Regimes on the
+HUD: Kontakt (F > 10⁴), Kantenkontrast (10³–10⁴), holographisch (1–10³), Fernfeld (< 1). The contrast as a viewer sets it
+(0.5/99.5 %, at least 0.1 wide, so the invisible phase tiger stays an even grey; an absolute 0…max scale washed every
+picture out). The bench (`GinixBench`, root "Bench" 9 m upstream of the focus, its own spot): the beam from a pipe and a
+housing, the tiger 4 cm on a glass pane in a frame (dark when absorbing, faint glass when a phase object), a detector on a
+rail whose 12 cm face shows the picture, its place on the rail following log F (not to scale), one monitor with the
+picture, its captions and the profile of the middle row (the plane wave's 1 dashed); "Fahren" drives F down by 0.55
+decades per second. Views: Übersicht, Detektor (the face from upstream), Monitor. Tests: the contact limit (40 %
+transmitted, the phase tiger flat), the fringes further out, the intensity conserved between planes, the regimes.
+
+Physics notes (tests in `Assets/Ginix/Tests/EditMode`, 18, also with `dotnet test` as in section 11; ≈ 3 s): the port
 against `carpet.py` (visibilities, image pixels, a profile, the Talbot positions); the four-FFT profile against the
 separable one and carpet columns against single positions; the half-Talbot image is the transmission shifted by g/2 in
 x and y; the geometry at the defaults (M = 34.9, z_eff = 0.1457 m, F = 0.0329 per pixel, the field of view 1.766 mm,
@@ -1341,3 +1417,65 @@ Monitore]; a double-click brings close what it points at (one screen, a stage, t
 Quelle, Energie, Vergrößerung, Fresnelzahl or z_eff/z_T, Talbot-Abstand, Rechnung. The upload: the browser draws the
 picture letterboxed on white into 512², sends its grey values as base64; nothing leaves the viewer's computer (the page
 says so). New controls in `noir.css`: select, number field, the folded group *Mehr*, the sub-headline.
+
+
+## 20 Nebelkammer: apparatus, physics, display (2026-12-11)
+
+Built from `roadmap_plans/cloud_chamber_plan.md` (roadmap 3.41, the first page of Kern- und Teilchenphysik) with all the
+recommendations of its §9: **a large continuous diffusion chamber** (45 × 45 cm); **a real block magnet under the
+plate** with its computed field; **Am-241 by default, Ra-226 as a switch**; **Thoron as its own tab**; **long exposure as
+a switch in every tab**; **measuring by double-click**, the close view by the stage button only; **the helper Bahn**;
+**the forward scattering tried** (a material switch); **no sound**; on the start page **Kern- und Teilchenphysik as
+10**, the Galton-Brett 11. Dimensions estimated.
+
+Apparatus (`CloudChamberSceneSetup`, `CloudGeometry`; Unity y up, the plate's top at y = 0, its centre at the origin,
+the camera in front at −z): a black cooling housing 53 × 53 × 16 cm with two fan grilles, the black plate flush in its
+top; a glass hood 20 cm high (no environment reflections, the Galton-Brett's glass) with dark edge profiles; along the
+top of its walls the trough with its grey felt; the clearing wires, two along each edge 1.2 cm over the plate, on posts
+in the corners; their supply on the bench (a box with a display, a cable to the housing); the LED strip along the left
+wall at 1.9 cm, an emissive bar; the source holder, a rod through a port in the right wall with the capsule on its tip
+in the middle of the layer, facing −x, sliding 20 cm out; the absorber sheets (paper 0.1 mm, aluminium 1 mm) as half a
+cylinder of 8 mm radius round the tip; the gas mantle in a dish at the back left; the magnet (10 × 10 × 5 cm) in the
+housing under the source. No snow.
+
+**The physics' frame is right-handed** (x right, y up, z towards the viewer) and Unity's left-handed: Unity = (x, y, −z)
+(`CloudController.ToWorld`), so a curl's sense relative to the field is the real one (the Dipol's lesson, section 17).
+
+| Decision | Why |
+|---|---|
+| **Stopping powers from NIST** (`Tools/make_stopping.py` fetches ASTAR and ESTAR for air, propane, oxygen, liquid water, amorphous carbon and aluminium and writes `Physics/CloudStoppingTable.cs`); **mixtures by Bragg's additivity** (`CloudMedium`): the gas = dry air + 1.4 % isopropanol by mass (C₃H₈O = propane + oxygen, both gases; 690 Pa, ≈ 3 × saturation at −20 °C) at −20 °C, 1.405 kg/m³ = 1.147 × dry air at 15 °C; paper = cellulose (5 H₂O + 6 C), 0.8 g/cm³ | ASTAR has no alcohol and no paper. ESTAR gives no ranges when extra energies are asked for, so the 1–9 keV points come without (−1) and every range is integrated in C#: S is a power law between the table's points, the range its exact integral, E(R) its exact inverse. NIST's Cloudflare refuses Python's default user agent (the script sends a generic one). |
+| **Alphas** (`CloudTransport.Alpha`): straight in 0.5 mm steps (0.2 mm in the last 4 mm), the energy from the residual range, so the deposits add up to the energy exactly; range straggling 1.2 %; in 3 % a kink (10–45°) 1–6 mm before the end, the recoil's energy left on the spot; through an absorber the energy out from its own table | 5.49 MeV: 4.11 cm in dry air at 15 °C (ASTAR's CSDA range to 0.1 %), **3.57 cm in the chamber's gas**; 7.69 MeV (Po-214) 6.05 cm; 4.78 MeV (Ra-226) 2.90 cm. 5.5 MeV stops in 58 µm of paper. No delta rays above the 10 keV cut: an alpha's are below 3 keV. |
+| **Electrons by condensed history** (`CloudTransport.Electron`): a step ≤ 5 % of the residual range, ≤ 2 mm, ≤ 8 % of the radius in the field; the CSDA loss split into the radiative share (leaves) and the collision part, of which the local deposit is the part restricted below 10 keV; harder delta rays sampled from Møller's 1/T² (up to T/2), their direction from the kinematics, transported as electrons themselves (three generations); the deflection Highland's Gaussian with its log term at a fixed 1 cm, plus single scatterings (screened Rutherford, Z(Z+1)) beyond three widths of 1 cm; the Lorentz force as half a turn, the move, the other half | Energy is conserved exactly (deposits + radiated + escaped + the children's energy). The mean path to rest is ESTAR's CSDA range within 5 % (50 keV, 300 keV). The single-scattering tail first started at three widths of a *step*: the core came out 11 % wider than Highland (it double-counted what his width holds); from three widths of the reference thickness it matches within 5 %. Ranges in the gas: 10 keV 2 mm, 100 keV 12 cm, 1 MeV 3.5 m: a beta crosses the chamber and leaves the layer long before it stops. |
+| **Muons** (`CloudTransport.Muon`): straight through the hood's box (radius 33 m at 1 GeV/c and 0.1 T: no bending drawn), Bethe's mean loss restricted below 10 keV, harder delta rays as electron tracks; momentum from the Bugaev/Reyna sea-level spectrum (0.2–300 GeV/c, median 2.4 GeV/c), μ⁺/μ⁻ = 1.27; through a horizontal surface cos³ θ (intensity cos² θ), 1 per cm² and minute, generated over the plate and a 10 cm margin | 34 per second through the plate (tested). A minimum-ionising track: 2.55 keV/cm in the gas. Visible lengths ⟨h/cos θ⟩ = 4h/3 = 1.33 cm (tested); longer than 5 cm 2.7 per minute, one in ≈ 22 s: the plan's estimate holds. |
+| **The rest of the background** (`CloudRates`, estimates): cosmic electrons and positrons above 10 MeV at 15 % of the muons ("indoors under a roof"; PDG's open-air value is ≈ 40 %); 4 Compton electrons per second starting in the layer (K-40, Bi-214, Pb-214, Tl-208 lines and a scattered one, Klein–Nishina); radon-222 at 30 Bq/m³ in the hood's gas, and 4 % of its daughters Po-218 and Po-214 decaying on the plate | Visible per minute without a source: ≈ 2060 muon tracks, ≈ 530 electron tracks, ≈ 12 alphas (one every 5 s; the plan expected 10–20 s; the plate's daughters are the knob). |
+| **Sources** (`CloudChamberModel`): Am-241 60/s (5.486, 5.443 MeV), Ra-226 8 chains/s (Ra-226, Rn-222, Po-218, Po-214 alphas; Pb-214 and Bi-214 betas, allowed shapes), Sr-90 12/s with Y-90 (unique first-forbidden shapes, Fermi function); emitted into the half-space in front of the holder from a spot of 3 mm; **thoron** 3 Rn-220 decays per second, each where the gas has carried it from the mantle (its age exponential, a random walk of 1 cm²/s along the plate and 0.05 cm²/s upwards, folded at the plate and the glass), Po-216 at the same point after an exponential time of T½ 0.145 s | Activities chosen for a lively but readable chamber, weaker than school sources (the page says so). Am-241: 60 alpha tracks per second, 15 longer than 2 cm. Every process has its own random stream and events run in time order, so the tracks depend on the seed and the settings, not on the frames (tested). Thoron: ≈ 95 alpha tracks per minute of each member. |
+| **The magnet's field** (`CloudField`): the block's two pole faces as charged sheets in closed form (atan and log terms at the corners), scaled so the setting is the vertical field at the source | Tested against brute-force integration of the sheets to 2 · 10⁻³ of the setting; at 8 cm from the source the field is under half. Radii at 0.1 T: 100 keV 1.1 cm, 1 MeV 4.7 cm, an alpha 3.4 m. |
+| **Droplets, a visual model** (`DropletModel`): per metre 600 × (dE/dx / mip)^0.55 droplets (≤ 260/cm), each as bright as (dE/dx / mip)^−0.3, a lateral spread growing as (dE/dx)^0.18; only in the layer, weighted by its supersaturation (full to 6 mm, nothing at 10 mm); forming 0.04–0.24 s after the track, living 1.5–2.5 s (one value per track ± 15 %), sinking 2–4 mm/s, drifting with the gas (a few mm/s per track), spreading 0.25 mm/√s; the drizzle 220 droplets/s in the lowest 7 cm, falling 1–2 cm/s | The plan's compression: an alpha's track ≈ 4 × as bright and ≈ 3 × as wide as a minimum-ionising one, instead of 400 ×. To be tuned on screenshots against videos. |
+| **The droplets drawn on the GPU** (`CloudDropletRenderer`, `Noir/CloudDroplet`): one mesh of 65 536 camera-facing quads as a ring buffer, each droplet written once (position, birth, life, size, brightness, sink, drift, spread, a seed), its life computed in the vertex shader from the simulation's clock (wrapping at 512 s); lit by the strip's band (full to 1.2 cm, falling off over 3 cm, a little dimmer away from the strip) and optionally by forward scattering (Henyey–Greenstein g = 0.45, capped at 3 ×); additive, faint | Not `RenderMeshInstanced` (the Galton-Brett's): the droplets' own data don't fit an instance matrix and WebGL 2 has no structured buffers. Only the new droplets are uploaded. The pause stops the clock, so the droplets freeze with it; the Tempo slows their growing and fading. |
+| **The long exposure** (`CloudExposure`): a 1024² render texture of the plate from above (half floats where available), each new droplet stamped once as a soft dot by a command buffer (`Noir/CloudStamp`, quads straight in clip space, y flipped where textures start at the top), shown on a quad on the plate with 1 − e^−x (`Noir/CloudPhoto`) | A photograph with an open shutter: the alpha source's half-star with its sharp edge, the betas' spread. Langzeit lets the Tempo go to 20 ×. |
+| **Measuring** (`TrackMeasurement`): the track nearest the double-click within ≈ 2 % of the canvas height (its points in the layer, projected); its length in the layer; for an alpha that lies wholly in the layer and stops there the energy from its path through the range table; for a track in the field a circle fitted (Kåsa) to its first part in the layer (≤ 4 cm, ≤ half of it) seen from above, p = q B r with the mean field along the fit, the charge from the sense of the curl; the track turns red and stays while measured, the fitted circle dashed in red | Tested: an unscattered 300 keV electron and positron in 0.1 T give p within 2 % and the right charge; an alpha its energy. The HUD shows the simulation's own energy beside the measured one. |
+| **Labels, paths, field** (`CloudLabels`, `CloudPaths`, `CloudFieldSymbols`): a pool of 16 small grey labels at fresh tracks long enough to read (alphas 6 mm, electrons 1.5 cm, muons 2.5 cm), none within 2 cm of another, fading with the track; the paths as faint lines (a muon's chord from the hood's top into the plate, the parts of other tracks above the layer), the newest 60; ⊙/⊗ on a 2.5 cm grid, size ∝ √B, hidden below 2.2 mm radius | The Motor's lesson: below a readable size or crowded, a symbol is noise. 34 muons a second would cover the plate with labels; the length limits keep the long ones. |
+| Light: the KeyLight stands in for the strip: a spot (80°, 3.5) 30 cm behind the left wall, grazing ≈ 5° down, no shadows, on the Default rendering layer only; the hood's glass on "Light Layer 1", lit by the rim light alone; the LED line Unlit HDR 1.3; rim light 0.7 below the horizon; ambient 0.025; camera 0.95 m at 50°, FOV 45°, yaw 0 | Plan §4.7: the tracks are the picture, lit by their own band; the apparatus dark. **Round 1** (Carlo's editor screenshots, 2026-12-11): the first spot (125°, 0.9) stood 2 cm behind the wall, so the strip's rail and the plate beside it got ≈ 400 × the light of the plate's middle (1/d²) and bloomed into a white ball on the strip; a second ball was its mirror image in the smooth glass of the far wall. A strip 40 cm long can't give a point's 1/d²: the spot moved back 30 cm (near and far edge of the plate now ≈ 15 : 1), and the key light leaves the glass out (its highlight from a line would be a line). |
+
+Physics notes (tests in `Assets/CloudChamber/Tests/EditMode`, 14, with `dotnet test` as in section 11; ≈ 11 s): the alpha
+range against ASTAR (1 %), the Bragg peak in the last fifth, the deposits summing to the energy, paper stopping alphas;
+the electrons' mean path against ESTAR (5 %), Highland's width after 1 cm (5 %), energy conservation, the circle p/(qB)
+(1 %) with the right sense for both charges; the muons' zenith (χ²), their rate through the plate, their visible
+lengths; thoron's pairs at one point with Po-216's half-life; the rates over 10⁴ s; the field against integration; the
+measurement; determinism, also across different frame lengths.
+
+Scene: `CloudChamberScene.unity` started as a file copy of the Kugelstoßpendel's scene (own GUID), the build profile
+*Web - Cloud - Release* as a text copy of the Kugelstoßpendel's (scene list, template scene, product name "Nebelkammer",
+new productGUID, version 1.0.0). Everything else comes from the menu steps (*Cloud → 1 Build apparatus* keeps only
+camera, key light, volume and the snow, which it switches off). `CloudViews` is re-added by *3 Use web bridge* on every
+run.
+
+The page (`cloud-chamber/`): tabs Hintergrund (Teilchen), Alphastrahler (Am-241, Maßstab), Betastrahler (Sr-90,
+Teilchen), Thoron (Teilchen), Magnetfeld (Sr-90 over the magnet, 0.1 T, Feld); *Versuch*: Quelle [Eingesetzt |
+Entfernt], Präparat [Am-241 | Ra-226], Absorber [Keiner | Papier] or [Keiner | Aluminium 1 mm], Feldstärke (0.02–0.2 T),
+Feld [Nach oben | Nach unten], Belichtung [Live | Langzeit], as the tab needs; *Anzeige*: chips Teilchen, Maßstab, Bahn,
+Feld; toolbar pause, Neustart, Quelle einsetzen / entfernen (red primary, not in Hintergrund and Thoron), Tempo 0.1 … 1
+(Langzeit up to 20); the stage button brings the source close from above (Hintergrund and Thoron: the plate from above);
+a double-click measures; HUD alpha, electron and muon tracks per minute, the field, the exposure's time, the
+measurement (particle, length, energy from the range or radius and momentum, where it came from, the simulation's own
+energy).

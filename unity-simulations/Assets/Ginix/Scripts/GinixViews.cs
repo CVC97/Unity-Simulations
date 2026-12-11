@@ -16,6 +16,10 @@ public class GinixViews : MonoBehaviour {
     [SerializeField] private Transform monitors;                                // the middle of the three screens; faces −forward
     [SerializeField] private Transform[] screens;                               // object plane, detector, parameters
     [SerializeField] private Vector2 screenSize = new Vector2(0.48f, 0.30f);
+    [SerializeField] private Transform benchDetector;                           // the detector's face (moves with it)
+    [SerializeField] private Transform benchMonitor;                            // the bench monitor's screen
+    [SerializeField] private Vector3 benchCentre;                               // world: the bench's middle at the beam
+    [SerializeField] private float benchYaw = 30f, benchPitch = 18f, benchDistance = 1.95f;
 
     [System.Serializable]
     private struct View {
@@ -37,6 +41,7 @@ public class GinixViews : MonoBehaviour {
     private Vector3 lookAt;
 
     public void Show(string name) {
+        if (controller.Tab == GinixTab.Fresnel) { ShowBench(name); return; }
         switch (name) {
             case "sample":
             case "close":
@@ -62,6 +67,30 @@ public class GinixViews : MonoBehaviour {
                 Current = "start";
                 break;
             }
+        }
+    }
+
+    // the bench: its overview, the detector's face (from upstream, at an angle), its monitor
+    private void ShowBench(string name) {
+        switch (name) {
+            case "sample":
+            case "close":
+            case "detector": {
+                Vector3 face = benchDetector.position;
+                Go(55f, 10f, 0.34f, face);                                      // the face looks upstream: from upstream, at an angle
+                Current = "sample";
+                break;
+            }
+            case "monitors":
+            case "screen0":
+                Vector3 normal = -benchMonitor.forward;
+                Go(Mathf.Atan2(-normal.x, -normal.z) * Mathf.Rad2Deg, monitorsPitch, screenDistance + 0.05f, benchMonitor.position);
+                Current = "screen0";
+                break;
+            default:
+                Go(benchYaw, benchPitch, benchDistance, benchCentre);
+                Current = "start";
+                break;
         }
     }
 
@@ -95,6 +124,15 @@ public class GinixViews : MonoBehaviour {
     // nearest along the beam, else the fallback
     public void ShowAt(float u, float v, string fallback) {
         Ray ray = cam.ViewportPointToRay(new Vector3(u, v, 0f));
+        if (controller.Tab == GinixTab.Fresnel) {
+            var plane = new Plane(benchMonitor.forward, benchMonitor.position);
+            if (plane.Raycast(ray, out float d)) {
+                Vector3 local = benchMonitor.InverseTransformPoint(ray.GetPoint(d));
+                if (Mathf.Abs(local.x) < screenSize.x / 2 + 0.03f && Mathf.Abs(local.y) < screenSize.y / 2 + 0.03f) { ShowBench("monitors"); return; }
+            }
+            ShowBench("detector");
+            return;
+        }
         // a screen: that one close up
         for (int i = 0; i < screens.Length; i++) {
             var plane = new Plane(screens[i].forward, screens[i].position);
@@ -127,6 +165,7 @@ public class GinixViews : MonoBehaviour {
     // the near clip plane: a fiftieth of the distance to what the camera looks at
     void LateUpdate() {
         GinixLabels.Suppressed = Current == "monitors" || Current.StartsWith("screen");
+        if (controller.Tab == GinixTab.Fresnel && Current == "sample") lookAt = benchDetector.position;
         float d = Vector3.Distance(cam.transform.position, lookAt);
         cam.nearClipPlane = Mathf.Clamp(0.02f * d, 0.0003f, 0.05f);
     }

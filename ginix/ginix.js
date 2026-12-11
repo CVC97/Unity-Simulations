@@ -1,7 +1,7 @@
 // GINIX-Experiment – the page around the simulation: scenarios, controls, readouts, texts, the upload of one's own
 // picture. The simulation (Unity, build in sim/) takes commands of GinixBridge (unity-simulations/Assets/Ginix/Scripts)
 // and reports its state after every computation; see the contract in ../design_notes.md.
-import { loadSimulation, fullscreen, segmented, switchButton, chip, iconButton, icon, section, el,
+import { loadSimulation, fullscreen, segmented, switchButton, chip, iconButton, button, icon, section, el,
          scenarioText } from "../assets/sim.js";
 
 const sim = loadSimulation(document.getElementById("stage"), { buildUrl: "sim", name: "sim" });
@@ -46,7 +46,7 @@ const sigDigits = (x) => Math.max(0, 2 - Math.floor(Math.log10(Math.max(Math.abs
 // ---- helpers (what the simulation may draw) ----
 
 const HELPERS = {
-  cone:         { color: "var(--grey)", name: "Strahlkegel", title: "Der unsichtbare Röntgenstrahl: der Kegel vom Fokus zum Rand des Detektorfensters" },
+  cone:         { color: "var(--grey)", name: "Strahl", title: "Der unsichtbare Röntgenstrahl: der Kegel vom Fokus zum Rand des Detektorfensters" },
   carpetInBeam: { color: "var(--paper)", name: "Teppich im Strahl", title: "Der Talbot-Teppich an seinem Ort im Strahl, quer gedehnt, so dass er den Kegel füllt" },
   labels:       { color: "var(--paper)", name: "Beschriftung", title: "Fokus, Gitter, Objekt und Detektor mit ihren Abständen von der Quelle" },
 };
@@ -59,6 +59,7 @@ const ALL_OFF = Object.fromEntries(Object.keys(HELPERS).map((k) => [k, false]));
 
 const BASE = {
   tab: "both", energyKeV: 8, source: "kb", detectorZ: DETECTOR,
+  bench: { fresnel: 1e6, kind: "phase", strength: 1 },
   lattice: { on: true, z: 0.009071, material: "Si", period: 10e-6, duty: 1 / 3, thickness: 8.5e-6, inverse: false },
   object: { on: true, z: 0.15, image: "tiger", material: "Ta", delta: 1e-6, beta: 1e-8, thickness: 2e-6, width: 1e-3, invert: false },
   carpet: { mode: "object", at: "object", from: 1.733, to: 5.2 },
@@ -67,62 +68,49 @@ const BASE = {
 
 const SCENARIOS = [
   {
-    id: "lattice",
-    title: "Gitter",
-    preset: { tab: "lattice", object: { on: false } },
-    controls: ["beam", "lattice", "objectPlane", "detector"],
-    helpers: ["cone", "labels"],
-    show: { labels: true },
-    hud: "lattice",
+    id: "fresnel",
+    title: "Vom Schatten zum Hologramm",
+    preset: { tab: "fresnel", bench: { fresnel: 1e6, kind: "phase", strength: 1 } },
+    controls: ["benchObject", "fresnel"],
+    helpers: ["cone"],
+    show: {},
+    hud: "fresnel",
     text: `
-      <h2>Das Gitter im Kegelstrahl</h2>
-      <p>Ein Netz aus Silizium mit 10 µm Periode, 8,5 µm dick, steht 9 mm hinter dem Fokus. Es verschiebt die Phase der
-      Welle um fast eine halbe Wellenlänge und schwächt sie kaum. Unsichtbar ist es trotzdem nicht: Hinter jeder Kante
-      entstehen Beugungsstreifen, und schon nach wenigen Millimetern trägt die Welle das Muster des Gitters. Im
-      Kegelstrahl wächst dieses Muster mit dem Abstand von der Quelle: In der Objektebene bei 15 cm ist die Periode
-      16-mal so groß, am Detektor fast 600-mal.</p>
-      <p>Der Trick dahinter ist der Fresnelsche Skalierungssatz: Ein Kegelstrahl verhält sich wie ein Parallelstrahl über
-      einen kürzeren, effektiven Abstand, mit allen Maßen vergrößert. Darum sehen beide Monitore fast dasselbe Bild.</p>
-      <p class="note"><span class="label-caps">Probieren Sie</span>Das Gitter langsam vom Fokus wegschieben: Die Quadrate
-      werden kleiner, die Streifen an den Kanten breiter. Und mit dem Wellenleiter als Quelle werden sie schärfer.</p>`,
-  },
-  {
-    id: "object",
-    title: "Objekt",
-    preset: { tab: "object", lattice: { on: false }, object: { material: "C", thickness: 3.4e-6 } },
-    controls: ["beam", "object", "detector"],
-    helpers: ["cone", "labels"],
-    show: { labels: true },
-    hud: "object",
-    text: `
-      <h2>Ein Tiger, den man nicht sieht</h2>
-      <p>Der Tiger ist aus Kohlenstoff, 1 mm breit und 3,4 µm dick: Er verschiebt die Phase der Welle um etwa ein
-      Bogenmaß, verschluckt aber nur 0,3 % des Lichts. Direkt hinter ihm ist die Intensität deshalb fast überall gleich
-      – in seiner eigenen Ebene ist er unsichtbar. Erst auf dem Weg zum Detektor laufen die Teilwellen ineinander, und
-      an jeder Kante entstehen helle und dunkle Streifen: Der Detektor sieht ein Hologramm, kein Schattenbild.</p>
-      <p>Die Vergrößerung ist das Verhältnis der Abstände von der Quelle, hier etwa 35-fach. Je näher der Tiger am Fokus
-      steht, desto größer wird er auf dem Detektor.</p>
-      <p class="note"><span class="label-caps">Probieren Sie</span>Den linken Monitor auf „Phase“ stellen: Dort ist der
-      Tiger. Dann den Wellenleiter als Quelle wählen – die Streifen werden feiner, weil die kleinere Quelle sie weniger
-      verwischt.</p>`,
+      <h2>Vom Schatten zum Hologramm</h2>
+      <p>Eine ebene Welle fällt auf einen künstlichen Tiger, dahinter fährt ein Detektor weg. Wie das Bild dort aussieht,
+      hängt nur von einer Zahl ab, der Fresnelzahl <span class="formula"><i>F</i> = <i>w</i>²/(<i>λ z</i>)</span>:
+      Breite <i>w</i> des Objekts im Quadrat, geteilt durch Wellenlänge mal Abstand. Unmittelbar hinter dem Objekt
+      (<i>F</i> sehr groß) zeigt der Detektor ein Schattenbild – ein absorbierender Tiger ist dunkel, ein reiner
+      Phasentiger unsichtbar. Mit wachsendem Abstand bekommt jede Kante helle und dunkle Säume (Kantenkontrast), dann
+      laufen die Wellen aller Kanten ineinander: ein Hologramm. Weit weg (<i>F</i> &lt; 1) bleiben Ringe, in denen sich
+      die am Objekt gestreute Welle mit der ungestörten überlagert.</p>
+      <p>Die Streifen des Tigers sind etwa dreißigmal schmaler als er selbst; ihre eigene Fresnelzahl ist tausendmal
+      kleiner. Darum werden sie schon holographisch, während der Umriss noch scharf ist.</p>
+      <p class="note"><span class="label-caps">Probieren Sie</span>„Fahren“ und dem Phasentiger zusehen, wie er aus dem
+      Nichts erscheint. Dann auf „Absorbierend“ stellen und noch einmal: Der Schatten verliert seine Schärfe, bekommt
+      Säume und löst sich in Streifen auf.</p>`,
   },
   {
     id: "both",
-    title: "Gitter und Objekt",
+    title: "GINIX",
     preset: { tab: "both" },
     controls: ["beam", "lattice", "object", "detector"],
     helpers: ["cone", "labels"],
     show: { labels: true },
     hud: "both",
     text: `
-      <h2>Der Tiger im Muster des Gitters</h2>
-      <p>Jetzt stehen beide im Strahl: das Gitter nahe am Fokus, dahinter ein Tiger aus Tantal, 2 µm dick, der die Phase
-      um gut drei Bogenmaß verschiebt und gut 40 % des Lichts schluckt. Er wird nicht mehr gleichmäßig beleuchtet,
-      sondern vom Beugungsmuster des Gitters, und am Detektor überlagern sich die Hologramme beider.</p>
-      <p>Solche strukturierten Beleuchtungen werden in der Röntgenbildgebung genutzt, um aus den Hologrammen mehr über
-      die Probe herauszuholen – das Rechnen zurück zum Objekt ist hier nicht Teil der Simulation.</p>
-      <p class="note"><span class="label-caps">Probieren Sie</span>Ein eigenes Bild als Probe laden (unter „Objekt“). Und
-      das Objekt Richtung Detektor schieben: Es wird kleiner, das Gitter dahinter größer.</p>`,
+      <h2>Der Aufbau an der Beamline</h2>
+      <p>Hier ist die Quelle kein paralleler Strahl, sondern ein Fokus von wenigen hundert Nanometern; dahinter
+      läuft das Licht kegelförmig auseinander. Was 15 cm hinter dem Fokus steht, erscheint auf dem Detektor 5,2 m weiter
+      etwa 35-fach vergrößert, und es wirkt wie ein Parallelstrahl über einen kürzeren, effektiven Abstand – der
+      Fresnelsche Skalierungssatz. Darum gelten die Fresnelzahlen des ersten Reiters auch hier.</p>
+      <p>Nahe am Fokus steht ein Netz aus Silizium mit 10 µm Periode. Es verschiebt die Phase um fast eine halbe
+      Wellenlänge und schwächt die Welle kaum, doch hinter jeder Kante entstehen Streifen: Der Tiger aus Tantal wird nicht
+      gleichmäßig beleuchtet, sondern vom Beugungsmuster des Gitters, und am Detektor überlagern sich die Hologramme
+      beider. Mit den Schaltern lassen sich Gitter und Objekt einzeln herausfahren.</p>
+      <p class="note"><span class="label-caps">Probieren Sie</span>Das Gitter ausschalten und den Tiger aus Kohlenstoff
+      machen (unter „Material“): Er ist in seiner Ebene unsichtbar, auf dem Detektor aber deutlich. Dann den linken
+      Monitor auf „Phase“ stellen. Und ein eigenes Bild als Probe laden.</p>`,
   },
   {
     id: "carpet",
@@ -151,7 +139,7 @@ const SCENARIOS = [
 
 // ---- page state ----
 
-let scenario = SCENARIOS[2];
+let scenario = SCENARIOS[0];
 let values = {};                                            // the current settings (start: the scenario's preset)
 let show = {};                                              // display chips; kept while the master switch is off
 let helpersOn = true;                                       // the master switch over the chips
@@ -189,6 +177,7 @@ function applyScenario(next) {
   [...tabs.children].forEach((tab) => tab.setAttribute("aria-selected", tab.dataset.id === next.id));
   textBox.replaceChildren(scenarioText(next.text));
   setView("start", false);
+  setDriving(false, false);
   labelCloseView();
   buildHud();
   renderPanel();
@@ -210,11 +199,27 @@ const viewButtons = VIEWS.map(([id, label]) => el("button", { type: "button", "a
 const viewGroup = el("div", { class: "segmented", role: "group", "aria-label": "Ansicht" }, ...viewButtons);
 viewButtons[2].title = "Die drei Monitore; Ziehen verschiebt die Ansicht längs der Monitore (Doppelklick: einer allein)";
 
-// the close view's button names what it brings close
+// the close view's button names what it brings close; on the bench the detector and its one monitor
 function labelCloseView() {
-  const lattice = scenario.id === "lattice" || scenario.id === "carpet";
-  viewButtons[1].textContent = lattice ? "Gitter" : "Objekt";
-  viewButtons[1].title = `${lattice ? "Das Gitter" : "Das Objekt auf seiner Membran"} aus der Nähe (Doppelklick auf eine Stufe)`;
+  const bench = scenario.id === "fresnel", lattice = scenario.id === "carpet";
+  viewButtons[1].textContent = bench ? "Detektor" : lattice ? "Gitter" : "Objekt";
+  viewButtons[1].title = bench ? "Der Detektor aus der Nähe (Doppelklick)"
+    : `${lattice ? "Das Gitter" : "Das Objekt auf seiner Membran"} aus der Nähe (Doppelklick auf eine Stufe)`;
+  viewButtons[2].textContent = bench ? "Monitor" : "Monitore";
+  driveButton.hidden = !bench;
+}
+
+// Fahren: the detector drives away from the tiger, towards the far field (the bench only)
+let driving = false;
+const driveButton = button({ label: "Fahren", primary: true, onClick: () => setDriving(!driving, true) });
+driveButton.title = "Den Detektor vom Objekt wegfahren";
+function setDriving(on, send) {
+  driving = on;
+  if (send) {
+    if (on && values.bench.fresnel <= 0.11) { values.bench.fresnel = 1e6; sim.send("SetFresnel", 1e6); }   // from the start again
+    sim.send("SetDrive", on);
+  }
+  driveButton.replaceChildren(on ? "Anhalten" : "Fahren");
 }
 
 function setView(next, send = true) {
@@ -225,6 +230,7 @@ function setView(next, send = true) {
 
 toolbar.append(
   iconButton({ icon: "restart", label: "Neustart: die Einstellungen des Versuchs", onClick: () => applyScenario(scenario) }),
+  driveButton,
   viewGroup);
 
 const full = fullscreen(block, (on) => {
@@ -261,7 +267,8 @@ let fieldIds = 0;
 // a value: label, a number field with its unit, a slider below (on a log scale for positions, as in the carpet app).
 // scale: shown = value × scale (m → mm, m → µm); digits(shown): decimals in the field. onInput(value) may return the
 // value it settled on (kept in order, clamped), which the row then shows.
-function valueField({ label, min, max, step, value, unit, scale = 1, digits = () => 2, log = false, slider: withSlider = true, hint, onInput }) {
+function valueField({ label, min, max, step, value, unit, scale = 1, digits = () => 2, log = false, slider: withSlider = true, hint, onInput,
+                      toText = (v) => v * scale, fromText = (x) => x / scale }) {
   const id = `value-${++fieldIds}`;
   const toRange = (v) => (log ? log10(v) : v), fromRange = (x) => (log ? 10 ** x : x);
   const range = withSlider ? el("input", { type: "range", id, min: toRange(min), max: toRange(max), step: log ? 0.001 : step }) : null;
@@ -270,7 +277,7 @@ function valueField({ label, min, max, step, value, unit, scale = 1, digits = ()
   let current = value;
   const show = (v) => {
     current = v;
-    const shown = v * scale;
+    const shown = toText(v);
     text.value = num(shown, digits(shown));
     if (range) {
       range.value = toRange(v);
@@ -280,7 +287,7 @@ function valueField({ label, min, max, step, value, unit, scale = 1, digits = ()
   const commit = (v) => show(onInput(v) ?? v);
   range?.addEventListener("input", () => commit(fromRange(+range.value)));
   text.addEventListener("change", () => {
-    const v = parseFloat(text.value.replace(/\s/g, "").replace(",", ".")) / scale;
+    const v = fromText(parseNumber(text.value));
     if (!isFinite(v)) { show(current); return; }
     commit(Math.min(max, Math.max(min, v)));
   });
@@ -290,9 +297,18 @@ function valueField({ label, min, max, step, value, unit, scale = 1, digits = ()
     el("label", { for: id }, label),
     el("span", { class: "value-box" }, text, el("span", { class: "unit" }, unit)),
     range, hint ? el("p", { class: "hint" }, hint) : null);
-  row.set = show;
+  row.set = (v) => { if (document.activeElement !== text) show(v); };
   show(value);
   return row;
+}
+
+// a typed number: "1.000.000" and "0,5" (German), also "0.5" and "1e6"; a comma makes the dots thousands separators,
+// as do several dots
+function parseNumber(t) {
+  t = t.replace(/[\s\u00a0]/g, "");
+  if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");
+  else if ((t.match(/\./g) || []).length > 1) t = t.replace(/\./g, "");
+  return parseFloat(t);
 }
 
 // decimals for a position in mm: finer close to the source
@@ -328,6 +344,7 @@ function more(...rows) {
   return el("details", { class: "more" }, el("summary", {}, "Mehr"), el("div", { class: "more-body" }, ...rows));
 }
 
+let benchFresnelField = null;                               // follows the state while the detector drives
 const sendLattice = (part) => sim.send("SetLattice", part);
 const sendObject = (part) => sim.send("SetObject", part);
 
@@ -430,7 +447,35 @@ function renderPanel() {
     return card;
   };
 
+  const B = values.bench;
+  let fresnelField = null;
   const controls = {
+    benchObject: () => group("Objekt", null,
+      segmented({ label: "Art", value: B.kind,
+        options: [{ value: "absorbing", label: "Absorbierend" }, { value: "phase", label: "Phase" }],
+        onChange: (v) => {
+          B.kind = v;
+          B.strength = v === "phase" ? 1 : 0.6;
+          sim.send("SetBenchObject", { kind: v, strength: B.strength });
+          renderPanel();
+        } }),
+      B.kind === "phase"
+        ? valueField({ label: "Phasenschub", min: 0, max: 2 * Math.PI, step: 0.05, value: B.strength, unit: "rad", digits: () => 2,
+            onInput: (v) => { B.strength = v; sim.send("SetBenchObject", { strength: v }); } })
+        : valueField({ label: "Absorption", min: 0, max: 1, step: 0.01, value: B.strength, unit: "%", scale: 100, digits: () => 0,
+            onInput: (v) => { B.strength = v; sim.send("SetBenchObject", { strength: v }); } }),
+      el("p", { class: "hint" }, "So viel an den schwarzen Stellen des Bildes, nichts an den weißen."),
+      imageChoice(),
+      more(switchButton({ label: "Invertieren (Weiß ist Objekt)", checked: O.invert, onChange: (on) => { O.invert = on; sendObject({ invert: on }); } }))),
+    // the slider runs in 1/F (away from the object to the right), the field shows F
+    fresnel: () => {
+      fresnelField = valueField({ label: "Fresnelzahl F", min: 1e-6, max: 10, value: 1 / B.fresnel, unit: "", log: true,
+        toText: (v) => 1 / v, fromText: (x) => 1 / x, digits: (f) => (f >= 100 ? 0 : sigDigits(f)),
+        hint: "F = w²/(λz): groß direkt hinter dem Objekt, klein weit weg.",
+        onInput: (v) => { B.fresnel = 1 / v; if (driving) setDriving(false, true); sim.send("SetFresnel", B.fresnel); } });
+      benchFresnelField = fresnelField;
+      return group("Detektor", null, fresnelField);
+    },
     beam: () => group("Strahl", null,
       segmented({ label: "Quelle", value: values.source,
         options: [{ value: "kb", label: "KB-Fokus" }, { value: "waveguide", label: "Wellenleiter" }],
@@ -496,7 +541,7 @@ function renderPanel() {
     chips.forEach((c) => { c.disabled = !on; });
     sendHelpers();
   }});
-  const monitor = carpet ? null : segmented({ label: "Linker Monitor", value: values.objectMonitor,
+  const monitor = carpet || scenario.id === "fresnel" ? null : segmented({ label: "Linker Monitor", value: values.objectMonitor,
     options: [{ value: "intensity", label: "Intensität" }, { value: "phase", label: "Phase" }],
     onChange: (v) => { values.objectMonitor = v; sim.send("SetObjectMonitor", v); } });
   const display = section("Anzeige", master, el("div", { class: "chip-grid" }, ...chips), monitor);
@@ -554,6 +599,7 @@ function showNotice(text) {
 // ---- readouts on the stage (per tab) ----
 
 const HUDS = {
+  fresnel: [["fresnel", "Fresnelzahl"], ["regime", "Bereich"], ["benchWindow", "Fenster", true], ["compute", "Rechnung", true]],
   lattice: [["source", "Quelle"], ["energy", "Energie"], ["latticeM", "Vergrößerung"], ["latticeF", "z_eff / z_T", true], ["compute", "Rechnung", true]],
   object: [["source", "Quelle"], ["energy", "Energie"], ["objectM", "Vergrößerung"], ["objectF", "Fresnelzahl", true], ["compute", "Rechnung", true]],
   both: [["source", "Quelle"], ["energy", "Energie"], ["objectM", "Vergrößerung"], ["objectF", "Fresnelzahl", true], ["compute", "Rechnung", true]],
@@ -575,7 +621,22 @@ function buildHud() {
 const set = (key, ...content) => readout[key]?.replaceChildren(...content);
 const small = (text) => (text ? el("small", {}, text) : "");
 
+const REGIMES = { contact: "Kontakt (Schattenbild)", edges: "Kantenkontrast", holographic: "holographisch", farField: "Fernfeld" };
+
 function showState(m) {
+  if (m.tab === "fresnel") {
+    const b = m.bench;
+    set("fresnel", `F = ${number(b.fresnel)}`);
+    set("regime", REGIMES[b.regime] ?? b.regime);
+    set("benchWindow", `${num(b.windowWidth, 1)} `, small("Objektbreiten"));
+    set("compute", m.preview ? `${num(m.computeMs)} ms, Vorschau` : `${num(m.computeMs)} ms`);
+    if (scenario.id === "fresnel") {
+      values.bench.fresnel = b.fresnel;
+      benchFresnelField?.set(1 / b.fresnel);
+      if (driving && !b.driving) setDriving(false, false);
+    }
+    return;
+  }
   set("source", `${m.xraySource === "waveguide" ? "Wellenleiter" : "KB-Fokus"} `, small(length(m.sourceFwhm)));
   set("energy", `${num(m.energyKeV, 1)} keV `, small(`λ = ${num(m.wavelength * 1e9, 3)} nm`));
   set("compute", m.computing ? "rechnet …" : m.preview ? "Vorschau" : `${num(m.computeMs / 1000, 2)} s`);

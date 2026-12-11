@@ -475,6 +475,56 @@ public class GinixPhysicsTests {
         Assert.That(custom.ObjectIndex, Is.EqualTo((delta, beta)));
     }
 
+    // ---- Vom Schatten zum Hologramm (GinixFresnel) ----
+
+    private static (double min, double max, double mean) Stats(float[] a) {
+        double min = double.MaxValue, max = double.MinValue, sum = 0;
+        foreach (float v in a) { min = Math.Min(min, v); max = Math.Max(max, v); sum += v; }
+        return (min, max, sum / a.Length);
+    }
+
+    // at contact the picture itself: an absorbing tiger's black transmits 1 − A, a phase tiger is invisible; further out
+    // the phase tiger appears in its fringes; the intensity is conserved while nothing leaves the window
+    [Test]
+    public void ShadowBecomesHologram() {
+        var f = new GinixFresnel(512);
+        var w = new float[f.Window * f.Window];
+        GinixImage tiger = Tiger(256);
+
+        f.Prepare(tiger, GinixFresnel.Kind.Absorbing, 0.6, false);
+        f.Propagate(GinixFresnel.MaxFresnel, w);
+        (double min, double max, double mean0) = Stats(w);
+        Assert.That(min, Is.EqualTo(0.4).Within(1e-3), "black transmits 40 %");
+        Assert.That(max, Is.EqualTo(1).Within(1e-6));
+        // conserved between two planes while nothing leaves the window (the contact image is the mean of |o|² over a
+        // sample, what propagates the sample's mean o: their edges differ by a little)
+        f.Propagate(1e4, w);
+        double mean1 = Stats(w).mean;
+        Assert.That(mean1, Is.EqualTo(mean0).Within(1e-3));
+        f.Propagate(1e3, w);
+        Assert.That(Stats(w).mean, Is.EqualTo(mean1).Within(1e-5), "conserved");
+
+        f.Prepare(tiger, GinixFresnel.Kind.Phase, 1.0, false);
+        f.Propagate(GinixFresnel.MaxFresnel, w);
+        (min, max, _) = Stats(w);
+        Assert.That(max - min, Is.LessThan(0.02), "a phase object at contact: (nearly) nothing");
+        f.Propagate(1e5, w);
+        double nearly = Stats(w).max - Stats(w).min;
+        f.Propagate(100, w);
+        (min, max, _) = Stats(w);
+        Assert.That(max - min, Is.GreaterThan(0.3), "holographic: the phase tiger in its fringes");
+        Assert.That(max - min, Is.GreaterThan(3 * nearly));
+        Assert.That(min, Is.GreaterThanOrEqualTo(0));
+    }
+
+    [Test]
+    public void FresnelRegimes() {
+        Assert.That(GinixFresnel.Regime(1e5), Is.EqualTo("contact"));
+        Assert.That(GinixFresnel.Regime(3e3), Is.EqualTo("edges"));
+        Assert.That(GinixFresnel.Regime(30), Is.EqualTo("holographic"));
+        Assert.That(GinixFresnel.Regime(0.5), Is.EqualTo("farField"));
+    }
+
     [Test]
     public void FftMatchesTheDefinition() {
         const int n = 64;

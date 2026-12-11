@@ -18,6 +18,7 @@ public class GinixApparatus : MonoBehaviour {
     [SerializeField] private Renderer meshWindow;                               // the lattice's mesh in the chip's window
     [SerializeField] private Transform pictureHolder;                           // the object's picture: its scale is the width
     [SerializeField] private Renderer picture;
+    [SerializeField] private Renderer benchPicture;                             // the same picture on the bench's holder
     [SerializeField] private Transform membraneWindow;                          // the membrane, a little wider than the picture
     [SerializeField] private float glide = 0.16f;                               // SmoothDamp time of the stages (s)
     [SerializeField] private float drive = 0.3f;                                // … of the chips and the waveguide
@@ -149,6 +150,7 @@ public class GinixApparatus : MonoBehaviour {
         if (pictureTexture == null) {
             pictureTexture = new Texture2D(size, size, TextureFormat.RGBA32, true) { name = "ObjectPicture", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 4 };
             picture.material.SetTexture("_BaseMap", pictureTexture);
+            if (benchPicture != null) benchPicture.material.SetTexture("_BaseMap", pictureTexture);
         }
         var pixels = new Color32[size * size];
         int n = image.Size;

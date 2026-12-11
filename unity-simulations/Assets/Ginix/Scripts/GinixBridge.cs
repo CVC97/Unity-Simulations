@@ -16,7 +16,28 @@ public class GinixPreset {
     public GinixObjectSettings @object = new GinixObjectSettings();
     public GinixCarpetSettings carpet = new GinixCarpetSettings();
     public string objectMonitor = "intensity";                                  // "intensity" | "phase"
+    public GinixBenchSettings bench = new GinixBenchSettings();
     public GinixHelperFlags show = new GinixHelperFlags();
+}
+
+
+// the bench ("Vom Schatten zum Hologramm"): the Fresnel number, the object's kind and strength
+[Serializable]
+public class GinixBenchSettings {
+    public double fresnel = 1e6;
+    public string kind = "absorbing";                                           // "absorbing" | "phase"
+    public double strength = 0.6;                                               // the absorbed share (0–1), or the phase (rad)
+}
+
+
+[Serializable]
+public class GinixBenchState {
+    public double fresnel;
+    public string regime;                                                       // "contact" | "edges" | "holographic" | "farField"
+    public string kind;
+    public double strength;
+    public bool driving;
+    public double windowWidth;                                                  // in widths of the object
 }
 
 
@@ -57,6 +78,7 @@ public class GinixStateMessage {
     public bool computing, preview;
     public double computeMs;
     public bool customImage;                                                    // an uploaded picture is there
+    public GinixBenchState bench = new GinixBenchState();
 }
 
 
@@ -70,6 +92,7 @@ public class GinixBridge : MonoBehaviour {
     [SerializeField] private GinixHelpers helpers;
     [SerializeField] private GinixViews views;
     [SerializeField] private GinixApparatus apparatus;
+    [SerializeField] private GinixBench bench;
 
     [Header("Editor test")]
     [SerializeField, TextArea(3, 8)] private string testPreset = "{\"tab\":\"both\",\"show\":{\"cone\":true,\"labels\":true}}";
@@ -95,6 +118,10 @@ public class GinixBridge : MonoBehaviour {
         lastPreset = json;
         GinixTab before = controller.Tab;
         GinixTab tab = ParseTab(p.tab);
+        bench.SetDrive(false);
+        bench.SetObject(p.bench.kind == "phase" ? GinixBench.Kind.Phase : GinixBench.Kind.Absorbing, p.bench.strength);
+        bench.SetFresnel(p.bench.fresnel);
+        bench.SnapDetector();
         Copy(p.lattice, controller.Lattice);
         Copy(p.@object, controller.Object);
         Copy(p.carpet, controller.Carpet);
@@ -147,7 +174,22 @@ public class GinixBridge : MonoBehaviour {
     }
 
     public void SetObjectMonitor(string mode) => controller.SetObjectMonitor(mode);
-    public void SetDragging(float on) => controller.SetDragging(on > 0.5f);
+    public void SetDragging(float on) {
+        controller.SetDragging(on > 0.5f);
+        bench.Dragging = on > 0.5f;
+    }
+
+    // the bench
+    public void SetFresnel(float f) => bench.SetFresnel(f);
+    public void SetDrive(float on) => bench.SetDrive(on > 0.5f);                // Fahren / Anhalten
+
+    // {"kind":"phase","strength":3.14}, partial
+    public void SetBenchObject(string json) {
+        var s = new GinixBenchSettings {
+            kind = bench.ObjectKind == GinixBench.Kind.Phase ? "phase" : "absorbing", strength = bench.Strength,
+        };
+        if (TryOverwrite(json, s)) bench.SetObject(s.kind == "phase" ? GinixBench.Kind.Phase : GinixBench.Kind.Absorbing, s.strength);
+    }
     public void SetView(string name) => views.Show(name);                       // "start" | "sample" | "monitors" | "detector"
 
     // a double-click: the canvas point, 0…1 from the bottom left
@@ -185,6 +227,7 @@ public class GinixBridge : MonoBehaviour {
         "lattice" => GinixTab.Lattice,
         "object" => GinixTab.Object,
         "carpet" => GinixTab.Carpet,
+        "fresnel" => GinixTab.Fresnel,
         _ => GinixTab.Both,
     };
 
@@ -192,6 +235,7 @@ public class GinixBridge : MonoBehaviour {
         GinixTab.Lattice => "lattice",
         GinixTab.Object => "object",
         GinixTab.Carpet => "carpet",
+        GinixTab.Fresnel => "fresnel",
         _ => "both",
     };
 
@@ -209,9 +253,29 @@ public class GinixBridge : MonoBehaviour {
         Post(JsonUtility.ToJson(new GinixReadyMessage()));
     }
 
-    // after a computation finished, or twice a second while one runs (the page's "rechnet …")
+    private int postedBench = -1;
+    private bool wasDriving;
+
+    // after a computation finished, or twice a second while one runs (the page's "rechnet …"); on the bench after every
+    // new picture, at most ten times a second
     void LateUpdate() {
         sincePost += Time.unscaledDeltaTime;
+        if (controller.Tab == GinixTab.Fresnel) {
+            bool fresh = bench.Results != postedBench || bench.Driving != wasDriving;
+            if (!fresh || (sincePost < 0.1f && bench.Driving == wasDriving)) return;
+            postedBench = bench.Results;
+            wasDriving = bench.Driving;
+            sincePost = 0f;
+            state.run = controller.Run;
+            state.tab = "fresnel";
+            state.computing = false;
+            state.preview = bench.Preview;
+            state.computeMs = bench.ComputeMs;
+            state.customImage = controller.Custom != null;
+            BenchState();
+            Post(JsonUtility.ToJson(state));
+            return;
+        }
         bool computing = controller.Computing;
         bool due = controller.Results != postedResults || (computing != wasComputing && sincePost > 0.5f);
         if (!due || controller.Shown == null) return;
@@ -257,7 +321,18 @@ public class GinixBridge : MonoBehaviour {
         state.preview = controller.Preview;
         state.computeMs = controller.ComputeMs;
         state.customImage = controller.Custom != null;
+        BenchState();
         Post(JsonUtility.ToJson(state));
+    }
+
+    private void BenchState() {
+        GinixBenchState b = state.bench;
+        b.fresnel = bench.Fresnel;
+        b.regime = GinixFresnel.Regime(bench.Fresnel);
+        b.kind = bench.ObjectKind == GinixBench.Kind.Phase ? "phase" : "absorbing";
+        b.strength = bench.Strength;
+        b.driving = bench.Driving;
+        b.windowWidth = GinixFresnel.WindowWidth(bench.Fresnel);
     }
 
     private static void Pair(GinixGeometry.Pair p, GinixPairState to) {

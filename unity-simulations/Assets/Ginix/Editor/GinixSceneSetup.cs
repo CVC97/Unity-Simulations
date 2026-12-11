@@ -14,7 +14,8 @@ using UnityEngine.SceneManagement;
 // volume, snow); the steps below take out the Dipol and build the endstation from primitives and generated meshes
 // (NoirBuild). They stay rerunnable and overwrite manual changes to what they touch, so tune the values here:
 //   Ginix → 1 Build apparatus     removes the Dipol's objects; the Lab (GinixController, GinixApparatus) with floor, tank,
-//                                 waveguide, rails, stages, tube, detector; the desk with the monitors; light and camera
+//                                 waveguide, rails, stages, tube, detector; the desk with the monitors; the Bench of the
+//                                 tab "Vom Schatten zum Hologramm" (GinixBench), 9 m upstream; light and camera
 //   Ginix → 2 Add helpers         the beam cone, the carpet's sheet in the beam, the planes' labels; the switchboard
 //   Ginix → 3 Use web bridge      GinixBridge and the views on the WebBridge object
 //   Ginix → Set up everything     all three in order (also GinixSceneSetup.SetUpFromCommandLine in batch mode)
@@ -41,6 +42,11 @@ public static class GinixSceneSetup {
     private static readonly Vector3 CameraOffset = new Vector3(0.9f, -0.25f, -0.3f);
 
     private static readonly Color Pale = new Color(0.62f, 0.64f, 0.66f);
+
+    // the bench ("Vom Schatten zum Hologramm"): far enough from the endstation that the two lights don't meet; the beam
+    // along +x at BenchBeam above its origin
+    private static readonly Vector3 BenchOrigin = new Vector3(-9f, 0f, 0f);
+    private const float BenchTop = 0.9f, BenchBeam = 1.08f;
 
 
     [MenuItem("Ginix/1 Build apparatus")]
@@ -162,13 +168,15 @@ public static class GinixSceneSetup {
         (Transform tube, Transform startFlange, Transform endFlange, Transform[] supports) = BuildTube(b, lab, m);
         Transform detector = BuildDetector(b, lab, m);
         (GinixMonitors monitors, GinixParameterScreen parameters, Transform middle) = BuildDesk(b, lab, controller, m);
+        Renderer benchPicture = BuildBench(b, scene, controller, m);
 
         NoirBuild.Set(controller, ("monitors", monitors), ("parameterScreen", parameters),
             ("tigerBytes", AssetDatabase.LoadAssetAtPath<TextAsset>(TigerPath)));
         NoirBuild.Set(apparatus, ("controller", controller), ("latticeCarriage", latticeCarriage), ("latticeSlider", latticeSlider),
             ("objectCarriage", objectCarriage), ("objectSlider", objectSlider), ("waveguideSlide", waveguide),
             ("tube", tube), ("tubeStartFlange", startFlange), ("tubeEndFlange", endFlange), ("detector", detector),
-            ("meshWindow", meshWindow), ("pictureHolder", pictureHolder), ("picture", picture), ("membraneWindow", membrane));
+            ("meshWindow", meshWindow), ("pictureHolder", pictureHolder), ("picture", picture), ("membraneWindow", membrane),
+            ("benchPicture", benchPicture));
         NoirBuild.SetArray(apparatus, "tubeSupports", supports);
 
         LightAndCamera(scene);
@@ -444,6 +452,96 @@ public static class GinixSceneSetup {
     }
 
 
+    // ---- the bench: a black table, the beam from the dark, the tiger on a holder, a detector on a rail whose face shows
+    // the picture, a monitor with the picture and its profile ----
+
+    private static Renderer BuildBench(NoirBuild b, Scene scene, GinixController controller, Palette m) {
+        Transform bench = NoirBuild.NewRoot(scene, "Bench").transform;
+        bench.position = BenchOrigin;
+        float y = BenchBeam;
+        NoirBuild.Box("Floor", bench, new Vector3(0.6f, -0.01f, -0.4f), new Vector3(4.4f, 0.02f, 3.6f), m.Floor);
+        // the table
+        NoirBuild.Box("Top", bench, new Vector3(0.6f, BenchTop - 0.02f, 0f), new Vector3(1.9f, 0.04f, 0.6f), m.Black);
+        foreach (float x in new[] { -0.28f, 1.48f }) foreach (float z in new[] { -0.24f, 0.24f }) {
+            NoirBuild.Box("Leg", bench, new Vector3(x, (BenchTop - 0.04f) / 2, z), new Vector3(0.05f, BenchTop - 0.04f, 0.05f), m.Iron);
+        }
+        // the beam from the dark: a pipe and a small housing with its exit
+        b.CylinderX("BeamPipe", bench, 0.05f, -3.5f, -0.22f, new Vector2(y, 0f), m.Steel);
+        NoirBuild.Box("Housing", bench, new Vector3(-0.15f, y, 0f), new Vector3(0.14f, 0.13f, 0.13f), m.Dark);
+        b.CylinderY("HousingPost", bench, 0.03f, BenchTop, y - 0.065f, new Vector2(-0.15f, 0f), m.Iron);
+        b.CylinderX("Exit", bench, 0.05f, -0.08f, -0.076f, new Vector2(y, 0f), m.Kapton);
+        // the tiger: a glass plate in a frame on a post (4 cm wide: an artificial object, not to scale)
+        Transform holder = NoirBuild.Empty("ObjectHolder", bench, new Vector3(0.08f, 0f, 0f));
+        b.CylinderY("Post", holder, 0.014f, BenchTop, y - 0.035f, m.Dark);
+        NoirBuild.Box("Base", holder, new Vector3(0f, BenchTop + 0.006f, 0f), new Vector3(0.06f, 0.012f, 0.06f), m.Iron);
+        Transform frame = NoirBuild.Empty("Frame", holder, new Vector3(0f, y, 0f));
+        FrameAround(frame, 0.066f, 0.052f, 0.004f, m.Iron);
+        Transform pane = NoirBuild.Box("Pane", frame, Vector3.zero, new Vector3(0.001f, 0.052f, 0.052f), m.Membrane);
+        pane.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+        Material pictureMaterial = b.Transparent("GinixBenchPicture", new Color(0.13f, 0.13f, 0.14f, 1f), 0.6f, false);
+        pictureMaterial.SetFloat("_Cull", (float)CullMode.Off);
+        EditorUtility.SetDirty(pictureMaterial);
+        Transform pictureHolder = NoirBuild.Empty("PictureHolder", frame, new Vector3(-0.0006f, 0f, 0f));
+        pictureHolder.localScale = new Vector3(1f, 0.04f, 0.04f);
+        Transform picture = NoirBuild.Primitive(PrimitiveType.Quad, "Picture", pictureHolder, pictureMaterial);
+        picture.localRotation = Quaternion.Euler(0f, 90f, 0f);
+        picture.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+        // the rail and the detector on its carriage; its face (12 cm) looks upstream at the tiger
+        NoirBuild.Box("Rail", bench, new Vector3(0.78f, BenchTop + 0.01f, 0f), new Vector3(1.36f, 0.02f, 0.05f), m.Dark);
+        Transform carriage = NoirBuild.Empty("Detector", bench, new Vector3(0.115f, 0f, 0f));
+        NoirBuild.Box("Slide", carriage, new Vector3(0.05f, BenchTop + 0.03f, 0f), new Vector3(0.09f, 0.02f, 0.08f), m.Iron);
+        b.CylinderY("Post", carriage, 0.02f, BenchTop + 0.04f, y - 0.08f, new Vector2(0.05f, 0f), m.Dark);
+        NoirBuild.Box("Housing", carriage, new Vector3(0.05f, y, 0f), new Vector3(0.09f, 0.16f, 0.16f), m.Dark);
+        Transform face = NoirBuild.Primitive(PrimitiveType.Quad, "Face", carriage, ScreenMaterial(b));
+        face.localPosition = new Vector3(0.0045f, y, 0f);
+        face.localRotation = Quaternion.Euler(0f, 90f, 0f);                     // visible side towards −x: the tiger
+        face.localScale = new Vector3(0.12f, 0.12f, 1f);
+        face.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+        var cable = NoirBuild.Join(NoirBuild.Bezier(new Vector3(0.1f, y - 0.05f, 0.05f), new Vector3(0.2f, y - 0.05f, 0.05f),
+            new Vector3(0.18f, BenchTop + 0.05f, 0.12f), new Vector3(0.3f, BenchTop + 0.003f, 0.2f), 12));
+        NoirBuild.AddMesh(NoirBuild.Empty("Cable", carriage, Vector3.zero), b.StoreMesh(NoirBuild.TubeAlong(cable, 0.004f, 8), "BenchCable"), m.Black);
+
+        // the monitor at the table's far end, in front, turned to the bench's view
+        Transform mon = NoirBuild.Empty("Monitor", bench, new Vector3(1.0f, BenchTop, -0.5f));
+        mon.localRotation = Quaternion.Euler(0f, 30f, 0f);                      // its screen towards the bench's start view
+        NoirBuild.Box("Foot", mon, new Vector3(0f, 0.006f, 0.04f), new Vector3(0.2f, 0.012f, 0.15f), m.Black);
+        NoirBuild.Box("Neck", mon, new Vector3(0f, 0.15f, 0.065f), new Vector3(0.045f, 0.28f, 0.022f), m.Black);
+        float centre = 0.16f + ScreenHeight / 2 + 0.03f;
+        NoirBuild.Box("Bezel", mon, new Vector3(0f, centre, 0.035f), new Vector3(ScreenWidth + 0.02f, ScreenHeight + 0.02f, 0.03f), m.Black);
+        Transform screen = NoirBuild.Empty("Screen", mon, new Vector3(0f, centre, 0.0195f));
+        Transform back = NoirBuild.Primitive(PrimitiveType.Quad, "Black", screen, m.ScreenBlack);
+        back.localScale = new Vector3(ScreenWidth, ScreenHeight, 1f);
+        back.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+        float imageX = -ScreenWidth / 2 + 0.015f + ImageSide / 2;
+        Transform image = NoirBuild.Primitive(PrimitiveType.Quad, "Picture", screen, ScreenMaterial(b));
+        image.localPosition = new Vector3(imageX, 0f, -0.0005f);
+        image.localScale = new Vector3(ImageSide, ImageSide, 1f);
+        image.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+        float panel = ScreenWidth / 2 - (imageX + ImageSide / 2) - 0.03f;
+        float panelX = imageX + ImageSide / 2 + 0.018f + panel / 2;
+        Transform plot = NoirBuild.Primitive(PrimitiveType.Quad, "Profile", screen, ScreenMaterial(b));   // the profile under the captions
+        plot.localPosition = new Vector3(panelX, -ScreenHeight / 2 + 0.015f + 0.035f, -0.0005f);
+        plot.localScale = new Vector3(panel, 0.07f, 1f);
+        plot.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+        Transform captionHolder = NoirBuild.Empty("CaptionHolder", screen, new Vector3(panelX, 0.03f, -0.001f));
+        TextMeshPro caption = NoirEditor.Label(captionHolder, "Caption", "", Pale, TMP_Settings.defaultFontAsset.material);
+        caption.fontSize = 0.105f;
+        caption.alignment = TextAlignmentOptions.TopLeft;
+        caption.rectTransform.sizeDelta = new Vector2(panel, ScreenHeight - 0.09f);
+        caption.lineSpacing = 4f;
+
+        var view = bench.gameObject.AddComponent<GinixBench>();
+        NoirBuild.Set(view, ("controller", controller), ("detectorCarriage", carriage), ("detectorFace", face.GetComponent<Renderer>()),
+            ("monitorImage", image.GetComponent<Renderer>()), ("plot", plot.GetComponent<Renderer>()), ("caption", caption),
+            ("picture", picture.GetComponent<Renderer>()));
+
+        // its light: a spot from above on the tiger and the rail, a soft one on the monitor
+        SpotLight(scene, "BenchLight", BenchOrigin + new Vector3(0.45f, BenchTop, 0f), new Vector3(0.1f, 1f, -0.35f), 1.7f, 46f, 5f);
+        SpotLight(scene, "BenchMonitorLight", BenchOrigin + new Vector3(1.0f, BenchTop + 0.2f, -0.5f), new Vector3(-0.5f, 1f, -0.5f), 1.4f, 60f, 1.4f);
+        return picture.GetComponent<Renderer>();
+    }
+
+
     private static void LightAndCamera(Scene scene) {
         Transform target = NoirBuild.NewRoot(scene, "ViewTarget").transform;
         target.position = GinixLayout.OnBeam(0);
@@ -574,8 +672,15 @@ public static class GinixSceneSetup {
             ("detector", Label("Detector", "Detektor")));
         labelRoot.gameObject.SetActive(false);
 
+        // the bench's beam: a plane wave, a faint column 4 cm across (the same chip as the cone)
+        Transform beam = b.CylinderX("BenchBeam", helpers, 0.05f, -0.08f, 1.5f, new Vector2(BenchBeam, 0f), coneMaterial);
+        beam.localPosition += BenchOrigin;
+        beam.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+        beam.gameObject.SetActive(false);
+
         var board = helpers.gameObject.AddComponent<GinixHelpers>();
-        NoirBuild.Set(board, ("controller", controller), ("cone", cone.gameObject), ("sheet", sheet), ("labels", labels));
+        NoirBuild.Set(board, ("controller", controller), ("cone", cone.gameObject), ("sheet", sheet), ("labels", labels),
+            ("benchBeam", beam.gameObject));
 
         Selection.activeGameObject = helpers.gameObject;
         Debug.Log("Ginix helpers added.");
@@ -610,8 +715,13 @@ public static class GinixSceneSetup {
             ("orbitTarget", target), ("controller", controller), ("apparatus", apparatus), ("monitors", middle));
         NoirBuild.SetArray(views, "screens", new Object[] {
             NoirEditor.FindInScene(scene, "Lab/Desk/ObjectMonitor/Screen"), middle, NoirEditor.FindInScene(scene, "Lab/Desk/ParameterMonitor/Screen") });
+        Transform bench = NoirEditor.FindInScene(scene, "Bench");
+        NoirBuild.Set(views, ("benchDetector", bench.Find("Detector/Face")), ("benchMonitor", bench.Find("Monitor/Screen")));
+        var vso = new SerializedObject(views);
+        vso.FindProperty("benchCentre").vector3Value = BenchOrigin + new Vector3(0.6f, BenchBeam - 0.12f, -0.25f);
+        vso.ApplyModifiedPropertiesWithoutUndo();
         NoirBuild.Set(bridge, ("controller", controller), ("helpers", helpers.GetComponent<GinixHelpers>()), ("views", views),
-            ("apparatus", apparatus));
+            ("apparatus", apparatus), ("bench", bench.GetComponent<GinixBench>()));
         Selection.activeGameObject = go;
         Debug.Log("WebBridge uses GinixBridge.");
         return true;

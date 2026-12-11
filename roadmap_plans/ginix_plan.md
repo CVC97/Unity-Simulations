@@ -279,3 +279,29 @@ imported as a readable texture), `Editor/GinixSceneSetup.cs` on `NoirBuild`.
 | The other order (object upstream of the lattice) | **No**: not separable, and the setup has the lattice first. |
 | The page's name | Carlo proposed "GINIX Experiment" under the sub-headline "X-Ray Holographie". **Decided (Carlo, 2026-12-11): title "GINIX-Experiment", sub-headline "Röntgenholographie"** (the site is German throughout; the hyphen is the German compound); the start page's tag "Röntgenoptik". |
 | Sound | **None** (the motors' whine at most; not needed). |
+
+
+## 10 Addendum (2026-12-11, after the first look): "Vom Schatten zum Hologramm", and two tabs fewer
+
+Carlo, 2026-12-11: the tabs Gitter and Objekt alone aren't needed (the switches in the experiment's tab do it); instead a
+**much simpler simulation of the tiger becoming holographic**, without the GINIX apparatus, with an **artificial
+tiger, purely absorbing or a pure phase object**. Decided: **its own tab** on this page (not a page of its own: the
+site doesn't cross-link, and the principle belongs before the instrument), **Fresnel numbers only** (no metres, no
+energy).
+
+- **Tabs**: Vom Schatten zum Hologramm (the default, first) | GINIX (lattice and object, each switchable; the old
+  Gitter and Objekt tabs' points go into its text and into the new tab) | Talbot-Teppich.
+- **Physics** (`GinixFresnel`): a plane wave through the picture (o = transmission of an absorbing or a phase object,
+  the strength a slider: absorption 0–100 % or phase 0–2π), propagated by the transfer function to a detector at
+  Fresnel number F = w²/(λz), w the picture's width; no source size, no pixel beyond the grid. The object's spectrum is
+  computed once per object; a distance costs one inverse FFT, so the slider is live. The grid holds the object in its
+  middle quarter (1024², w = 256 samples) and shows the middle half; components that would leave the window are cut
+  smoothly (they leave the detector; on a periodic grid they would wrap round). The regimes on the HUD: Kontakt
+  (F > 10⁴), Kantenkontrast (10³–10⁴), holographisch (1–10³), Fernfeld (< 1); the stripes are ~30× narrower than the
+  tiger, so their own Fresnel number is ~1000× smaller.
+- **Apparatus**: a small bench of its own in the hutch, away from the endstation: the beam from the dark, the tiger on
+  a holder (dark when absorbing, glass-clear when a phase object), a detector on a rail whose face shows the picture,
+  one monitor with the picture and a profile across its middle. The detector's place on the rail follows log F (a
+  picture of the distance, not to scale). "Fahren" drives it from contact to the far field.
+- **Page**: Objekt [Absorbierend | Phase], Stärke, Bild [Tiger | Eigenes Bild], Fresnelzahl (log slider + field);
+  toolbar Fahren / Anhalten, views Übersicht | Detektor | Monitor.

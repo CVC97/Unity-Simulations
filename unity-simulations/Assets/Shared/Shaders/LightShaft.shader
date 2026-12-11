@@ -57,7 +57,9 @@ Shader "Noir/LightShaft" {
 
             half4 Frag(Varyings input) : SV_Target {
                 half facing = abs(dot(normalize(input.normalWS), normalize(input.viewDirWS)));
-                half fade = pow(saturate(input.v), _FadePower);
+                // max(): pow(0, 0) is NaN on the GPU, and bloom smears one NaN pixel into a white blob (GINIX's bench
+                // beam, 2026-12-11: _FadePower 0 on a mesh without UVs)
+                half fade = pow(max(saturate(input.v), 1e-4), _FadePower);
                 half brightness = _Intensity * fade * pow(facing, _EdgePower);
                 return half4(_Color.rgb * brightness, 0);
             }
