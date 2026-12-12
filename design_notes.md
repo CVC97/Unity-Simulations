@@ -21,7 +21,7 @@ untouched); its physics and view scripts were **copied**, not shared: a fix on o
 | Name | **Physikversuche** (until 2026-11-28 "Vorlesungsversuche": the roadmap goes beyond the lecture) |
 | Site | static, GitHub Pages, published on a `site-v*` tag (`.github/workflows/pages.yml`) |
 | Unity | one project `unity-simulations/` for all simulations, Unity 6000.6.4f1, URP, Web |
-| Simulations | `gyroscope/` (Vorlesungskreisel), `foucault/` (Foucault-Pendel, from 2026-11-24, section 11), `stirling/` (Stirling-Motor, from 2026-11-28, section 12), `combustion/` (Verbrennungsmotor, from 2026-11-29, section 13), `bucket/` (Newtons Eimer, from 2026-12-04, section 14), `motor/` (Elektromotor und Generator, from 2026-12-05, section 15), `galton/` (Galton-Brett, from 2026-12-05, section 16), `dipole/` (Hertzscher Dipol und Lecher-Leitung, from 2026-12-06, section 17), `cradle/` (Kugelstoßpendel, from 2026-12-10, section 18), `ginix/` (GINIX-Experiment, Röntgenholographie, from 2026-12-11, section 19), `cloud-chamber/` (Nebelkammer, from 2026-12-11, section 20) |
+| Simulations | `gyroscope/` (Vorlesungskreisel), `foucault/` (Foucault-Pendel, from 2026-11-24, section 11), `stirling/` (Stirling-Motor, from 2026-11-28, section 12), `combustion/` (Verbrennungsmotor, from 2026-11-29, section 13), `bucket/` (Newtons Eimer, from 2026-12-04, section 14), `motor/` (Elektromotor und Generator, from 2026-12-05, section 15), `galton/` (Galton-Brett, from 2026-12-05, section 16), `dipole/` (Hertzscher Dipol und Lecher-Leitung, from 2026-12-06, section 17), `cradle/` (Kugelstoßpendel, from 2026-12-10, section 18), `ginix/` (GINIX-Experiment, Röntgenholographie, from 2026-12-11, section 19), `cloud-chamber/` (Nebelkammer, from 2026-12-11, section 20), `thin-films/` (Seifenhaut und Newtonsche Ringe, from 2026-12-11, section 21) |
 
 
 ## 2 Layout
@@ -55,6 +55,7 @@ unity-simulations/Assets/Dipole/        Hertzscher Dipol und Lecher-Leitung: the
 unity-simulations/Assets/Cradle/        Kugelstoßpendel: the same parts; the physics in two time scales with a Zeitlupe of its own (section 18)
 unity-simulations/Assets/Ginix/         GINIX-Experiment: the same parts; nothing moves in time, the pictures are computed on change in stepped jobs (section 19)
 unity-simulations/Assets/CloudChamber/  Nebelkammer: the same parts; tens of thousands of droplets in one ring-buffer mesh, aged on the GPU (section 20)
+unity-simulations/Assets/ThinFilm/      Seifenhaut und Newtonsche Ringe: the same parts; the films' colours computed per pixel from a colour table and Airy's formula (section 21)
 unity-simulations/Assets/WebGLTemplates/Noir   loading screen of the full-window version (<sim>/sim/index.html)
 assets/                     the site: noir.css (its colours include `--current`, the copper of the Strom dots and
                             the scope's current trace, since 2026-12-05), sim.js, fonts/ (Bebas Neue, Inter; SIL OFL), thumbs/ (start page)
@@ -471,6 +472,41 @@ to compare)}, timeScale, actualTimeScale, lagging, paused`.
 The plate, the hood, the holder, the mantle and the light are not helpers; the measured track (red, its fitted circle)
 is the measurement's, not a helper.
 
+### Seifenhaut und Newtonsche Ringe
+
+Same mechanics, `ThinFilmBridge` (with `ThinFilmViews` on `WebBridge`; `SimulationTime` on an object of its own; no
+sound). Keyboard capture off (section 9), as on the GINIX page.
+
+| Command | Value | Effect |
+|---|---|---|
+| `ApplyPreset` | JSON, complete state `{tab: "soap" \| "newton" \| "wedge", light: "white" \| "sodium" \| "filter", wavelength (nm, the filter's), screws: [a, b, c] (turns 0–1), gap: "air" \| "water", spacer: "hair" \| "paper", spacerUm (10–150), burstSlowMotion, filmAge (s: the soap film starts this old), timeScale, paused, show}` (missing keys → defaults of `ThinFilmPreset`) | the tab's object in the holder, a new film, the measurement cleared, the start view |
+| `SetHelpers` | JSON, partial `{thickness, spectrum, ruler, rays}` | live |
+| `SetLight` | `"white"` / `"sodium"` / `"filter"` | the light box's lamp; the key light tinted with it |
+| `SetWavelength` | number, nm (400–700) | the filter's centre |
+| `SetScrews` | JSON `{a, b, c}` (or `{screws: [a, b, c]}`), turns 0–1; missing ones keep theirs | the Newton glass's force, contact and tilt |
+| `SetGap` | `"air"` / `"water"` | the Newton glass's and the wedge's gap |
+| `SetSpacer` | JSON `{spacer: "hair" \| "paper", spacerUm}` | the wedge's spacer |
+| `SetBurstSlowMotion` | 0–1 | Zeitlupe beim Platzen (2000 × slower at Tempo 1) |
+| `NewFilm`, `Pierce` | — | Neue Haut (the ring dips, 1.6 s), Anstechen (the needle, 0.6 s, then the burst from the film's right edge) |
+| `SetTimeScale` | number, the Tempo (0.05 … 20; the page 0.1 … 10, soap tab only) | live; *not* Unity's time scale |
+| `SetPaused` | 0–1 | freezes the drainage, the burst and the dip |
+| `PickAt` | JSON `{"x","y"}`: the canvas point, 0…1 from the bottom left | a double-click: on the monitor (while shown) its view or back; else measures the film there (a red ring, kept) or clears |
+| `SetView` | `"start"` / `"close"` / `"monitor"` | the camera glides there (close: the film's middle, the rings' centre, the wedge's touching edge) |
+| `SetCamera` | JSON `{yaw, pitch, distance, x, y, z}` | a test hook for screenshots (offset from the object's centre); the page doesn't use it |
+| `SetFilmAge` | number, s | a test hook: the soap film as it is at that age (its burst drawn anew); the page doesn't use it |
+| `Restart` | — | Neustart: a new film (just dipped), the screws loose |
+
+Simulation → page: `{source: "thinfilm", type: "ready" | "state", …}`; state ~10 Hz real time, also paused: `run, time,
+tab, light, wavelength, gap, film {ageS, stage ("film" | "bursting" | "burst" | "dipping" | "piercing"), topNm, bottomNm
+(along the middle, inside the Plateau border; −1 without a film), blackFraction, blackDepthMm, burst {valid, atS,
+progress, slowdown}}, newton {forceN, contact, contactRadiusMm, centreGapNm, approachNm, contactOffsetMm, firstRingMm
+(sodium, thin-gap limit, in the gap's medium)}, wedge {spacerUm, spacingMm, spacingWavelength (the filter's λ, else
+589 nm), fringes}, picked {valid, thicknessNm, order (2nd / 589 nm), x, y (mm in the film's frame), cosAngle},
+burstSlowMotion, timeScale, actualTimeScale, lagging, paused`.
+
+The monitor (Dicke, Spektrum, Strahlen) and the rulers are helpers: with all of them off the monitor goes too. The
+measured point (red) is the measurement's.
+
 ## 6 The site
 
 - **Plain static pages**, no framework and no build step: a few pages with sliders and text don't need one, and Carlo
@@ -527,7 +563,9 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
   every row after it moved up by one (02–09). The GINIX-Experiment (tag "Röntgenoptik") came in as 09 under the new
   heading *Optik* (2026-12-11), between Elektrodynamik and Statistische Physik (roadmap §5); the Galton-Brett became 10.
   The Nebelkammer (tag "Strahlung und ihr Nachweis") came in as 10 under the new heading *Kern- und Teilchenphysik*
-  (2026-12-11), after Optik; the Galton-Brett became 11.
+  (2026-12-11), after Optik; the Galton-Brett became 11. Seifenhaut und Newtonsche Ringe (tag "Interferenz") came in as
+  09 under *Optik*, before the GINIX-Experiment (2026-12-11: interference before holography); GINIX became 10, the
+  Nebelkammer 11, the Galton-Brett 12.
   **The numbers run on through all fields** (01–09), in the lecture's order (Experimentalphysik 1, then 2); a new row
   goes to its place in its field and the rows after it are renumbered (section 8). A new field (Optik, …) gets its
   own heading. Careful: `.field` is taken by the control panel's rows (`sim.js`), hence `.topic`.
@@ -540,6 +578,8 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
 - **Sound** (the Stirling-Motor's, the first; roadmap §5): off by default, a speaker button at the end of the toolbar,
   `soundButton()` in `sim.js` (keeps the viewer's choice in `localStorage`, every access in try/catch, works without
   it). A later simulation with sound uses the same builder and a `SetSound` command.
+- **Three options in a panel's segmented control** (Seifenhaut und Newtonsche Ringe's Licht, 2026-12-12): one row of three
+  (`noir.css`, `:has`), not the two-column grid with the third alone in a half-empty row that looked borderless.
 - **Hidden buttons**: `.button` and `.icon-button` set `display`, which beat the `hidden` attribute, so a button hidden
   by a page stayed visible (the Stirling's Anwerfen in the wrong tab). Since 2026-12-05 `noir.css` has
   `.button[hidden], .icon-button[hidden] { display: none; }`.
@@ -554,7 +594,7 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
 ## 7 Build and deploy
 
 - `SimBuild` builds a simulation's profile straight into its site folder (`../gyroscope/sim`, `../foucault/sim`,
-  `../stirling/sim`, `../combustion/sim`, `../bucket/sim`, `../motor/sim`, `../galton/sim`, `../dipole/sim`, `../cradle/sim`, `../ginix/sim`, `../cloud-chamber/sim`); the folder name gives
+  `../stirling/sim`, `../combustion/sim`, `../bucket/sim`, `../motor/sim`, `../galton/sim`, `../dipole/sim`, `../cradle/sim`, `../ginix/sim`, `../cloud-chamber/sim`, `../thin-films/sim`); the folder name gives
   the file names the page loads (`sim.loader.js`, `sim.data.unityweb`, …). Profile *Web - Gyroscope - Release*:
   derived from the precession original's Pages profile (gzip **with decompression fallback**, because GitHub Pages
   sends no `Content-Encoding`), scene list = the gyroscope scene only, template Noir.
@@ -595,6 +635,10 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
   the GPU: `Noir/LightShaft` with `_FadePower` 0 on a mesh without UVs (the GINIX bench's beam, 2026-12-11) did it.
   The shader now clamps v away from 0. Guard every `pow`, `log`, `sqrt` and division in a shader the same way.
 - The TMP font assets get re-serialized by TextMeshPro now and then; don't commit those changes by accident.
+- **`NoirBuild.StoreMesh` keeps only triangles** when it overwrites an existing mesh asset: a line mesh (`MeshTopology.Lines`,
+  a ruler) comes out of a rerun of the setup empty ("Failed getting triangles" in the log) and without its vertex
+  colours. Seifenhaut und Newtonsche Ringe stores its rulers anew each run (`ThinFilmSceneSetup.StoreLines`); the
+  Nebelkammer's `Ruler` mesh goes through `StoreMesh` and is hit by this on its second setup run (not fixed there).
 - **Static TextMeshPro objects: position a plain parent, not the text.** A setup script that set `localPosition` on a
   TMP text (a RectTransform) under a plain Transform kept only z when the scene was saved: the Foucault's O and W ended
   up in the platform's centre in the build, while the editor still showed them right. Labels moved at runtime
@@ -812,6 +856,23 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
   the glass's reflection of the strip, the long exposure's brightness (`stampBrightness`, `_Exposure`) and orientation
   on the plate (the stamp shader's y flip), picking (the threshold), the rates (below) against videos, the frame rate
   with ≈ 30 000 droplets alive (Am-241).
+
+- **Seifenhaut und Newtonsche Ringe** (section 21): written 2026-12-11 from `roadmap_plans/thin_films_plan.md` with the
+  recommendations of its §9 (the questions not asked: Carlo asked for the plan to be implemented). The physics' tests
+  pass with `dotnet` and in Unity (24). Set up (*ThinFilm → Set up everything*) and built (*ThinFilm → Build web
+  version*) in batch mode with the editor closed; seen in a headless Firefox in three rounds (every tab, the close
+  views, sodium and filter, the measurement and the monitor, a burst from the needle in its Zeitlupe). Not yet seen in
+  the editor, on a phone or by Carlo. **Before the next `site-v*` tag** commit the build (`thin-films/sim/`): the start
+  page already lists row 09. The colour strip of milestone 1 (colour against thickness for every light) was rendered
+  from the physics but is not in the repository. To look at first: the colours after the shared tone mapping (the
+  sequence yellow, purple, blue, green survives in the headless screenshots; not compared with photographs yet), the
+  light box's radiance (3: the Newton glass is a bright disc, the soap film's brightest band 0.23), the black film
+  (slate grey, its 1/λ² blue), the Plateau border's white rim and the ring's glow, the burst's bright rim (barely
+  visible), the monitor's text sizes, the frame rate on a phone (up to eight Airy evaluations a pixel in sodium and
+  filter light), the start view (0.36 m), whether the films should keep a little reflection outside the light box.
+- Found on the way (2026-12-11): every web build logs "Script error (CloudLabels): Start() can not take parameters":
+  `CloudLabels` has a private helper `Start(CloudTrack)`, which Unity takes for its message. Harmless as far as seen;
+  a rename would silence it. Not changed (the Nebelkammer's file).
 
 ## 11 The Foucault-Pendel: apparatus, physics, display (2026-11-24)
 
@@ -1479,3 +1540,69 @@ Feld; toolbar pause, Neustart, Quelle einsetzen / entfernen (red primary, not in
 a double-click measures; HUD alpha, electron and muon tracks per minute, the field, the exposure's time, the
 measurement (particle, length, energy from the range or radius and momentum, where it came from, the simulation's own
 energy).
+
+
+## 21 Seifenhaut und Newtonsche Ringe: apparatus, physics, display (2026-12-11)
+
+Built from `roadmap_plans/thin_films_plan.md` (roadmap 3.32, Optik: interference in thin films) with all the
+recommendations of its §9 (taken as they stand: Carlo asked for the plan to be implemented): **the films seen directly
+in front of a light box behind the camera**; **a sodium lamp and an interference filter** with a λ slider, no laser;
+**the burst at its true speed, 2000 × slowed down** (Zeitlupe beim Platzen, on by default); **three screws** on the
+Newton glass; **no fourth tab** (Entspiegelung later, if wanted); **no sound**; on the start page **Optik 09**, before the
+GINIX-Experiment (tag "Interferenz"). Dimensions estimated.
+
+Apparatus (`ThinFilmSceneSetup`; Unity y up, the bench's top at y = 0, the camera in front at −z): a black bench, a
+stand at the left (a cast-iron foot, a dark-steel rod), the object's centre 20 cm above the bench, tilted back by 10°
+so it mirrors the light box over its whole face. The light box (a black housing, a diffuser 1.0 × 0.8 m, unlit, its
+colour the lamp's × 3) stands 1 m from the object along the camera's start direction mirrored in the tilted face: behind
+and above the camera, never in the start view. Three kits, one shown per tab: the wire ring (Ø 8 cm, the wire 1.5 mm,
+dark steel) on a slide on the rod over a black trough of soap solution (15 × 6 cm, 11 cm deep, a dark smooth surface;
+Neue Haut lowers the slide 13.5 cm), a needle that slides in from the right (Anstechen); the Newton glass (glasses Ø 6 cm
+in a dark-steel frame with lips, three blackened screws at 120° on a radius of 33 mm, A at the top, their heads turning
+with the slider); two slides 76 × 26 mm on a black holder with four small clips on their long edges, the spacer 70 mm
+from the touching edge (a hair, drawn 0.15 mm thick so it shows, or a strip of paper). The monitor (a screen of 24 ×
+9.4 cm, 1024 × 400 px) on the bench at the right, turned 28° to the camera. No snow.
+
+| Decision | Why |
+|---|---|
+| **Airy's formula with Fresnel's coefficients**, both polarisations at the angle, unpolarised average (`Airy`, `Fresnel`, `ThinFilmOptics`); the gaps inside thick glass: the outer faces summed incoherently with the gap (`Airy.Stack`), the incoherent limit the gap's δ-average (numerically: the stack isn't linear in the gap's reflectance) | The plan's §3. Exact for a lossless layer; the phase jump is the sign of r₀₁ against r₁₂. Tested against an independent Airy sum of the transmitted amplitudes (R + T = 1 to 10⁻¹²), the quarter-wave MgF₂ coating (1.26 %), Brewster, the two-beam limit. |
+| **Dispersion**: water by Daimon & Masumura (20 °C; their fit gives 1.3333 at the D line), the soap solution + 0.005, BK7 by Schott's Sellmeier | The plan's. |
+| **Colorimetry** (`ThinFilmColour`): the CIE 1931 2° observer from the CIE's own CSV (`Tools/make_cie.py` → `ThinFilmCie.cs`, 380–780 nm in 1 nm), the halogen as Planck at 3200 K, XYZ → linear sRGB **white-balanced to the lamp by Bradford** (the lamp → (1, 1, 1)); spectral colours outside sRGB made displayable by adding white | A thick film looks white, as the eye adapted to the lamp sees it; without the balance everything is orange. The page says so in one sentence. |
+| **The lights**: halogen; sodium (D₂ : D₁ = 2 : 1); the filter a Gaussian of 10 nm FWHM on the halogen, seven samples across ± 2σ (`ThinFilmColour.Lines`). Each light scaled to the same brightness (its brightest channel 1) | As the eye adapts; stated on the page. The D doublet's beat (visibility falling over ≈ 150 µm) comes out of the two lines. |
+| **White light from a table** (`ColourLut`): linear RGB over the thickness (2048 steps, 0–6 µm) and the angle (16 rows, cos θ 1 … 0.25), 201 wavelengths in 2 nm steps; the phase by rotation (no cos per entry); RGBA half floats, alpha the incoherent value's luminance, the mipmaps box-filtered in C# | ≈ 60 ms per table in .NET (three tables: soap, air gap, water gap; the shown one at once, the others a row a frame). Tested against the direct sum (2 · 10⁻⁵). Each pixel averages its range of thicknesses: six samples across it, each at the mip level of its share, so the wedge's fringes don't shimmer; beyond 5.1 µm the shader blends to the incoherent value. **The range comes from the closed forms' gradient times the pixel's size on the film** (distance, field of view, slant), not from the GPU's derivatives: those are taken per 2 × 2 pixels, and the first build showed the bands as steps where the thickness changes fast (Carlo, 2026-12-12: "low resolution"). |
+| **Monochromatic lights by Airy per pixel** (`Noir/ThinFilm`, up to 8 lines, the indices per line as globals), each line's cos δ multiplied by sinc(Δδ/2) over the pixel's range of δ (the same analytic range) | A departure from the plan's tables for every light: the formula is exact at any thickness (the wedge's 100 µm, the Newton glass's 90 µm at its rim), cheap for ≤ 8 lines, and the sinc is the box filter of cos δ, so the fringes average to their mean where they are finer than a pixel. |
+| **The thickness in the shader**, the same formulas as the C# (`Drainage`, `NewtonGlass`, `Wedge`): no thickness texture; only the burst's arrival times as an RHalf texture (256², ms) written once per burst | A departure from the plan's R16F texture per frame: the drainage, the Hertz gap and the wedge are closed forms. |
+| **What the film reflects**: the reflected view ray traced to the light box (an analytic rectangle, soft over 5 cm), times R; what lies behind seen through it, times T = 1 − R (two passes: multiply, then add) | The colours sit where the box is mirrored; from behind (the box behind the film) the transmitted colours, pale and complementary: for that the diffuser seen directly is drawn at 0.9, just below the bloom (as an eye adapting to it), while its reflections use the full 3; at 3 it was a white square and the film in front of it vanished. Outside the box's reflection the film is dark (in the close views of the wedge its far end: real). The box is 1.0 × 0.8 m, not the plan's 50 × 50 cm, so the reflection survives some orbiting. |
+| **The drainage** (`Drainage`, a model, stated): h(y, t) = min(h₀, h₀ ((y + y₀)/(v t))²), h₀ = 5 µm, v = 2.3 mm/s, y₀ = 25 mm; below 60 nm the common black film (30 nm); the Plateau border + 4 µm over its last 3 mm | **A departure from the plan's √(K y/t)** (Mysels, rigid surfaces): with it the black edge and the 1 µm band lie a factor (1000/60)² = 280 apart in depth, so a black cap and coloured bands below can't both show on an 8 cm film. The squared profile keeps the plan's "bands of one thickness sink at a steady speed and their spacing grows" (tested) and puts them a factor 4 apart; thicker lower down, the bands crowd towards the bottom, as on photographs. First colours at the top after ≈ 20 s, the black film after ≈ 100 s. No swirls (stated). |
+| **The burst** (`Burst`): the moment a model (a hazard 0.25 /s × the black film's share of the disc, seeded; median life ≈ 2½ min, tested 2–3½); the hole's edge at the Taylor–Culick speed √(2σ/(ρh)) (σ = 25 mN/m) through the local thickness, arrival times by fast marching (first-order upwind, 4 neighbours, a binary heap) on a 256² grid; the hole's rim a faint bright edge 0.06 ms wide | Tested: a uniform film's circular front (4 %), the front 4–5 × faster through the black film than through 1 µm. A burst takes ≈ 4–10 ms: 8–20 s in the Zeitlupe (2000 × at Tempo 1, the Tempo scales it); without it the film is gone in a frame. The drainage stands still meanwhile. |
+| **The Newton glass** (`NewtonGlass`): R = **20 m** (the plan's 5 m left the rings in the middle 8 mm of the 6 cm glass: further out they are finer than a pixel and average out); with the screws loose a dust grain keeps 500 nm (a model, stated as "ein Staubkorn" in the HUD), pressed flat linearly up to 1 N of the screws' force; then Hertz (E 72 GPa, ν 0.22) with the rest plus the plate's 0.4 N, Hertz's closed-form gap outside the contact; the contact under the resultant of the springs' forces and the weight (the plate tilts until the torques balance); a screw 1 turn = 3.85 N | The rings come out of the centre one per λ/2 of approach (tested at a fixed point), the black spot grows by Hertz (1.5 mm across at 1 N, 3.2 mm at 10 N), one screw alone moves the centre towards it. The first sodium ring at 3.43 mm, white-light colours within ≈ 8 mm. |
+| **The wedge** (`Wedge`): d = D x / L, L = 70 mm; the spacer 10–150 µm (the plan: 50–100) | Below 20 µm the white-light colours spread over a centimetre; at 70 µm they fill the first 1.5 mm at the touching edge, which the close view goes to (3.5 cm away). Spacing 0.29 mm at 70 µm in sodium light (the plan's 0.59 mm for 50 µm assumed L = 100 mm). In the close view the sodium fringes curve: the angle changes across the glass and with it 2nd cos θ (real). |
+| **Measuring** (`ThinFilmController.PickAt`): the click's ray on the film's plane; the thickness, the order 2nd/589 nm; the spectrum and the path difference at the **angle it was measured at** (kept: looking at the monitor from the side must not change it) | The first version used the current camera's angle: in the monitor view a grazing 70° made the glass reflect 38 %. |
+| **The monitor** (`ThinFilmMonitor`, an RGBA32 texture redrawn five times a second, words in a pool of 28 TMP labels): Dicke (the thickness along the object on a log axis 10 nm – 100 µm, the colour of each thickness in this light as a band under the axis, the point red), Spektrum (R(λ) filled with the spectral colours, brighter where the light has more, the light's spectrum dashed, up to three minima named), Strahlen (the cut with the two rays, which face jumps by λ/2, d, 2nd + λ/2, the layer's magnification) | The plan's helpers Dicke, Spektrum and Strahlen in one instrument; Strahlen on the monitor instead of in the scene at the point (readable from any view). Shown only while one of the three is on. |
+| **Light**: the key light is the light box (a spot of 0.55 at its place, tinted with the lamp: with sodium the metals turn yellow-grey, the one accent), rim 0.8, ambient 0.02; the stand and the arms dark steel, the trough black, screws, clips and the Newton frame's tab blackened steel (`ThinFilmBlackened`: 46/46/48, metallic 0.6, smoothness 0.32) | With the box right behind the camera every shiny face turned to it mirrors the box: the first build's steel rod, ring wire and screw heads were white streaks and stars in the bloom. |
+| **Tone mapping**: the shared volume unchanged | The sequence (white, yellow, orange, purple, blue, green, …) survives the Neutral tone mapping and the contrast of 50 on the headless screenshots. |
+
+Physics notes (tests in `Assets/ThinFilm/Tests/EditMode`, 24, also with `dotnet test` as in section 11; ≈ 0.5 s): the
+soap film's luminance (n = 1.338, 3200 K, balanced): 5 nm 0.05 %, 30 nm 1.5 %, 100 nm 7.7 % (the maximum), 200 nm
+0.6 % (the minimum), thick 4 %; 150 nm yellow, 250 nm blue, 300 nm green. The CIE chromaticity of 590 nm (0.5752,
+0.4242). The colour table against the direct sum. Newton: dark rings at √(m λ R) (0.1 %), Hertz's radius and approach,
+continuity at the contact's edge and the far asymptote r²/2R − δ + 3a³/(2πRr), the torques about the contact. Wedge:
+the spacing λL/(2D) from the minima (0.2 %). Drainage: bands at a steady speed, the black edge at 60 nm. Burst: the
+speeds, a uniform film, the faster black film, the same seed the same burst.
+
+Scene: `ThinFilmScene.unity` started as a file copy of the Nebelkammer's scene (own GUID), the build profile *Web -
+ThinFilm - Release* as a text copy of the Nebelkammer's (scene list, template scene, product name "Seifenhaut und
+Newtonsche Ringe", new productGUID, version 1.0.0). Everything else comes from the menu steps (*ThinFilm → 1 Build
+apparatus* keeps only camera, key light, volume and the snow, which it switches off). Own materials for the film, the
+liquid, the glass's edges, paper, hair, blackened steel, the box's diffuser, the monitor's screen, the marker and the
+rulers. `ThinFilmViews` is re-added by *3 Use web bridge* on every run.
+
+The page (`thin-films/`): tabs Seifenhaut (the film 30 s old, Dicke), Newtonsche Ringe (the screws loose, Dicke), Keil
+(a hair of 70 µm, Maßstab); *Versuch*: Licht [Weiß | Natrium] (soap) or [Weiß | Natrium | Filter], Wellenlänge (filter
+only, 400–700 nm), Zeitlupe beim Platzen [An | Aus]; Schraube A, B, C (0–1 U.), Spalt [Luft | Wasser]; Abstandhalter
+[Haar | Papier], its Dicke (10–150 µm); *Anzeige*: chips Dicke, Spektrum, Maßstab (Newton, Keil), Strahlen; toolbar
+pause, Neustart, Neue Haut (red primary) and Anstechen and the Tempo 0.1 … 10 (soap only: nothing else moves); the stage
+button "Heranholen"; a double-click measures (on the monitor: brings it close); HUD per tab (Alter der Haut, Dicke oben
+and unten, Schwarzer Film, Geplatzt; Andruck, Mitte (contact Ø and flattening, or the dust gap), Mitte verschoben, 1.
+dunkler Ring; Streifenabstand, Haar or Papier, Streifen) and Gemessen; notices for the dip, the needle, the burst in its
+Zeitlupe and after it.

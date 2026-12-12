@@ -530,6 +530,10 @@ h3 { font-size: 1.3rem; margin: 1.5rem 0 0.4rem; }
    four materials, the Elektromotor's three circuits) */
 .field > .segmented button:nth-child(n+3) { border-top: 1px solid var(--line-strong); }
 .field > .segmented button:nth-child(2n+1) { border-left: none; }
+/* exactly three options: one row of three (Seifenhaut und Newtonsche Ringe's lights); in two columns the third sat alone
+   in a half-empty row that seemed to lack its border */
+.field > .segmented:has(> button:nth-child(3):last-child) { grid-template-columns: 1fr 1fr 1fr; }
+.field > .segmented:has(> button:nth-child(3):last-child) > button:nth-child(3) { border-top: none; border-left: 1px solid var(--line-strong); }
 
 /* range: thin track, red fill up to the value (--fill, set by sim.js), square thumb */
 input[type="range"] {

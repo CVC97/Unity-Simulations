@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seifenhaut und Newtonsche Ringe – Physikversuche</title>
+  <meta name="description" content="Interaktive Simulation der Interferenz an dünnen Schichten: eine Seifenhaut, die abfließt und platzt, Newtonsche Ringe unter Druck, ein Luftkeil mit einem Haar; Dicke und Spektrum an jedem Punkt">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="preload" href="../assets/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/noir.css">
+  <script type="module" src="thin-films.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../">Physikversuche</a>
+    <nav class="header-actions">
+      <a class="nav-link" href="../">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M20 12H5"/><path d="M11 6l-6 6 6 6"/></svg>
+        Alle Versuche
+      </a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Seifenhaut und Newtonsche Ringe</h1>
+    <p class="lead">
+      Eine Seifenhaut vor einer hellen Fläche schimmert in Farbbändern, die langsam absinken; oben wird sie schwarz,
+      kurz bevor sie platzt. Dieselben Farben zeigen zwei Gläser, zwischen denen eine dünne Luftschicht liegt. Hier lässt
+      sich an jedem Punkt nachsehen, wie dick die Schicht ist und welche Farben sie auslöscht.
+    </p>
+
+    <!-- the simulation block: scenario tabs, stage, toolbar | side panel; fullscreen as a whole (thin-films.js) -->
+    <section class="sim" id="sim" aria-label="Simulation">
+      <div class="sim-main">
+        <div class="tabs" id="scenarios" role="tablist" aria-label="Versuch"></div>
+        <div class="stage" id="stage">
+          <canvas id="unity-canvas" tabindex="-1" aria-label="Simulation dünner Schichten"></canvas>
+          <dl class="hud" id="hud" aria-label="Messwerte"></dl>
+          <div class="stage-tools">
+            <button type="button" class="icon-button" id="close-view" aria-pressed="false" aria-label="Heranholen" title="Heranholen">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M8 10.5h5M10.5 8v5"/></svg>
+            </button>
+            <button type="button" class="icon-button" id="fullscreen" aria-label="Vollbild" title="Vollbild">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+            </button>
+          </div>
+          <p class="stage-notice" id="notice" role="status" hidden></p>
+          <div class="stage-loading" role="status" aria-live="polite">
+            <div class="bar" aria-hidden="true"><div class="fill"></div></div>
+            <span class="label-caps">Simulation lädt … <span class="percent">0 %</span></span>
+            <p class="error" hidden></p>
+          </div>
+        </div>
+        <div class="toolbar" id="toolbar" role="toolbar" aria-label="Ablauf"></div>
+      </div>
+      <aside class="sim-side" id="panel" aria-label="Einstellungen"></aside>
+    </section>
+
+    <section class="prose" id="scenario-text" aria-live="polite"></section>
+
+    <section class="prose section-rule">
+      <div class="split">
+        <h2>Der Versuch</h2>
+        <div class="split-left">
+        <p>
+          Ein Stativ vor einem Leuchtkasten: Eine Halogenlampe hinter einer Streuscheibe von einem Meter Breite steht
+          hinter und über der Kamera, die Schicht ist leicht nach hinten geneigt und spiegelt die helle Fläche über ihre
+          ganze Breite. Der Halter nimmt einen Drahtring über einer Wanne mit Seifenlösung auf, ein Newtonsches
+          Farbenglas mit drei Schrauben oder zwei Objektträger, zwischen denen am einen Ende ein Haar liegt. Statt der
+          Lampe leuchtet auf Wunsch eine Natriumdampflampe oder die Halogenlampe durch ein Interferenzfilter. Maße
+          geschätzt.
+        </p>
+        <p>
+          Die Farben sind berechnet: das Licht, das an Vorder- und Rückseite der Schicht reflektiert wird, mit allen
+          Mehrfachreflexionen, für beide Polarisationen und den Winkel, unter dem man hinsieht, mit der Dispersion von
+          Wasser und Glas, über das Spektrum der Lampe und die Farbempfindlichkeit des Auges. Wie bei einem Auge, das
+          sich an die Lampe gewöhnt hat, erscheint dicke Schicht weiß und nicht orange; jede Lampe ist auf dieselbe
+          Helligkeit gestellt. Wie schnell die Seifenhaut abfließt und wann sie platzt, ist ein Modell; ihre echten
+          Ränder wirbeln, das fehlt hier. Wie schnell das Loch durch die Haut läuft, ist berechnet.
+        </p>
+        </div>
+        <div class="split-right">
+        <h3>Tempo und Zeitlupe</h3>
+        <p>
+          Die Seifenhaut fließt in Echtzeit ab, schneller mit dem Tempo bis zum Zehnfachen. Sie platzt in wenigen
+          Tausendstelsekunden; mit der Zeitlupe beim Platzen läuft das Loch 2000-fach verlangsamt über die Haut, durch den
+          dünnen schwarzen Film schneller als durch die farbigen Bänder. Die Pause hält alles an.
+        </p>
+        <h3>Bedienung</h3>
+        <p>
+          Ziehen dreht die Ansicht, nach einem Klick in die Simulation zoomt das Mausrad; auf dem Touchscreen ein bzw.
+          zwei Finger. Ein Doppelklick auf die Schicht misst dort: Der Punkt wird rot, oben links stehen Dicke und
+          Gangunterschied, der Bildschirm rechts zeigt Spektrum und Strahlengang; ein Doppelklick daneben beendet die
+          Messung, einer auf den Bildschirm holt ihn heran. Die Taste oben rechts holt die Schicht heran. Esc beendet das
+          Vollbild.
+        </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Carlo von Carnap · Physik und ihre Didaktik, Universität Göttingen · 100&nbsp;% vibe-coded</span>
+    <a class="nav-link" href="../">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M20 12H5"/><path d="M11 6l-6 6 6 6"/></svg>
+      Alle Versuche
+    </a>
+  </footer>
+</body>
+</html>

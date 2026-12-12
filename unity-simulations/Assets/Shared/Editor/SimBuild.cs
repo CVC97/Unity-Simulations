@@ -8,12 +8,12 @@ using UnityEngine;
 //   Gyroscope → Build web version, Foucault → Build web version, Stirling → Build web version,
 //   Combustion → Build web version, Bucket → Build web version, Motor → Build web version,
 //   Galton → Build web version, Dipole → Build web version, Cradle → Build web version, Ginix → Build web version,
-//   Cloud → Build web version   (menu)
+//   Cloud → Build web version, ThinFilm → Build web version   (menu)
 //   Unity -batchmode -nographics -projectPath unity-simulations -executeMethod SimBuild.BuildGyroscopeFromCommandLine -logFile build.log
 //   (SimBuild.BuildFoucaultFromCommandLine, SimBuild.BuildStirlingFromCommandLine, SimBuild.BuildCombustionFromCommandLine,
 //   SimBuild.BuildBucketFromCommandLine, SimBuild.BuildMotorFromCommandLine, SimBuild.BuildGaltonFromCommandLine,
 //   SimBuild.BuildDipoleFromCommandLine, SimBuild.BuildCradleFromCommandLine, SimBuild.BuildGinixFromCommandLine,
-//   SimBuild.BuildCloudFromCommandLine likewise)
+//   SimBuild.BuildCloudFromCommandLine, SimBuild.BuildThinFilmFromCommandLine likewise)
 // Output ../<name>/sim/ (the folder name gives sim.loader.js, sim.data.unityweb, …, which the page loads). The
 // profile sets gzip with decompression fallback: GitHub Pages sends no Content-Encoding. Exits with 0 on success.
 public static class SimBuild {
@@ -39,6 +39,8 @@ public static class SimBuild {
     private const string GinixOutput = "../ginix/sim";
     private const string CloudProfile = "Assets/Settings/Build Profiles/Web - Cloud - Release.asset";
     private const string CloudOutput = "../cloud-chamber/sim";
+    private const string ThinFilmProfile = "Assets/Settings/Build Profiles/Web - ThinFilm - Release.asset";
+    private const string ThinFilmOutput = "../thin-films/sim";
 
 
     [MenuItem("Gyroscope/Build web version")]
@@ -116,6 +118,13 @@ public static class SimBuild {
 
     public static void BuildCloudFromCommandLine() {
         EditorApplication.Exit(Build(CloudProfile, CloudOutput) ? 0 : 1);
+    }
+
+    [MenuItem("ThinFilm/Build web version")]
+    public static void BuildThinFilmFromMenu() => Build(ThinFilmProfile, ThinFilmOutput);
+
+    public static void BuildThinFilmFromCommandLine() {
+        EditorApplication.Exit(Build(ThinFilmProfile, ThinFilmOutput) ? 0 : 1);
     }
 
 

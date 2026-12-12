@@ -113,9 +113,9 @@ physics makes them (section 1). Ideas in section 3, from 3.26.
 |---|---|---|---|---|---|---|---|
 | 1 | 3.50 | GINIX: Röntgenholographie im Kegelstrahl (Carlo's wish, 2026-12-11) | Röntgenoptik, Holographie (beyond the lecture) | ★★★ | ★★ | M–L | **built** (2026-12-11, `ginix/`, design notes §19; seen headless only) |
 | 2 | 3.29 | Beugung und Interferenz am Laser | Wellenoptik | ★★★ | ★★★ | S–M | idea |
-| 3 | 3.28 | Prisma, Spektrum, Regenbogen | Dispersion | ★★★ | ★★ | M | idea |
+| 3 | 3.28 | Prisma, Spektrum, Regenbogen | Dispersion | ★★★ | ★★ | M | **plan** (2026-12-12, `roadmap_plans/spectrum_plan.md`; effort there M–L) |
 | 4 | 3.26 | Brechung, Totalreflexion, Lichtleiter, Luftspiegelung | Geometrische Optik | ★★★ | ★★★ | S–M | idea |
-| 5 | 3.32 | Seifenhaut und Newtonsche Ringe | Interferenz an dünnen Schichten | ★★★ | ★★ | S–M | idea |
+| 5 | 3.32 | Seifenhaut und Newtonsche Ringe | Interferenz an dünnen Schichten | ★★★ | ★★ | M | **built** (2026-12-11, `thin-films/`, design notes §21; seen headless only) |
 | 6 | 3.30 | Michelson-Interferometer | Interferometrie, Kohärenz | ★★★ | ★★★ | S–M | idea |
 | 7 | 3.31 | Polarisation, Brewster, Spannungsoptik | Polarisation | ★★★ | ★★ | M | idea |
 | 8 | 3.27 | Linsen, Abbildung, Abbildungsfehler | Geometrische Optik | ★★ | ★★★ | M | idea |
@@ -566,6 +566,14 @@ is invisible, and its pictures are the holograms on two monitors.
 - **Physics**: Sellmeier for glass, the refractive index of water; Descartes' rays with Fresnel weights for the bow's
   brightness (Airy's supernumerary bows as an option); colours by CIE. M.
 - **Colour**: the page's purpose; allowed (Carlo, 2026-12-10).
+- Plan: `roadmap_plans/spectrum_plan.md` (2026-12-12, at Carlo's request). Its proposals:
+  - one dark hall: a bench in thin fog (prism, Newton, the flask) and a rain curtain, the tab choosing the place
+  - a water-filled round flask instead of the glass sphere (a glass sphere's bow is at 21°, not 42°), a HeNe laser
+    for the single ray
+  - the rain lit by sunlight through a high window (parallel, the sun's height a slider); Airy near the bow, checked
+    against Lorenz–Mie offline; drop size 0.1–1.5 mm; a polariser
+  - the thin films' colour code moved to `Assets/Shared/Physics`
+  - effort M–L rather than M
 
 #### 3.29 Beugung und Interferenz am Laser — `diffraction/`
 - **Shot**: a red laser in the dark, its beam fanning out behind a slit into a row of spots on a screen metres away;
@@ -614,6 +622,16 @@ is invisible, and its pictures are the holograms on two monitors.
 - **Physics**: thin-film interference exact (with the phase jumps, both polarisations at the angle); the drainage as a
   simple thinning model of the thickness profile (honest only qualitatively, stated; the swirls of a real film would
   be faked, so none). S–M.
+- Plan: `roadmap_plans/thin_films_plan.md` (2026-12-11, at Carlo's request). Its proposals:
+  - one station in front of a light box behind the camera, the holder taking the ring, the Newton glass or the wedge
+  - the colours by Airy and CIE, white-balanced to a 3200 K lamp
+  - monochromatic light from a sodium lamp and an interference filter with a λ slider, not a laser (a laser speckles
+    through a diffuser)
+  - the Newton glass under three screws, its black spot growing by Hertz
+  - the burst at its Taylor–Culick speed, 2000 × slowed down
+  - effort M rather than S–M
+- Built 2026-12-11 with the plan's recommendations (`design_notes.md` §21, where the departures are recorded: the
+  drainage's profile squared, R = 20 m, the monochromatic lights by Airy per pixel, a larger light box).
 
 #### 3.33 Lichtgeschwindigkeit — `speed-of-light/`
 - **Shot**: Fizeau's toothed wheel spinning in a beam: the returning light vanishes at one speed and comes back at
