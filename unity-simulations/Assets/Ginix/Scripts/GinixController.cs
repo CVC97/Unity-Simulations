@@ -109,7 +109,7 @@ public class GinixController : MonoBehaviour {
     }
 
     public void SetEnergy(double keV) {
-        EnergyKeV = Math.Max(GinixMaterials.MinKeV, Math.Min(GinixMaterials.MaxKeV, keV));
+        EnergyKeV = Math.Max(GinixSetup.MinKeV, Math.Min(GinixSetup.MaxKeV, keV));
         Changed(true);
     }
 

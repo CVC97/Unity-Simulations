@@ -10,7 +10,7 @@ public class GinixPreset {
     public string tab = "both";                                                 // "lattice" | "object" | "both" | "carpet"
     public double energyKeV = 8;
     public string source = "kb";                                                // "kb" | "waveguide"
-    public double sourceFwhmNm = 0;                                             // 0: the source's estimate (300 / 20 nm)
+    public double sourceFwhmNm = 0;                                             // 0: the source's default (300 / 20 nm)
     public double detectorZ = GinixSetup.RealDetectorZ;
     public GinixLatticeSettings lattice = new GinixLatticeSettings();
     public GinixObjectSettings @object = new GinixObjectSettings();

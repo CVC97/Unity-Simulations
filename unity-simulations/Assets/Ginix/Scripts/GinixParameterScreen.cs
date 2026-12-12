@@ -43,7 +43,7 @@ public class GinixParameterScreen : MonoBehaviour {
         Row(l, "Energie", "energy", GinixFormat.Num(s.EnergyKeV, 2) + " keV", register);
         Row(l, "Wellenlänge", "lambda", GinixFormat.Num(s.Wavelength * 1e9, 4) + " nm", register);
         Row(l, "Quelle", "source", s.Waveguide ? "Wellenleiter" : "KB-Fokus", register);
-        Row(l, "Quellgröße", "sourceSize", GinixFormat.Length(s.SourceFwhm) + " (geschätzt)", register);
+        Row(l, "Quellgröße", "sourceSize", GinixFormat.Length(s.SourceFwhm), register);
         l.Append('\n');
         Head(l, "ABSTÄNDE VON DER QUELLE");
         Row(l, "Gitter    z<sub>G</sub>", "zL", s.LatticeOn ? GinixFormat.Position(s.LatticeZ) : "aus", register);

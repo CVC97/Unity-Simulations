@@ -5,7 +5,10 @@ using System;
 // metres from the source (the focus), energies in keV.
 public sealed class GinixSetup {
     public const double RealDetectorZ = 5.23167;                                // the carpet notebook's distance
-    public const double KbFocusFwhm = 300e-9, WaveguideFwhm = 20e-9;            // estimates (plan §9)
+    // the instrument's figures (Carlo, 2026-12-12): 6.0–13.8 keV; the KB focus ≈ 200–300 nm, a waveguide down to below
+    // 10–50 nm. One value is taken from each range.
+    public const double MinKeV = 6.0, MaxKeV = 13.8;
+    public const double KbFocusFwhm = 300e-9, WaveguideFwhm = 20e-9;
 
     public double EnergyKeV = 8;
     public bool Waveguide;                                                      // false: the KB focus is the source

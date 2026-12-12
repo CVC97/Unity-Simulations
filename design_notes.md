@@ -410,12 +410,12 @@ Lab object; no `SimulationTime`, no sound, no pause, no Tempo: nothing runs in t
 
 | Command | Value | Effect |
 |---|---|---|
-| `ApplyPreset` | JSON, complete state `{tab: "fresnel" \| "both" \| "carpet" (also "lattice", "object": no longer on the page), energyKeV, source: "kb" \| "waveguide", sourceFwhmNm (0 = the estimate), detectorZ, lattice: {on, z, material, period, duty, thickness, inverse}, object: {on, z, image: "tiger" \| "custom", material (a table key or "custom"), delta, beta (the custom material's), thickness, width, invert}, carpet: {mode: "object" \| "lattice", at: "object" \| "detector", from, to}, objectMonitor: "intensity" \| "phase", bench: {fresnel, kind: "absorbing" \| "phase", strength}, show}` (missing keys → defaults of `GinixPreset`) | the tab's setup; the stages glide there (the page's first preset: at once) |
+| `ApplyPreset` | JSON, complete state `{tab: "fresnel" \| "both" \| "carpet" (also "lattice", "object": no longer on the page), energyKeV, source: "kb" \| "waveguide", sourceFwhmNm (0 = the default), detectorZ, lattice: {on, z, material, period, duty, thickness, inverse}, object: {on, z, image: "tiger" \| "custom", material (a table key or "custom"), delta, beta (the custom material's), thickness, width, invert}, carpet: {mode: "object" \| "lattice", at: "object" \| "detector", from, to}, objectMonitor: "intensity" \| "phase", bench: {fresnel, kind: "absorbing" \| "phase", strength}, show}` (missing keys → defaults of `GinixPreset`) | the tab's setup; the stages glide there (the page's first preset: at once) |
 | `SetHelpers` | JSON, partial `{cone, carpetInBeam, labels}` | live; on the bench `cone` is its parallel beam |
 | `SetFresnel` | number, the bench's Fresnel number F = w²/(λz) (0.1 … 10⁶; 10⁶ = contact) | the bench's picture now (512² while dragging or driving, 1024² at rest); the detector glides there |
 | `SetBenchObject` | JSON, partial `{kind: "absorbing" \| "phase", strength}` (absorbed share 0–1, or the phase in rad, 0–2π) | the bench's object anew |
 | `SetDrive` | 0–1 | Fahren / Anhalten: F falls by 0.55 decades per second to 0.1 |
-| `SetEnergy` | number, keV (5–20; the table's range) | recomputed |
+| `SetEnergy` | number, keV (6.0–13.8, the instrument's range; the material table covers 5–20) | recomputed |
 | `SetSource` | `"kb"` / `"waveguide"` | the waveguide drives into the focus or out; recomputed |
 | `SetDetectorZ` | number, m (5.13167–5.33167) | the detector and the tube's end follow; recomputed |
 | `SetLattice`, `SetObject`, `SetCarpet` | JSON, partial (the preset's sub-objects) | recomputed; the order is kept (the lattice at least 5 % before the object plane in Gitter and Gitter und Objekt, and in the carpet's object scan); in the carpet tab a change of the scanned element's `z` alone moves only the marker |
@@ -840,7 +840,7 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
   (0.8) and the parameter screen's legibility (a single screen by double-click), the key light's pool (22°; it caught the
   tank's end, then the tube's start, before it was narrowed), the bright point at the waveguide's holder, the carpet's
   sheet in the beam (`GinixSheet` 0.55: faint, as true to its size), the tiger's look on the membrane in the close view,
-  the labels' overlap at the focus. Open from the plan: the real source sizes (300 nm and 20 nm are estimates), photon
+  the labels' overlap at the focus. Open from the plan: photon
   noise (the waveguide's lower flux), a monospaced font for the parameter screen (now `<mspace>` on Liberation Sans).
 
 - **Nebelkammer** (section 20): written 2026-12-11 from `roadmap_plans/cloud_chamber_plan.md` with all the
@@ -1385,8 +1385,10 @@ planes' pictures on monitors in the scene, lattice and object each switchable an
 8 keV, KB focus or waveguide as a switch, the detector fixed (an input field within ± 0.1 m), a window of 2048² binned
 pixels, a parameter screen, the carpets as a tab; title "GINIX-Experiment", sub-headline "Röntgenholographie", tag
 "Röntgenoptik". The plan's open questions taken as recommended: **one tab "Talbot-Teppich"** with the mode as a switch,
-**no photon noise**, **only one order** (the lattice upstream), **no sound**; the source sizes are estimates (KB 300 nm,
-waveguide 20 nm FWHM). Dimensions estimated.
+**no photon noise**, **only one order** (the lattice upstream), **no sound**; the source sizes KB 300 nm,
+waveguide 20 nm FWHM. Dimensions estimated. **The instrument's figures** (Carlo, 2026-12-12): 6.0–13.8 keV; KB focus
+≈ 200–300 nm; waveguides down to below 10–50 nm. The energy is limited to that range (`GinixSetup.MinKeV/MaxKeV`); the
+two source sizes lie within theirs and stayed, no longer marked as estimates.
 
 Apparatus (`GinixSceneSetup`, `GinixLayout`; y up, the beam along +x at 1.4 m, the focus at x = 0, so x is the distance
 from the source): the KB mirrors' vacuum tank (Ø 45 cm, black: a large surface) with a snout to the exit window just
@@ -1468,7 +1470,7 @@ volume and the snow, which it switches off). The tiger as 1024² grey bytes (`Te
 a TextAsset). `GinixViews` is re-added by *3 Use web bridge* on every run.
 
 The page (`ginix/`): tabs Gitter (the lattice alone, the object plane as a position), Objekt (the carbon tiger),
-Gitter und Objekt (the default), Talbot-Teppich; *Versuch*: Quelle [KB-Fokus | Wellenleiter], Energie (5–20 keV),
+Gitter und Objekt (the default), Talbot-Teppich; *Versuch*: Quelle [KB-Fokus | Wellenleiter], Energie (6–13,8 keV),
 *Gitter* (a switch in Gitter und Objekt, the position on a log scale 2 mm – 2.5 m; *Mehr*: Material, Periode,
 Stegbreite, Dicke, [Netz | Invers]), *Objekt* (the switch, the position 5 mm – 4.5 m, Bild [Tiger | Eigenes Bild …],
 Dicke, Breite; *Mehr*: Material, Invertieren), Detektor (a number field), in the carpet tab Es wandert [Objektebene |

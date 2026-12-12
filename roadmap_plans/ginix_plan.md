@@ -273,7 +273,7 @@ imported as a readable texture), `Editor/GinixSceneSetup.cs` on `NoirBuild`.
 | Question | Recommendation |
 |---|---|
 | The carpet tabs | **Yes, one tab "Talbot-Teppich"** with the mode as a switch (not two tabs): it ties the two holograms together (each is one slice of it), the carpet repo has the method, and in 1D it is cheap. On the monitors in grey (not the app's *inferno*: the palette), and as a helper in the beam, in its true cone geometry, which no plot can show. |
-| Source sizes | **Decided (Carlo, 2026-12-11): the estimates**, KB focus 300 nm, waveguide 20 nm FWHM. **Open for later: the real values**, to replace the estimates (the parameter screen and `design_notes.md` call them estimates until then). |
+| Source sizes | **Decided (Carlo, 2026-12-11): the estimates**, KB focus 300 nm, waveguide 20 nm FWHM. **Answered (Carlo, 2026-12-12)**: KB focus ≈ 200–300 nm, waveguides down to below 10–50 nm, energy 6.0–13.8 keV. 300 nm and 20 nm lie within and stay; the energy is limited to the range. |
 | The tiger's defaults | **Tantalum, 0.6 µm (≈ 1 rad, 15 % absorbed), 0.3 mm wide** to start; then tuned on screenshots for the look (Carlo: "aesthetically pleasing"). |
 | Photon noise | **Not at first**: the waveguide's lower flux would show only with noise; an exposure slider later if wanted. |
 | The other order (object upstream of the lattice) | **No**: not separable, and the setup has the lattice first. |

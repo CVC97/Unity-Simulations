@@ -480,7 +480,7 @@ function renderPanel() {
       segmented({ label: "Quelle", value: values.source,
         options: [{ value: "kb", label: "KB-Fokus" }, { value: "waveguide", label: "Wellenleiter" }],
         onChange: (v) => { values.source = v; sim.send("SetSource", v); } }),
-      valueField({ label: "Energie", min: 5, max: 20, step: 0.1, value: values.energyKeV, unit: "keV", digits: () => 2,
+      valueField({ label: "Energie", min: 6, max: 13.8, step: 0.1, value: values.energyKeV, unit: "keV", digits: () => 2,
         onInput: (v) => { values.energyKeV = v; sim.send("SetEnergy", v); } })),
     lattice: latticeGroup,
     object: objectGroup,
