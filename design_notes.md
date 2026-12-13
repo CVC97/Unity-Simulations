@@ -578,8 +578,10 @@ scenario tabs on top of the stage, a toolbar under it, a side panel beside it (b
 - **Sound** (the Stirling-Motor's, the first; roadmap §5): off by default, a speaker button at the end of the toolbar,
   `soundButton()` in `sim.js` (keeps the viewer's choice in `localStorage`, every access in try/catch, works without
   it). A later simulation with sound uses the same builder and a `SetSound` command.
-- **Three options in a panel's segmented control** (Seifenhaut und Newtonsche Ringe's Licht, 2026-12-12): one row of three
-  (`noir.css`, `:has`), not the two-column grid with the third alone in a half-empty row that looked borderless.
+- **Lines in a panel's segmented control** (2026-12-12): the lines between the options are the group's background seen
+  through 1 px gaps (`noir.css`), not borders of the single buttons: those left gaps as soon as the options wrapped (the
+  Elektromotor's Kurzschluss alone in a half-empty second row). Three options stand in one row if their names fit
+  (Licht: Weiß, Natrium, Filter), else the third fills the second row.
 - **Hidden buttons**: `.button` and `.icon-button` set `display`, which beat the `hidden` attribute, so a button hidden
   by a page stayed visible (the Stirling's Anwerfen in the wrong tab). Since 2026-12-05 `noir.css` has
   `.button[hidden], .icon-button[hidden] { display: none; }`.

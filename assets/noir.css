@@ -525,15 +525,16 @@ h3 { font-size: 1.3rem; margin: 1.5rem 0 0.4rem; }
 .field output { font-size: 0.85rem; font-variant-numeric: tabular-nums; color: var(--paper); white-space: nowrap; }
 .field output small { color: var(--grey); }
 .field > input, .field > .segmented { grid-column: 1 / -1; }
-.field > .segmented { display: grid; grid-template-columns: 1fr 1fr; }
-/* more than two options wrap into rows: a line above each further row, none at the start of a row (the Kugelstoßpendel's
-   four materials, the Elektromotor's three circuits) */
-.field > .segmented button:nth-child(n+3) { border-top: 1px solid var(--line-strong); }
-.field > .segmented button:nth-child(2n+1) { border-left: none; }
-/* exactly three options: one row of three (Seifenhaut und Newtonsche Ringe's lights); in two columns the third sat alone
-   in a half-empty row that seemed to lack its border */
-.field > .segmented:has(> button:nth-child(3):last-child) { grid-template-columns: 1fr 1fr 1fr; }
-.field > .segmented:has(> button:nth-child(3):last-child) > button:nth-child(3) { border-top: none; border-left: 1px solid var(--line-strong); }
+/* in the panel the options fill the width. The lines between them are the group's own colour seen through 1 px gaps, so
+   every option is bounded on all sides however many there are and wherever they wrap. Two columns; a last odd one fills
+   its row. Exactly three: one row if the names fit (the lights of Seifenhaut und Newtonsche Ringe), else two and one
+   (the Elektromotor's circuits) */
+.field > .segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line-strong); }
+.field > .segmented button { background: var(--ink); border: 0; }
+.field > .segmented button[aria-pressed="true"] { background: var(--paper); }
+.field > .segmented button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.field > .segmented:has(> button:nth-child(3):last-child) { display: flex; flex-wrap: wrap; }
+.field > .segmented:has(> button:nth-child(3):last-child) > button { flex: 1 1 30%; min-width: max-content; }
 
 /* range: thin track, red fill up to the value (--fill, set by sim.js), square thumb */
 input[type="range"] {
