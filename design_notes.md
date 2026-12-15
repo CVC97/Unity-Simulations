@@ -1402,7 +1402,10 @@ the object a 5 mm frame with a membrane carrying the picture at its real width; 
 6 cm behind the farther stage (at least 0.32 m) to the detector, on saddles that slide with it; the detector housing on
 its stand at 5.23 m; a desk with three 22-inch monitors in the start view's foreground right (placed by projecting the
 view: all three screens between the middle and the right edge, below the beam's line). No logos, the names only in the
-page's text; no snow.
+page's text; snow **on trial** since 2026-12-15 (Carlo: "everywhere", to decide later; it was off as in the Dipol):
+the inherited systems fill an ellipsoid round endstation and desk (≈ 40 m³, 40 flakes/s), copies "Snow (bench)" one over
+the bench (≈ 6 m³, 12/s), the flake glowing faintly (`GinixSnowflake`, 0.1) as in the Foucault (`GinixSceneSetup.Snow`).
+To look at: a flake right before the camera in the close views is a soft blob (the Foucault's starfield).
 
 | Decision | Why |
 |---|---|

@@ -219,7 +219,7 @@ public class GinixBench : MonoBehaviour {
         caption.text = "<color=#D1D3D8><b>DETEKTOR</b></color>\n" + grey +
             "F = " + GinixFormat.Number(Fresnel) + " pro Pixel\n" + RegimeName(Fresnel) + "\n" + strength +
             "\nFenster: " + GinixFormat.Num(GinixFresnel.WindowWidth(Fresnel), 1) + " Objektbreiten" +
-            "\n\nunten: Profil der Mitte\n- - ohne Objekt" + (Preview ? "\nVorschau" : "") + "</color>";
+            "\n\nunten: Profil durch die Mitte\n- - - Intensität ohne Objekt\n      (leerer Strahl)" + (Preview ? "\nVorschau" : "") + "</color>";
     }
 
     // the tiger on its holder: dark when absorbing, a faint glass when a phase object

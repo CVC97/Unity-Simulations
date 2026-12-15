@@ -131,10 +131,6 @@ public static class GinixSceneSetup {
         foreach (GameObject root in scene.GetRootGameObjects()) {
             if (!keep.Contains(root.name)) Object.DestroyImmediate(root);
         }
-        foreach (string name in new[] { "Snow", "Snow (fast)" }) {                // an X-ray hutch: no snow (the Dipol's choice)
-            Transform snow = NoirEditor.FindInScene(scene, name);
-            if (snow != null) snow.gameObject.SetActive(false);
-        }
 
         var b = new NoirBuild(Folder);
         Dictionary<string, Material> shared = NoirEditor.LectureMaterials();
@@ -180,6 +176,7 @@ public static class GinixSceneSetup {
         NoirBuild.SetArray(apparatus, "tubeSupports", supports);
 
         LightAndCamera(scene);
+        Snow(scene);
 
         Selection.activeGameObject = lab.gameObject;
         Debug.Log("Ginix apparatus built. Run 2 Add helpers and 3 Use web bridge next.");
@@ -454,6 +451,53 @@ public static class GinixSceneSetup {
 
     // ---- the bench: a black table, the beam from the dark, the tiger on a holder, a detector on a rail whose face shows
     // the picture, a monitor with the picture and its profile ----
+
+    // Snow (Carlo, 2026-12-15: "everywhere", on trial; it was off as in the Dipol: X-rays light no dust). The two
+    // systems the scene inherited fill a volume around the endstation and the desk; copies of them ("… (bench)",
+    // rebuilt on every run: not in the keep set) fill one over the bench. As in the Foucault: the emitter a sphere
+    // scaled to an ellipsoid (the flakes born everywhere in it, not only at a disk on top), the systems in local
+    // space at the Kreisel's scale 1.6 (its flake size), about 1 flake/s per m³ (2 on the bench, seen from closer),
+    // and their own copy of the flake glowing faintly, so flakes outside the narrow spots still show dimly.
+    private static void Snow(Scene scene) {
+        const float scale = 1.6f;
+        string path = Folder + "/Materials/GinixSnowflake.mat";
+        if (AssetDatabase.LoadAssetAtPath<Material>(path) == null) AssetDatabase.CopyAsset("Assets/Shared/Materials/Snowflake.mat", path);
+        var flake = AssetDatabase.LoadAssetAtPath<Material>(path);
+        flake.SetColor("_EmissionColor", new Color(0.1f, 0.1f, 0.1f, 1f));
+        flake.EnableKeyword("_EMISSION");
+        EditorUtility.SetDirty(flake);
+
+        void Place(Transform snow, Vector3 centre, Vector3 halfSize, float rate) {
+            snow.gameObject.SetActive(true);
+            snow.position = centre;
+            snow.rotation = Quaternion.identity;
+            snow.localScale = Vector3.one * scale;
+            var system = snow.GetComponent<ParticleSystem>();
+            var shape = system.shape;
+            shape.shapeType = ParticleSystemShapeType.Sphere;
+            shape.radius = 1f;
+            shape.scale = halfSize / scale;
+            var main = system.main;
+            main.maxParticles = 5000;
+            var emission = system.emission;
+            emission.rateOverTimeMultiplier = rate;
+            snow.GetComponent<ParticleSystemRenderer>().sharedMaterial = flake;
+        }
+
+        // endstation and desk: x −1.4 … 6.6 along the beam, up to 3 m, z −2 … 1.2 (≈ 40 m³)
+        Vector3 station = new Vector3(2.6f, 1.5f, -0.4f), stationHalf = new Vector3(4f, 1.5f, 1.6f);
+        // the bench: its table and the space above it (≈ 6 m³)
+        Vector3 bench = BenchOrigin + new Vector3(0.7f, 1.3f, -0.2f), benchHalf = new Vector3(1.4f, 1f, 1f);
+        foreach ((string name, float share) in new[] { ("Snow", 2f / 3), ("Snow (fast)", 1f / 3) }) {
+            Transform snow = NoirEditor.FindInScene(scene, name);
+            if (snow == null) continue;
+            GameObject copy = Object.Instantiate(snow.gameObject);
+            copy.name = name == "Snow" ? "Snow (bench)" : "Snow (bench, fast)";
+            SceneManager.MoveGameObjectToScene(copy, scene);
+            Place(snow, station, stationHalf, 40f * share);
+            Place(copy.transform, bench, benchHalf, 12f * share);
+        }
+    }
 
     private static Renderer BuildBench(NoirBuild b, Scene scene, GinixController controller, Palette m) {
         Transform bench = NoirBuild.NewRoot(scene, "Bench").transform;
