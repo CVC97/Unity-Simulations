@@ -22,12 +22,16 @@ const number = (x) => {                         // over many decades: 0,033 · 5
   const a = Math.abs(x);
   if (a === 0) return "0";
   if (a >= 1e4 || a < 1e-3) {
-    const e = Math.floor(Math.log10(a));
+    let e = Math.floor(Math.log10(a));
+    if (Math.round(a / 10 ** e * 10) / 10 >= 10) e++;                // 9,99 · 10⁻⁵ is 1,0 · 10⁻⁴
     const exponent = (e < 0 ? "⁻" : "") + String(Math.abs(e)).split("").map((d) => SUPERSCRIPT[+d]).join("");
     return `${num(x / 10 ** e, 1)} · 10${exponent}`;
   }
   return sig(x);
 };
+
+// the bench's Fresnel number per pixel (GinixFresnel): contact at the top, the far field at the bottom
+const F_MAX = 10, F_MIN = 2e-6;
 
 const DETECTOR = 5.23167;                        // the real experiment's distance (the carpet notebook's)
 const LATTICE_RANGE = [0.002, 2.5], OBJECT_RANGE = [0.005, 4.5];
@@ -59,7 +63,7 @@ const ALL_OFF = Object.fromEntries(Object.keys(HELPERS).map((k) => [k, false]));
 
 const BASE = {
   tab: "both", energyKeV: 8, source: "kb", detectorZ: DETECTOR,
-  bench: { fresnel: 1e6, kind: "phase", strength: 1 },
+  bench: { fresnel: F_MAX, kind: "phase", strength: 1 },
   lattice: { on: true, z: 0.009071, material: "Si", period: 10e-6, duty: 1 / 3, thickness: 8.5e-6, inverse: false },
   object: { on: true, z: 0.15, image: "tiger", material: "Ta", delta: 1e-6, beta: 1e-8, thickness: 2e-6, width: 1e-3, invert: false },
   carpet: { mode: "object", at: "object", from: 1.733, to: 5.2 },
@@ -70,7 +74,7 @@ const SCENARIOS = [
   {
     id: "fresnel",
     title: "Vom Schatten zum Hologramm",
-    preset: { tab: "fresnel", bench: { fresnel: 1e6, kind: "phase", strength: 1 } },
+    preset: { tab: "fresnel", bench: { fresnel: F_MAX, kind: "phase", strength: 1 } },
     controls: ["benchObject", "fresnel"],
     helpers: ["cone"],
     show: {},
@@ -78,14 +82,16 @@ const SCENARIOS = [
     text: `
       <h2>Vom Schatten zum Hologramm</h2>
       <p>Eine ebene Welle fällt auf einen künstlichen Tiger, dahinter fährt ein Detektor weg. Wie das Bild dort aussieht,
-      hängt nur von einer Zahl ab, der Fresnelzahl <span class="formula"><i>F</i> = <i>w</i>²/(<i>λ z</i>)</span>:
-      Breite <i>w</i> des Objekts im Quadrat, geteilt durch Wellenlänge mal Abstand. Unmittelbar hinter dem Objekt
-      (<i>F</i> sehr groß) zeigt der Detektor ein Schattenbild – ein absorbierender Tiger ist dunkel, ein reiner
-      Phasentiger unsichtbar. Mit wachsendem Abstand bekommt jede Kante helle und dunkle Säume (Kantenkontrast), dann
-      laufen die Wellen aller Kanten ineinander: ein Hologramm. Weit weg (<i>F</i> &lt; 1) bleiben Ringe, in denen sich
-      die am Objekt gestreute Welle mit der ungestörten überlagert.</p>
-      <p>Die Streifen des Tigers sind etwa dreißigmal schmaler als er selbst; ihre eigene Fresnelzahl ist tausendmal
-      kleiner. Darum werden sie schon holographisch, während der Umriss noch scharf ist.</p>
+      hängt nur von einer Zahl ab, der Fresnelzahl <span class="formula"><i>F</i> = Δ<i>x</i>²/(<i>λ z</i>)</span>:
+      Pixelgröße Δ<i>x</i> im Quadrat, geteilt durch Wellenlänge mal Abstand; der Tiger ist 256 Pixel breit. Der erste
+      Saum an einer Kante ist etwa √(<i>λ z</i>) = Δ<i>x</i>/√<i>F</i> breit. Im Kontakt, direkt am Objekt, zeigt der
+      Detektor ein Schattenbild – ein absorbierender Tiger ist dunkel, ein reiner Phasentiger unsichtbar. Bei
+      <i>F</i> um 1 ist der Saum etwa ein Pixel breit, die Kanten bekommen helle und dunkle Säume, das Bild gleicht noch
+      dem Objekt (Direktkontrast). Unter <i>F</i> ≈ 0,1 laufen die Säume aller Kanten ineinander: ein Hologramm. Weit weg, wenn auch die
+      Fresnelzahl des ganzen Tigers 256² <i>F</i> unter 1 fällt, bleiben Ringe, in denen sich die am Objekt gestreute
+      Welle mit der ungestörten überlagert.</p>
+      <p>Die Streifen des Tigers sind nur wenige Pixel breit, der Umriss 256. Darum werden die Streifen schon
+      holographisch, während der Umriss noch scharf ist.</p>
       <p class="note"><span class="label-caps">Probieren Sie</span>„Fahren“ und dem Phasentiger zusehen, wie er aus dem
       Nichts erscheint. Dann auf „Absorbierend“ stellen und noch einmal: Der Schatten verliert seine Schärfe, bekommt
       Säume und löst sich in Streifen auf.</p>`,
@@ -216,7 +222,7 @@ driveButton.title = "Den Detektor vom Objekt wegfahren";
 function setDriving(on, send) {
   driving = on;
   if (send) {
-    if (on && values.bench.fresnel <= 0.11) { values.bench.fresnel = 1e6; sim.send("SetFresnel", 1e6); }   // from the start again
+    if (on && values.bench.fresnel <= F_MIN * 1.1) { values.bench.fresnel = F_MAX; sim.send("SetFresnel", F_MAX); }   // from the start again
     sim.send("SetDrive", on);
   }
   driveButton.replaceChildren(on ? "Anhalten" : "Fahren");
@@ -268,7 +274,7 @@ let fieldIds = 0;
 // scale: shown = value × scale (m → mm, m → µm); digits(shown): decimals in the field. onInput(value) may return the
 // value it settled on (kept in order, clamped), which the row then shows.
 function valueField({ label, min, max, step, value, unit, scale = 1, digits = () => 2, log = false, slider: withSlider = true, hint, onInput,
-                      toText = (v) => v * scale, fromText = (x) => x / scale }) {
+                      toText = (v) => v * scale, fromText = (x) => x / scale, format = null }) {
   const id = `value-${++fieldIds}`;
   const toRange = (v) => (log ? log10(v) : v), fromRange = (x) => (log ? 10 ** x : x);
   const range = withSlider ? el("input", { type: "range", id, min: toRange(min), max: toRange(max), step: log ? 0.001 : step }) : null;
@@ -278,7 +284,7 @@ function valueField({ label, min, max, step, value, unit, scale = 1, digits = ()
   const show = (v) => {
     current = v;
     const shown = toText(v);
-    text.value = num(shown, digits(shown));
+    text.value = format ? format(shown) : num(shown, digits(shown));
     if (range) {
       range.value = toRange(v);
       range.style.setProperty("--fill", `${100 * (toRange(v) - toRange(min)) / (toRange(max) - toRange(min))}%`);
@@ -302,10 +308,16 @@ function valueField({ label, min, max, step, value, unit, scale = 1, digits = ()
   return row;
 }
 
-// a typed number: "1.000.000" and "0,5" (German), also "0.5" and "1e6"; a comma makes the dots thousands separators,
-// as do several dots
+// a typed number: "1.000.000" and "0,5" (German), also "0.5", "1e6" and "2 · 10⁻⁶" (as `number` writes it); a comma
+// makes the dots thousands separators, as do several dots
 function parseNumber(t) {
   t = t.replace(/[\s\u00a0]/g, "");
+  const power = t.match(/^(.*?)[·×x*]10\^?([⁻⁺+\-]?)([⁰¹²³⁴⁵⁶⁷⁸⁹0-9]+)$/);
+  if (power) {
+    const e = [...power[3]].map((d) => (SUPERSCRIPT.includes(d) ? SUPERSCRIPT.indexOf(d) : +d)).join("");
+    const sign = power[2] === "⁻" || power[2] === "-" ? -1 : 1;
+    return (power[1] === "" ? 1 : parseNumber(power[1])) * 10 ** (sign * +e);
+  }
   if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");
   else if ((t.match(/\./g) || []).length > 1) t = t.replace(/\./g, "");
   return parseFloat(t);
@@ -469,9 +481,9 @@ function renderPanel() {
       more(switchButton({ label: "Invertieren (Weiß ist Objekt)", checked: O.invert, onChange: (on) => { O.invert = on; sendObject({ invert: on }); } }))),
     // the slider runs in 1/F (away from the object to the right), the field shows F
     fresnel: () => {
-      fresnelField = valueField({ label: "Fresnelzahl F", min: 1e-6, max: 10, value: 1 / B.fresnel, unit: "", log: true,
-        toText: (v) => 1 / v, fromText: (x) => 1 / x, digits: (f) => (f >= 100 ? 0 : sigDigits(f)),
-        hint: "F = w²/(λz): groß direkt hinter dem Objekt, klein weit weg.",
+      fresnelField = valueField({ label: "Fresnelzahl F", min: 1 / F_MAX, max: 1 / F_MIN, value: 1 / B.fresnel, unit: "", log: true,
+        toText: (v) => 1 / v, fromText: (x) => 1 / x, format: number,
+        hint: "F = Δx²/(λz) pro Pixel: 10 am Objekt (Kontakt), um 1 Direktkontrast, ≪ 1 holographisch.",
         onInput: (v) => { B.fresnel = 1 / v; if (driving) setDriving(false, true); sim.send("SetFresnel", B.fresnel); } });
       benchFresnelField = fresnelField;
       return group("Detektor", null, fresnelField);
@@ -621,12 +633,12 @@ function buildHud() {
 const set = (key, ...content) => readout[key]?.replaceChildren(...content);
 const small = (text) => (text ? el("small", {}, text) : "");
 
-const REGIMES = { contact: "Kontakt (Schattenbild)", edges: "Kantenkontrast", holographic: "holographisch", farField: "Fernfeld" };
+const REGIMES = { contact: "Kontakt (Schattenbild)", edges: "Direktkontrast", holographic: "holographisch", farField: "Fernfeld" };
 
 function showState(m) {
   if (m.tab === "fresnel") {
     const b = m.bench;
-    set("fresnel", `F = ${number(b.fresnel)}`);
+    set("fresnel", `F = ${number(b.fresnel)} `, small("pro Pixel"));
     set("regime", REGIMES[b.regime] ?? b.regime);
     set("benchWindow", `${num(b.windowWidth, 1)} `, small("Objektbreiten"));
     set("compute", m.preview ? `${num(m.computeMs)} ms, Vorschau` : `${num(m.computeMs)} ms`);

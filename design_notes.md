@@ -412,7 +412,7 @@ Lab object; no `SimulationTime`, no sound, no pause, no Tempo: nothing runs in t
 |---|---|---|
 | `ApplyPreset` | JSON, complete state `{tab: "fresnel" \| "both" \| "carpet" (also "lattice", "object": no longer on the page), energyKeV, source: "kb" \| "waveguide", sourceFwhmNm (0 = the default), detectorZ, lattice: {on, z, material, period, duty, thickness, inverse}, object: {on, z, image: "tiger" \| "custom", material (a table key or "custom"), delta, beta (the custom material's), thickness, width, invert}, carpet: {mode: "object" \| "lattice", at: "object" \| "detector", from, to}, objectMonitor: "intensity" \| "phase", bench: {fresnel, kind: "absorbing" \| "phase", strength}, show}` (missing keys → defaults of `GinixPreset`) | the tab's setup; the stages glide there (the page's first preset: at once) |
 | `SetHelpers` | JSON, partial `{cone, carpetInBeam, labels}` | live; on the bench `cone` is its parallel beam |
-| `SetFresnel` | number, the bench's Fresnel number F = w²/(λz) (0.1 … 10⁶; 10⁶ = contact) | the bench's picture now (512² while dragging or driving, 1024² at rest); the detector glides there |
+| `SetFresnel` | number, the bench's Fresnel number per pixel F = Δx²/(λz) (2 · 10⁻⁶ … 10; 10 = contact), the picture 256 pixels wide | the bench's picture now (512² while dragging or driving, 1024² at rest); the detector glides there |
 | `SetBenchObject` | JSON, partial `{kind: "absorbing" \| "phase", strength}` (absorbed share 0–1, or the phase in rad, 0–2π) | the bench's object anew |
 | `SetDrive` | 0–1 | Fahren / Anhalten: F falls by 0.55 decades per second to 0.1 |
 | `SetEnergy` | number, keV (6.0–13.8, the instrument's range; the material table covers 5–20) | recomputed |
@@ -1439,14 +1439,17 @@ tantalum's hologram) and typed in a headless Firefox with real key events.
 **Round 3: "Vom Schatten zum Hologramm"** (Carlo, 2026-12-11; plan §10): the tabs Gitter and Objekt alone are gone (the
 switches in the experiment's tab, now named **GINIX**, do it; their texts merged into its text). A **first tab of its own,
 the default**: the artificial tiger, **absorbing or a pure phase object** (a strength slider), in a plane wave, the
-detector at a **Fresnel number** F = w²/(λz) only (no metres; w the picture's width). `GinixFresnel`: the object's
+detector at a **Fresnel number** only (no metres): since 2026-12-15 **per pixel**, F = Δx²/(λz) with the picture 256
+pixels wide, as at the beamline and in the GINIX tab (it was w²/(λz) with w the whole picture, 256² ≈ 65 500 × larger; Carlo:
+"direct contrast should be around F = 1"). `GinixFresnel`: the object's
 spectrum once per object, one inverse FFT per F (512² while dragging or driving: 12–27 ms in WebAssembly; 1024² at rest:
 ≈ 80–110 ms); the picture in the middle quarter of the grid, the window its middle half; components that would leave the
-window are cut smoothly (on the periodic grid they would wrap round). **Below F = 4 the window grows as √(4/F)** (the
+window are cut smoothly (on the periodic grid they would wrap round). **Below the picture's own F = 4 (pixel F ≈ 6 · 10⁻⁵) the window grows as √(4/F)** (the
 picture resampled, one FFT more): at a fixed window the far field was a blob with a cross from the square cut-off. What
 the far field shows is honest and was not the plan's "diffraction pattern": with the plane wave as reference, a small
 object makes **in-line (Gabor) rings**, its diffraction pattern only their envelope; the text says so. Regimes on the
-HUD: Kontakt (F > 10⁴), Kantenkontrast (10³–10⁴), holographisch (1–10³), Fernfeld (< 1). The contrast as a viewer sets it
+HUD, by the pixel's F (the first fringe √(λz) = Δx/√F): Kontakt only at z = 0 (F = 10, the slider's end), Direktkontrast
+(0.1–10, fringes up to ≈ 3 pixels: at the beamline every real distance with F ≳ 1 is direct contrast), holographisch (down to the picture's own F = 1, i.e. 256² F = 1), Fernfeld (below). The contrast as a viewer sets it
 (0.5/99.5 %, at least 0.1 wide, so the invisible phase tiger stays an even grey; an absolute 0…max scale washed every
 picture out). The bench (`GinixBench`, root "Bench" 9 m upstream of the focus, its own spot): the beam from a pipe and a
 housing, the tiger 4 cm on a glass pane in a frame (dark when absorbing, faint glass when a phase object), a detector on a

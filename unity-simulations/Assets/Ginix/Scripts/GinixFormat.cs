@@ -40,6 +40,7 @@ public static class GinixFormat {
         if (a == 0) return "0";
         if (a >= 1e4 || a < 1e-3) {
             int e = (int)Math.Floor(Math.Log10(a));
+            if (Math.Round(a / Math.Pow(10, e), 1) >= 10) e++;                   // 9,99 · 10⁻⁵ is 1,0 · 10⁻⁴
             return Num(v / Math.Pow(10, e), 1) + " · 10" + Superscript(e);
         }
         return Sig(v);

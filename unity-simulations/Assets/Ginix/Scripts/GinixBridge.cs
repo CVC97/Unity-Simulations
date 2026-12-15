@@ -24,7 +24,7 @@ public class GinixPreset {
 // the bench ("Vom Schatten zum Hologramm"): the Fresnel number, the object's kind and strength
 [Serializable]
 public class GinixBenchSettings {
-    public double fresnel = 1e6;
+    public double fresnel = GinixFresnel.MaxFresnel;                            // per pixel
     public string kind = "absorbing";                                           // "absorbing" | "phase"
     public double strength = 0.6;                                               // the absorbed share (0–1), or the phase (rad)
 }

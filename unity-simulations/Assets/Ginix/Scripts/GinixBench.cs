@@ -23,7 +23,7 @@ public class GinixBench : MonoBehaviour {
 
     public enum Kind { Absorbing, Phase }
 
-    public double Fresnel { get; private set; } = 1e6;
+    public double Fresnel { get; private set; } = GinixFresnel.MaxFresnel;
     public Kind ObjectKind { get; private set; } = Kind.Absorbing;
     public double Strength { get; private set; } = 0.6;                         // absorbed share, or the phase (rad)
     public bool Driving { get; private set; }
@@ -58,7 +58,7 @@ public class GinixBench : MonoBehaviour {
     // ---- settings (the bridge) ----
 
     public void SetFresnel(double f) {
-        Fresnel = Clamp(f);
+        Fresnel = Clamp(GinixFresnel.FromFloat(f));
         pictureDirty = true;
     }
 
@@ -80,7 +80,7 @@ public class GinixBench : MonoBehaviour {
 
     public static string RegimeName(double f) => GinixFresnel.Regime(f) switch {
         "contact" => "Kontakt",
-        "edges" => "Kantenkontrast",
+        "edges" => "Direktkontrast",
         "holographic" => "holographisch",
         _ => "Fernfeld",
     };
@@ -217,7 +217,7 @@ public class GinixBench : MonoBehaviour {
             ? "Phasenobjekt, " + GinixFormat.Num(Strength / Math.PI, 2) + " π"
             : "absorbierend, " + GinixFormat.Num(100 * Strength, 0) + " %";
         caption.text = "<color=#D1D3D8><b>DETEKTOR</b></color>\n" + grey +
-            "F = " + GinixFormat.Number(Fresnel) + "\n" + RegimeName(Fresnel) + "\n" + strength +
+            "F = " + GinixFormat.Number(Fresnel) + " pro Pixel\n" + RegimeName(Fresnel) + "\n" + strength +
             "\nFenster: " + GinixFormat.Num(GinixFresnel.WindowWidth(Fresnel), 1) + " Objektbreiten" +
             "\n\nunten: Profil der Mitte\n- - ohne Objekt" + (Preview ? "\nVorschau" : "") + "</color>";
     }

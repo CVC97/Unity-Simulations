@@ -2,20 +2,25 @@ using System;
 
 
 // "Vom Schatten zum Hologramm" (ginix_plan.md §10): a plane wave through a picture (the artificial tiger, purely
-// absorbing or a pure phase object), propagated to a detector at the Fresnel number F = w²/(λz), w the picture's width.
-// Only F matters: in units of the grid's sample the transfer function is exp(−iπ (w²/F) f²).
+// absorbing or a pure phase object), propagated to a detector at the Fresnel number F = Δx²/(λz) per pixel, as at the
+// beamline (Carlo, 2026-12-15: direct contrast at F ≈ 1); the picture is PicturePixels wide, so its own Fresnel number
+// is PicturePixels² F. Only F matters: in units of the grid's sample the transfer function is exp(−iπ λz f²).
 //
 // The grid (Size² samples) holds the picture in its middle quarter (w = Size/4 samples) and the detector's window is its
 // middle half. On the periodic grid a component that travels further than to the window's edge would wrap round and
 // come in from the other side; really it leaves the detector. Those components are cut smoothly (a band limit that
 // shrinks with the distance), so the window shows what a detector of that size records. The object's spectrum is
-// computed once per object; every distance costs one inverse FFT. Below F = ZoomFrom the pattern outgrows a window of
+// computed once per object; every distance costs one inverse FFT. Below an object's F of ZoomFrom the pattern outgrows a window of
 // twice the picture's width (the far field grows with z), so the window grows as √(ZoomFrom/F), with the rings: the grid's step grows with
 // it, the picture is sampled anew and its spectrum computed for that step (one FFT more); the monitor states the scale.
 public sealed class GinixFresnel {
     public readonly int Size, Window, Width;                                    // grid, window, the picture's width (samples)
-    public const double MinFresnel = 0.1, MaxFresnel = 1e6;
-    public const double ZoomFrom = 4;                                           // below: the window grows as √(ZoomFrom/F)
+    public const int PicturePixels = 256;                                       // the picture's width in pixels (F's pixel)
+    public const double MinFresnel = 2e-6, MaxFresnel = 10;                     // per pixel; at MaxFresnel the contact image
+    public const double ZoomFrom = 4;                                           // the object's F below which the window grows
+
+    // the whole picture's Fresnel number w²/(λz)
+    public static double ObjectFresnel(double fresnel) => (double)PicturePixels * PicturePixels * fresnel;
 
     public enum Kind { Absorbing, Phase }
 
@@ -35,11 +40,23 @@ public sealed class GinixFresnel {
 
     // the window's width in units of the picture's width: 2, growing below ZoomFrom with the far field's rings
     public static double WindowWidth(double fresnel) => 2 * Zoom(fresnel);
-    public static double Zoom(double fresnel) => fresnel >= ZoomFrom ? 1 : Math.Sqrt(ZoomFrom / Math.Max(fresnel, MinFresnel));
+    public static double Zoom(double fresnel) {
+        double whole = ObjectFresnel(Math.Max(fresnel, MinFresnel));
+        return whole >= ZoomFrom ? 1 : Math.Sqrt(ZoomFrom / whole);
+    }
 
-    // the regimes by the picture's Fresnel number (its stripes are ≈ 30 × narrower: their own F ≈ 1000 × smaller)
+    // the regimes by the pixel's Fresnel number, as at the beamline: the first fringe √(λz) = Δx/√F. Contact only at
+    // z = 0 (MaxFresnel); direct contrast down to F = 0.1 (fringes up to ≈ 3 pixels, the picture still the object's);
+    // below, the fringes of all edges overlap (holographic), until the whole picture's own F drops below 1 (far field)
     public static string Regime(double fresnel) =>
-        fresnel > 1e4 ? "contact" : fresnel > 1e3 ? "edges" : fresnel > 1 ? "holographic" : "farField";
+        fresnel >= MaxFresnel ? "contact" : fresnel >= 0.1 ? "edges" : ObjectFresnel(fresnel) >= 1 ? "holographic" : "farField";
+
+    // a value from the page arrives as a float (SendMessage): 0.01 would be 0.0099999998, below the boundary
+    public static double FromFloat(double f) {
+        if (!(f > 0)) return f;
+        int digits = Math.Max(0, Math.Min(15, 5 - (int)Math.Floor(Math.Log10(f))));   // six significant digits
+        return Math.Round(f, digits);
+    }
 
     // the object: absorbing (strength = the share of the intensity a black pixel absorbs, 0 … 1) or a phase object
     // (strength = the phase shift of a black pixel, rad); black = the full strength, white = none (inverted on request)
@@ -84,7 +101,7 @@ public sealed class GinixFresnel {
             sre = zoomRe;
             sim = zoomIm;
         }
-        double lambdaZ = (double)Width * Width / fresnel;                       // λz in base samples²
+        double lambdaZ = (double)Width * Width / ObjectFresnel(fresnel);        // λz in base samples²
         double[] f = Fft.Frequencies(Size, step);
         // the band limit: a component of frequency f travels λz f; beyond the window's far edge seen from the picture's
         // far edge ((window + picture)/2) it can't reach the window any more

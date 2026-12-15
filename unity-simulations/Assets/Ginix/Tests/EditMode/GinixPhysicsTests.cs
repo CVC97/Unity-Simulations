@@ -498,19 +498,19 @@ public class GinixPhysicsTests {
         Assert.That(max, Is.EqualTo(1).Within(1e-6));
         // conserved between two planes while nothing leaves the window (the contact image is the mean of |o|² over a
         // sample, what propagates the sample's mean o: their edges differ by a little)
-        f.Propagate(1e4, w);
+        f.Propagate(0.15, w);
         double mean1 = Stats(w).mean;
         Assert.That(mean1, Is.EqualTo(mean0).Within(1e-3));
-        f.Propagate(1e3, w);
+        f.Propagate(0.015, w);
         Assert.That(Stats(w).mean, Is.EqualTo(mean1).Within(1e-5), "conserved");
 
         f.Prepare(tiger, GinixFresnel.Kind.Phase, 1.0, false);
         f.Propagate(GinixFresnel.MaxFresnel, w);
         (min, max, _) = Stats(w);
         Assert.That(max - min, Is.LessThan(0.02), "a phase object at contact: (nearly) nothing");
-        f.Propagate(1e5, w);
+        f.Propagate(1.5, w);
         double nearly = Stats(w).max - Stats(w).min;
-        f.Propagate(100, w);
+        f.Propagate(0.0015, w);
         (min, max, _) = Stats(w);
         Assert.That(max - min, Is.GreaterThan(0.3), "holographic: the phase tiger in its fringes");
         Assert.That(max - min, Is.GreaterThan(3 * nearly));
@@ -519,10 +519,13 @@ public class GinixPhysicsTests {
 
     [Test]
     public void FresnelRegimes() {
-        Assert.That(GinixFresnel.Regime(1e5), Is.EqualTo("contact"));
-        Assert.That(GinixFresnel.Regime(3e3), Is.EqualTo("edges"));
-        Assert.That(GinixFresnel.Regime(30), Is.EqualTo("holographic"));
-        Assert.That(GinixFresnel.Regime(0.5), Is.EqualTo("farField"));
+        Assert.That(GinixFresnel.Regime(GinixFresnel.MaxFresnel), Is.EqualTo("contact"));
+        Assert.That(GinixFresnel.Regime(1), Is.EqualTo("edges"));
+        Assert.That(GinixFresnel.Regime(GinixFresnel.FromFloat(0.1f)), Is.EqualTo("edges"));
+        Assert.That(GinixFresnel.Regime(0.05), Is.EqualTo("holographic"));
+        Assert.That(GinixFresnel.Regime(1e-3), Is.EqualTo("holographic"));
+        Assert.That(GinixFresnel.Regime(1e-5), Is.EqualTo("farField"));
+        Assert.That(GinixFresnel.ObjectFresnel(1.0 / 65536), Is.EqualTo(1).Within(1e-12), "the whole picture: 256 pixels");
     }
 
     [Test]

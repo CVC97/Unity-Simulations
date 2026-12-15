@@ -293,12 +293,13 @@ energy).
   Gitter and Objekt tabs' points go into its text and into the new tab) | Talbot-Teppich.
 - **Physics** (`GinixFresnel`): a plane wave through the picture (o = transmission of an absorbing or a phase object,
   the strength a slider: absorption 0–100 % or phase 0–2π), propagated by the transfer function to a detector at
-  Fresnel number F = w²/(λz), w the picture's width; no source size, no pixel beyond the grid. The object's spectrum is
+  Fresnel number F = Δx²/(λz) per pixel, the picture 256 pixels wide (until 2026-12-15 w²/(λz) with w the picture's
+  width, 65 500 × larger; changed to the beamline's convention); no source size, no pixel beyond the grid. The object's spectrum is
   computed once per object; a distance costs one inverse FFT, so the slider is live. The grid holds the object in its
   middle quarter (1024², w = 256 samples) and shows the middle half; components that would leave the window are cut
   smoothly (they leave the detector; on a periodic grid they would wrap round). The regimes on the HUD: Kontakt
-  (F > 10⁴), Kantenkontrast (10³–10⁴), holographisch (1–10³), Fernfeld (< 1); the stripes are ~30× narrower than the
-  tiger, so their own Fresnel number is ~1000× smaller.
+  (z = 0, F = 10), Direktkontrast (0.1–10), holographisch (down to 256² F = 1), Fernfeld (below); the stripes are a few pixels
+  wide, the outline 256, so the stripes turn holographic first.
 - **Apparatus**: a small bench of its own in the hutch, away from the endstation: the beam from the dark, the tiger on
   a holder (dark when absorbing, glass-clear when a phase object), a detector on a rail whose face shows the picture,
   one monitor with the picture and a profile across its middle. The detector's place on the rail follows log F (a
